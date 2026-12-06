@@ -16,6 +16,8 @@ bash <this-skill-dir>/scripts/check.sh          # full: also tests MCP connectio
 bash <this-skill-dir>/scripts/check.sh --quick  # skip the connection test
 ```
 
+Inside the Codex sandbox (no network) the script skips the GitHub login and MCP connection tests and says so; run it outside the sandbox for the full check.
+
 Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (missing or broken) or `warn` (works, but not as planned). The script prints no secrets. Keep it that way: don't `cat` or `grep` config files that hold tokens, don't print environment variables or Keychain values, and don't run `codex mcp list` or `claude mcp list` raw — they print each server's arguments, and an old setup may have a token there. Tokens in a transcript are a leak.
 
 ## 2. Show one table

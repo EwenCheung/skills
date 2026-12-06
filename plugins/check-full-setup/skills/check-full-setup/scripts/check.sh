@@ -11,6 +11,8 @@ CODEX_WANT="check-full-setup working-with-agent mattpocock-skills superpowers-pi
 MCP_WANT="playwright context7"
 CODEX_APP_MCP="node_repl computer-use codex_app cua_repl"   # added by the ChatGPT/Codex app, not by us
 QUICK=0; [[ "${1:-}" == "--quick" ]] && QUICK=1
+# Inside the Codex sandbox there is no network: skip checks that need it instead of reporting false problems.
+NO_NET=0; [[ -n "${CODEX_SANDBOX_NETWORK_DISABLED:-}" ]] && NO_NET=1 && QUICK=1
 
 out() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"; }
 has() { command -v "$1" >/dev/null 2>&1; }
@@ -28,6 +30,7 @@ if has git; then
 fi
 if has gh; then
   if gh auth status >/dev/null 2>&1; then out ok tools gh-auth "logged in to GitHub"
+  elif (( NO_NET )); then out warn tools gh-auth "not checked: no network in the Codex sandbox"
   else out fix tools gh-auth "gh is not logged in"; fi
 fi
 has python3 || { out fix tools python3 "python3 is needed for the remaining checks"; exit 0; }
