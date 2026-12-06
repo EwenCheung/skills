@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Stand-in for macOS's own Python 3.9, which has no tomllib: any call that mentions tomllib fails,
+# every other call goes to the real Python ($REAL_PYTHON, set by the test). Also installed as python3.11-3.14.
+for a in "$@"; do
+  [[ $a == *tomllib* ]] && { echo "ModuleNotFoundError: No module named 'tomllib'" >&2; exit 1; }
+done
+exec "$REAL_PYTHON" "$@"

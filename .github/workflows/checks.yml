@@ -31,7 +31,7 @@ jobs:
           echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  shellcheck.tar.xz" | sha256sum -c -
           tar -xJf shellcheck.tar.xz && sudo install shellcheck-v0.12.0/shellcheck /usr/local/bin/
       - name: shellcheck
-        run: git ls-files -z '*.sh' 'tests/fixtures/bin/*' | xargs -0 shellcheck
+        run: git ls-files -z '*.sh' 'tests/fixtures/bin/*' tests/fixtures/py39/python3 | xargs -0 shellcheck
 
   tests:
     name: Policy and behaviour tests

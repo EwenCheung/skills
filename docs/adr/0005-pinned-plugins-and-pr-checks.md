@@ -16,6 +16,7 @@ Ewen wants people to trust the marketplace, and to see why rather than take our 
 
 ## Verified (2026-12-07)
 - `sha` works in both tools for both source types. With a `url` source pinned to an older mattpocock commit, Claude and Codex both installed version 1.3.1 (upstream: 1.3.2). With a `git-subdir` source pinned to an older superpowers commit, both installed the older `SKILL.md` (same hash).
+- The baseline security review found that the start-up hook's Python could import a `json.py` from the project folder. That means code execution in any folder, because Codex runs an approved plugin hook even in untrusted projects. Fixed with `python3 -I`, a trap-file test and a policy rule (working-with-agent 0.1.3). See `docs/security/baseline-review-2026-12-07.md`.
 - The doctor test found a real bug at once. Under macOS's own Python 3.9 (no `tomllib`), every Codex config check vanished, including plain-text-token detection. Fixed in check-full-setup 0.1.2.
 
 ## Alternatives

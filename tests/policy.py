@@ -5,6 +5,7 @@
 2. Every pinned commit has a row in docs/security/third-party-review.md (no pin without a review).
 3. Every hook we ship has a statusMessage (Codex shows it as the hook's name) and a timeout.
 4. SECURITY.md names every hook script we ship and every third-party plugin.
+5. Every Python call in the shell scripts we ship runs in isolated mode (-I).
 """
 import json
 import pathlib
@@ -44,8 +45,15 @@ for hooks_file in sorted(root.glob("plugins/*/hooks/hooks.json")):
                     if pathlib.Path(script).name not in security:
                         errors.append(f"{where}: {pathlib.Path(script).name} is not described in SECURITY.md")
 
+# Python in the scripts we ship must run isolated (-I): without it, a json.py in the user's project would run.
+for sh in sorted([*root.glob("plugins/**/*.sh"), *root.glob("scripts/*.sh")]):
+    for n, line in enumerate(sh.read_text().splitlines(), 1):
+        code = "" if line.lstrip().startswith("#") else line
+        if re.search(r'(\bpython3(?:\.\d+)?|"\$PYTOML"|"\$p")\s+(?!-I\b)-', code):
+            errors.append(f"{sh.relative_to(root)}:{n}: Python runs without -I (isolated mode)")
+
 if errors:
     print("Policy check failed:\n  " + "\n  ".join(errors))
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
-      "and reviewed; every hook named, time-limited and described in SECURITY.md")
+      "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated")

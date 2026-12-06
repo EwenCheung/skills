@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # Test the working-with-agent SessionStart hook:
 #   1. it prints valid SessionStart JSON that carries core.md (plus the right Herdr part);
-#   2. it opens no network connection and writes no file (Linux: every system call is recorded with strace).
+#   2. it never imports Python code from the folder it runs in (the user's project, which may be hostile);
+#   3. it opens no network connection and writes no file (Linux: every system call is recorded with strace).
+# Every run starts in a folder with trap json.py / tomllib.py files.
 # The audit is checked against a deliberately bad command first, so a broken audit cannot pass silently.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 hook="$root/plugins/working-with-agent/hooks/session-start.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
+cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"
+in_project() { (cd "$tmp/project" && "$@"); }
 
 # ---------- 1. output ----------
 check_output() { # $1 case name, $2 text that must be present ("" for none), $3 text that must be absent
-  python3 -c '
+  python3 -I -c '
 import json, sys
 case, want, absent, core = sys.argv[1:5]
 d = json.loads(sys.stdin.read())
@@ -23,11 +27,16 @@ assert not want or want in ctx, "missing: " + want
 assert not absent or absent not in ctx, "unexpected: " + absent
 print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/working-with-agent/core.md")"
 }
-env -u HC_TERMINAL_ID -u HERDR_ENV bash "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
-env -u HERDR_ENV HC_TERMINAL_ID=t9 bash "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
-env -u HC_TERMINAL_ID HERDR_ENV=1 bash "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
+in_project env -u HC_TERMINAL_ID -u HERDR_ENV bash "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
+in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 bash "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
+in_project env -u HC_TERMINAL_ID HERDR_ENV=1 bash "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
 
-# ---------- 2. no network, no writes ----------
+# ---------- 2. no code from the project folder ----------
+markers=$(find "$tmp/project" -name 'MARKER-*')
+[[ -z $markers ]] || fail "the hook imported Python code from the current folder: $markers"
+echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"
+
+# ---------- 3. no network, no writes ----------
 if ! command -v strace >/dev/null; then
   echo "skip audit: strace not found (it runs in CI on Linux)"; exit 0
 fi
@@ -56,7 +65,7 @@ echo "ok   audit catches a planted write and a network socket"
 # …and find nothing in the hook.
 for envset in "-u HC_TERMINAL_ID -u HERDR_ENV" "HC_TERMINAL_ID=t9" "HERDR_ENV=1"; do
   # shellcheck disable=SC2086  # $envset is a list of env arguments on purpose
-  found=$(audit env $envset bash "$hook")
+  found=$(in_project audit env $envset bash "$hook")
   [[ -z $found ]] || fail "hook ($envset) did more than read:"$'\n'"$found"
 done
 echo "ok   hook opens no network connection and writes no file (3 environments)"

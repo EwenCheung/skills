@@ -12,9 +12,9 @@ Claude Code runs a plugin's hooks as soon as the plugin is installed. Codex asks
 
 | Part | When it runs | Reads | Writes | Network | Secrets |
 |---|---|---|---|---|---|
-| working-with-agent: `hooks/session-start.sh` | Start of every session (Codex: after you approve it) | `core.md` and two environment variables (`HC_TERMINAL_ID`, `HERDR_ENV`) to pick the Herdr part | Nothing. It prints the opening setup for the agent to read | None | None |
+| working-with-agent: `hooks/session-start.sh` | Start of every session (Codex: after you approve it) | `core.md` and two environment variables (`HC_TERMINAL_ID`, `HERDR_ENV`) to pick the Herdr part | Nothing. It prints the opening setup for the agent to read. Its Python runs isolated (`-I`), so code in the project you open can't run through it | None | None |
 | working-with-agent: `herdr-orchestration` skill | When the agent reads it | Text only | — | — | — |
-| check-full-setup: `scripts/check.sh` | Only when you run `/check-full-setup` | Tool versions; plugin lists from the `claude` and `codex` commands; `~/.claude.json` and `~/.codex/config.toml` (server names, and whether a token sits there in plain text); whether a Keychain item named `context7-api-key` exists; whether `~/.zshrc` loads it | Nothing | `gh auth status` (GitHub). Without `--quick`, `claude mcp list` starts your MCP servers to test them | Never printed: it reports only "set" or "not set" |
+| check-full-setup: `scripts/check.sh` | Only when you run `/check-full-setup` | Tool versions; plugin lists from the `claude` and `codex` commands; `~/.claude.json` and `~/.codex/config.toml` (server names, and whether a token sits there in plain text); whether a Keychain item named `context7-api-key` exists; whether `~/.zshrc` loads it | Nothing. Its Python runs isolated (`-I`) | `gh auth status` (GitHub, with gh's telemetry off). Without `--quick`, `claude mcp list` starts your MCP servers to test them | Never printed: it reports only "set" or "not set" |
 | check-full-setup: fixes (`references/fixes.md`) | Only after you say yes, one fix at a time, with the command shown first | — | What the fix says (for example, install a plugin or add an MCP server) | As the install needs | You type logins and tokens yourself. The agent never writes Codex hook approvals |
 | `scripts/reset-agents.sh` | Only when you run it yourself | Plugin and marketplace lists, skill folders, MCP settings | Dry run by default: it lists what it would delete. With `--apply` it removes user-added plugins, marketplaces, MCP servers and personal skills from Claude Code and Codex | None (local `claude` / `codex` commands) | None |
 
@@ -45,14 +45,14 @@ On every pull request and every push to `main`, the [checks workflow](.github/wo
 |---|---|
 | shellcheck | The shell scripts have none of the common mistakes shellcheck finds (unquoted variables, broken tests, …) |
 | `claude plugin validate .` | The catalog and plugin manifests are valid |
-| `tests/policy.py` | Every third-party plugin is pinned to a commit with a row in the review record; every hook we ship has a name and a time limit; this file names every hook and plugin |
-| `tests/test-hook.sh` | The hook prints the right opening setup. On Linux, `strace` records every system call it makes, and the test fails on any network socket, file write, delete or rename. The test first checks itself on a planted bad command |
-| `tests/test-check.sh` | The doctor runs against a fake home folder with fake tokens: it flags the plain-text tokens, never prints one, and changes no file |
+| `tests/policy.py` | Every third-party plugin is pinned to a commit with a row in the review record; every hook we ship has a name and a time limit; this file names every hook and plugin; every Python call in our scripts runs isolated (`-I`) |
+| `tests/test-hook.sh` | The hook prints the right opening setup, even when run from a folder with trap `json.py` / `tomllib.py` files, and never imports them. On Linux, `strace` records every system call it makes, and the test fails on any network socket, file write, delete or rename. The test first checks itself on a planted bad command |
+| `tests/test-check.sh` | The doctor runs against a fake home folder with fake tokens, from a folder with trap Python files: it flags the plain-text tokens, never prints one, changes no file and never imports the traps |
 | gitleaks (whole git history) | No token or key was ever committed |
 
 Every tool the checks download is pinned to a version and a checksum, and every GitHub Action is pinned to a commit. The workflows have read-only access. The monthly [upstream-watch](.github/workflows/upstream-watch.yml) job may also open issues. Dependabot proposes updates to the pinned Actions.
 
-A baseline security review of the whole repository is recorded in [docs/security/baseline-review-2026-12-07.md](docs/security/baseline-review-2026-12-07.md).
+A baseline security review of the whole repository found one high-severity problem, now fixed with a test that guards it: [docs/security/baseline-review-2026-12-07.md](docs/security/baseline-review-2026-12-07.md).
 
 ## What we don't promise
 
