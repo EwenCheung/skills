@@ -10,6 +10,7 @@ Each section matches an `ID` printed by `scripts/check.sh`. Show the user the co
 | `git`, `gh`, `node`, `npx`, `python3` | `brew install git gh node python` (Homebrew: https://brew.sh) |
 | `git-identity` | User runs: `git config --global user.name "Their Name"` and `git config --global user.email "their@email"` |
 | `gh-auth` | User runs: `gh auth login` (choose GitHub.com, HTTPS, browser login) |
+| `python3-toml` | `brew install python` (gives Python 3.13+; macOS's own Python 3.9 cannot read TOML). Then open a new terminal and run the check again: the Codex config checks were skipped until then. |
 
 ## Plugins (Claude Code)
 

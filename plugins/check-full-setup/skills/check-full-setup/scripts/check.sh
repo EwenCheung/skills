@@ -34,6 +34,11 @@ if has gh; then
   else out fix tools gh-auth "gh is not logged in"; fi
 fi
 has python3 || { out fix tools python3 "python3 is needed for the remaining checks"; exit 0; }
+# Codex's config is TOML, and Python reads TOML only from 3.11 (tomllib). macOS ships 3.9, so look for a newer one.
+PYTOML=""
+for p in python3 python3.14 python3.13 python3.12 python3.11; do
+  if has "$p" && "$p" -c 'import tomllib' 2>/dev/null; then PYTOML=$p; break; fi
+done
 
 # ---------- Claude Code ----------
 if has claude; then
@@ -64,9 +69,10 @@ if has codex; then
   bins=$(which -a codex 2>/dev/null | while read -r p; do python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p"; done | sort -u)
   n=$(printf '%s\n' "$bins" | grep -c .)
   if (( n == 1 )); then out ok codex binary "one codex install"
-  else out fix codex binary "$n different codex installs on PATH: $(echo $bins)"; fi
+  else out fix codex binary "$n different codex installs on PATH: ${bins//$'\n'/ }"; fi
   out ok codex version "$(codex --version 2>/dev/null | head -1)"
-  python3 - "$CODEX_TOML" <<'PY'
+  [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
+  [[ -n $PYTOML ]] && "$PYTOML" - "$CODEX_TOML" <<'PY'
 import os, sys, tomllib
 p = sys.argv[1]
 cfg = tomllib.load(open(p, "rb")) if os.path.exists(p) else {}
@@ -97,8 +103,8 @@ fi
 
 # ---------- always-on opening setup ----------
 # Claude runs plugin hooks without asking. Codex runs a plugin hook only after you approve it once.
-if [[ -f $CODEX_TOML ]] && has codex; then
-  python3 - "$CODEX_TOML" <<'PY'
+if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
+  "$PYTOML" - "$CODEX_TOML" <<'PY'
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 if cfg.get("features", {}).get("hooks") is False:
@@ -161,8 +167,8 @@ PY
     done
   fi
 fi
-if [[ -f $CODEX_TOML ]] && has codex; then
-  python3 - "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP" <<'PY'
+if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
+  "$PYTOML" - "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP" <<'PY'
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 servers = cfg.get("mcp_servers", {})
@@ -191,6 +197,7 @@ if has security; then
   else
     out fix secrets context7-keychain "no Context7 token in macOS Keychain"
   fi
+  # shellcheck disable=SC2088  # "~/.zshrc" is text shown to the user, not a path
   if grep -qs "context7-api-key" "$HOME/.zshrc"; then out ok secrets context7-zshrc "~/.zshrc loads the token from Keychain"
   else out fix secrets context7-zshrc "~/.zshrc does not load the token from Keychain"; fi
 fi
