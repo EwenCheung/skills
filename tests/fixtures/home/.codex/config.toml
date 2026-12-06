@@ -1,0 +1,15 @@
+# Test fixture: a Codex config with fake tokens written in plain text. check.sh must flag them and never print them.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp", "--api-key", "planted-fake-token-c"]
+
+[mcp_servers.exa]
+command = "npx"
+args = ["-y", "exa-mcp-server"]
+env = { EXA_API_KEY = "planted-fake-token-d" }
+
+[hooks.state."working-with-agent@ewen-skills:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:0000"

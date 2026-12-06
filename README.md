@@ -1,10 +1,14 @@
 # EwenCheung/skills
 
+[![checks](https://github.com/EwenCheung/skills/actions/workflows/checks.yml/badge.svg)](https://github.com/EwenCheung/skills/actions/workflows/checks.yml) · [Security](SECURITY.md)
+
 Ewen's whole agent setup as **one plugin marketplace for both Claude Code and Codex**.
 Both tools read the same catalog (`.claude-plugin/marketplace.json`), so one repo keeps them in sync.
 After the first plugin, the `check-full-setup` skill checks everything (plugins, MCP servers, tokens, git, Codex, Herdr) and installs what is missing.
 
 Marketplace name: **`ewen-skills`** · Repo: `EwenCheung/skills`
+
+**What runs on your machine:** one start-up hook of ours (reads one file, no network, no writes), the doctor script (only when you run it), and the hooks of two third-party plugins (ponytail, codex), each pinned to a commit we reviewed. Every pull request is checked automatically. [SECURITY.md](SECURITY.md) lists what each part reads, writes and sends, and how to report a problem privately.
 
 ## What gets installed
 
@@ -148,6 +152,8 @@ codex plugin marketplace upgrade ewen-skills   # if a plugin still shows the old
 
 Or ask Claude Code to "update my setup": `check-full-setup` runs both and re-checks.
 
+An update brings our latest plugins and the third-party plugins **at their pinned commits**. Third-party code moves only after a review: see [Pinned third-party plugins](#pinned-third-party-plugins).
+
 ## Install from a branch (before a PR is merged)
 
 ```bash
@@ -175,6 +181,11 @@ plugins/
   check-full-setup/                    # doctor: skills/check-full-setup/{SKILL.md, scripts/check.sh, references/fixes.md, evals/}
   working-with-agent/                  # core.md (opening setup), hooks/ (SessionStart), skills/herdr-orchestration/
 scripts/reset-agents.sh                # factory reset for both tools
+scripts/upstream-watch.py              # lists upstream changes to the pinned third-party plugins
+tests/                                 # policy.py, test-hook.sh, test-check.sh (+ fixtures/)
+.github/workflows/                     # checks.yml (every PR), upstream-watch.yml (monthly)
+SECURITY.md                            # what runs, how it's checked, how to report a problem
+docs/security/                         # third-party review record, baseline security review
 docs/specs/                            # design
 docs/adr/                              # decision records
 research/                              # raw research notes (git-ignored)
@@ -182,7 +193,15 @@ research/                              # raw research notes (git-ignored)
 
 - **Add or change a skill:** always with the `skill-creator` skill; put it in `plugins/<plugin>/skills/<name>/SKILL.md`.
 - **Release a change:** bump `version` in that plugin's `.claude-plugin/plugin.json`. Installed copies only update when the version changes.
-- **Third-party plugins** are listed in the catalog with `url` or `git-subdir` sources, so they follow their upstream repos. Codex does not support the `github` source type, so don't use it.
-- Before pushing: `claude plugin validate .`
+- **Third-party plugins** use `url` or `git-subdir` sources, each pinned with `sha` (see below). Codex does not support the `github` source type, so don't use it.
+- **Before pushing**, run what CI runs: `claude plugin validate . && python3 tests/policy.py && bash tests/test-hook.sh && bash tests/test-check.sh` (the hook's system-call audit runs only on Linux, in CI).
+
+### Pinned third-party plugins
+
+Each third-party entry in the catalog has `"sha": "<full commit>"`. Claude Code and Codex install exactly that commit (tested for both source types), so an upstream change can't reach users unseen. To move a pin:
+
+1. Read the monthly issue "Upstream changes to review" (or run `python3 scripts/upstream-watch.py`). Files that run code are marked ⚠.
+2. Review the change: `plugin.json`, hooks and the scripts they run first. The method is in [docs/security/third-party-review.md](docs/security/third-party-review.md).
+3. In one pull request: change `sha` in the catalog, update that plugin's row and notes in the review record, and bump `metadata.version`. CI fails if a pin has no review row.
 
 Design: [docs/specs/2026-12-04-working-with-agent-design.md](docs/specs/2026-12-04-working-with-agent-design.md) · Decisions: [docs/adr/](docs/adr/)

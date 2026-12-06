@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stand-in for the claude CLI in tests: answers only the calls check.sh makes.
+# "mcp list" prints a planted token, like the real command does for servers that take --api-key.
+case "$*" in
+  "--version") echo "2.1.337 (Claude Code)" ;;
+  "plugin marketplace list --json") echo '[{"name":"ewen-skills"}]' ;;
+  "plugin list --json") echo '[{"id":"working-with-agent@ewen-skills","scope":"user","enabled":true,"version":"0.1.2","installPath":""},{"id":"check-full-setup@ewen-skills","scope":"user","enabled":false,"version":"0.1.1","installPath":""}]' ;;
+  "mcp list") echo "context7: npx -y @upstash/context7-mcp --api-key planted-fake-token-b - ✓ Connected" ;;
+  *) echo "fake claude: unexpected call: $*" >&2; exit 64 ;;
+esac

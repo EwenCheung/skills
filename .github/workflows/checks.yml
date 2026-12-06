@@ -1,0 +1,84 @@
+# Checks on every pull request and every push to main. What each check proves: SECURITY.md → "How we check".
+# Every downloaded tool is pinned to a version and checksum; every action is pinned to a commit.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: Lint shell scripts (shellcheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install shellcheck v0.12.0 (checksum-verified)
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL -o shellcheck.tar.xz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf shellcheck.tar.xz && sudo install shellcheck-v0.12.0/shellcheck /usr/local/bin/
+      - name: shellcheck
+        run: git ls-files -z '*.sh' 'tests/fixtures/bin/*' | xargs -0 shellcheck
+
+  tests:
+    name: Policy and behaviour tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install strace (Ubuntu archive)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq strace
+      - name: Policy (pins reviewed, hooks named, SECURITY.md complete)
+        run: python3 tests/policy.py
+      - name: Hook prints the opening setup, opens no network connection, writes no file
+        run: bash tests/test-hook.sh
+      - name: Doctor flags plain-text tokens, never prints one, changes no file
+        run: bash tests/test-check.sh
+
+  secrets:
+    name: Secret scan (gitleaks, whole history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks v8.30.1 (checksum-verified)
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks && sudo install gitleaks /usr/local/bin/
+      - name: gitleaks
+        run: gitleaks git --redact --verbose --exit-code 1 .
+
+  validate:
+    name: Validate plugins (claude plugin validate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: claude plugin validate
+        env:
+          DISABLE_TELEMETRY: "1"
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+          NPM_CONFIG_UPDATE_NOTIFIER: "false"
+        run: npx --yes @anthropic-ai/claude-code@2.1.337 plugin validate .
