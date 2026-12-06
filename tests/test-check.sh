@@ -44,7 +44,7 @@ print(f"ok   {len(lines)} lines, all in format; plain-text tokens flagged, none 
 PY
 grep -qi planted "$tmp/err" && fail "a token was printed to stderr"
 
-diff -r "$tmp/home.before" "$tmp/home" >/dev/null || fail "check.sh changed files in the home folder"
+changed=$(diff -rq "$tmp/home.before" "$tmp/home" | sed "s|$tmp/||g") || fail "check.sh changed files in the home folder:"$'\n'"$changed"
 echo "ok   no file in the home folder changed"
 
 run CODEX_SANDBOX_NETWORK_DISABLED=1
