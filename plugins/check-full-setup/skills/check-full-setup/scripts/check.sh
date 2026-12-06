@@ -4,6 +4,7 @@
 #   STATUS: ok (fine) | fix (missing or broken) | warn (works, but not as planned)
 # Usage: check.sh [--quick]   (--quick skips the slow MCP connection test)
 set -u
+# Python always runs with -I (isolated): it must never import code from the current folder (the user's project).
 
 MP=ewen-skills
 CLAUDE_WANT="check-full-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail frontend-design codex"
@@ -29,7 +30,8 @@ if has git; then
   fi
 fi
 if has gh; then
-  if gh auth status >/dev/null 2>&1; then out ok tools gh-auth "logged in to GitHub"
+  # GH_TELEMETRY=false: otherwise gh sends telemetry and creates a device-id file in your home folder.
+  if GH_TELEMETRY=false gh auth status >/dev/null 2>&1; then out ok tools gh-auth "logged in to GitHub"
   elif (( NO_NET )); then out warn tools gh-auth "not checked: no network in the Codex sandbox"
   else out fix tools gh-auth "gh is not logged in"; fi
 fi
@@ -37,18 +39,18 @@ has python3 || { out fix tools python3 "python3 is needed for the remaining chec
 # Codex's config is TOML, and Python reads TOML only from 3.11 (tomllib). macOS ships 3.9, so look for a newer one.
 PYTOML=""
 for p in python3 python3.14 python3.13 python3.12 python3.11; do
-  if has "$p" && "$p" -c 'import tomllib' 2>/dev/null; then PYTOML=$p; break; fi
+  if has "$p" && "$p" -I -c 'import tomllib' 2>/dev/null; then PYTOML=$p; break; fi
 done
 
 # ---------- Claude Code ----------
 if has claude; then
   out ok claude version "$(claude --version 2>/dev/null | head -1)"
-  claude plugin marketplace list --json 2>/dev/null | python3 -c '
+  claude plugin marketplace list --json 2>/dev/null | python3 -I -c '
 import json, sys
 names = [m.get("name") for m in json.load(sys.stdin)]
 print("ok\tclaude\tmarketplace\t%s added" % sys.argv[1] if sys.argv[1] in names
       else "fix\tclaude\tmarketplace\t%s not added" % sys.argv[1])' "$MP"
-  claude plugin list --json 2>/dev/null | python3 -c '
+  claude plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 mp, want = sys.argv[1], sys.argv[2].split()
 user = {p["id"]: p for p in json.load(sys.stdin) if p.get("scope") == "user"}
@@ -66,13 +68,13 @@ fi
 # ---------- Codex ----------
 CODEX_TOML="$HOME/.codex/config.toml"
 if has codex; then
-  bins=$(which -a codex 2>/dev/null | while read -r p; do python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p"; done | sort -u)
+  bins=$(which -a codex 2>/dev/null | while read -r p; do python3 -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p"; done | sort -u)
   n=$(printf '%s\n' "$bins" | grep -c .)
   if (( n == 1 )); then out ok codex binary "one codex install"
   else out fix codex binary "$n different codex installs on PATH: ${bins//$'\n'/ }"; fi
   out ok codex version "$(codex --version 2>/dev/null | head -1)"
-  [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
-  [[ -n $PYTOML ]] && "$PYTOML" - "$CODEX_TOML" <<'PY'
+  [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -I -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
+  [[ -n $PYTOML ]] && "$PYTOML" -I - "$CODEX_TOML" <<'PY'
 import os, sys, tomllib
 p = sys.argv[1]
 cfg = tomllib.load(open(p, "rb")) if os.path.exists(p) else {}
@@ -80,13 +82,13 @@ model, effort = cfg.get("model"), cfg.get("model_reasoning_effort")
 ok = model == "gpt-6.2-sol" and effort == "medium"
 print(f"{'ok' if ok else 'warn'}\tcodex\tdefault-model\tmodel={model} effort={effort} (plan: gpt-6.2-sol / medium)")
 PY
-  codex plugin marketplace list --json 2>/dev/null | python3 -c '
+  codex plugin marketplace list --json 2>/dev/null | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
 names = [m["name"] for m in (d if isinstance(d, list) else d.get("marketplaces", []))]
 print("ok\tcodex\tmarketplace\t%s added" % sys.argv[1] if sys.argv[1] in names
       else "fix\tcodex\tmarketplace\t%s not added" % sys.argv[1])' "$MP"
-  codex plugin list --json 2>/dev/null | python3 -c '
+  codex plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 mp, want = sys.argv[1], sys.argv[2].split()
 inst = {p["pluginId"]: p for p in json.load(sys.stdin).get("installed", [])}
@@ -104,7 +106,7 @@ fi
 # ---------- always-on opening setup ----------
 # Claude runs plugin hooks without asking. Codex runs a plugin hook only after you approve it once.
 if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
-  "$PYTOML" - "$CODEX_TOML" <<'PY'
+  "$PYTOML" -I - "$CODEX_TOML" <<'PY'
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 if cfg.get("features", {}).get("hooks") is False:
@@ -117,13 +119,13 @@ PY
 fi
 
 # ---------- duplicate skills (same skill as a personal skill and inside a plugin) ----------
-claude_paths=$(has claude && claude plugin list --json 2>/dev/null | python3 -c '
+claude_paths=$(has claude && claude plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 print("\n".join(p.get("installPath", "") for p in json.load(sys.stdin) if p.get("scope") == "user"))')
-codex_paths=$(has codex && codex plugin list --json 2>/dev/null | python3 -c '
+codex_paths=$(has codex && codex plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 print("\n".join(p.get("installedPath", "") for p in json.load(sys.stdin).get("installed", [])))')
-printf '%s\n%s\n' "$claude_paths" "$codex_paths" | python3 -c '
+printf '%s\n%s\n' "$claude_paths" "$codex_paths" | python3 -I -c '
 import os, sys
 home = os.path.expanduser("~")
 def names(root, depth):
@@ -146,7 +148,7 @@ else: print("ok\tduplicates\tskills\tno skill installed twice")'
 
 # ---------- MCP servers ----------
 if has claude; then
-  python3 - "$MCP_WANT" <<'PY'
+  python3 -I - "$MCP_WANT" <<'PY'
 import json, os, sys
 p = os.path.expanduser("~/.claude.json")
 servers = (json.load(open(p)).get("mcpServers") or {}) if os.path.exists(p) else {}
@@ -168,7 +170,7 @@ PY
   fi
 fi
 if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
-  "$PYTOML" - "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP" <<'PY'
+  "$PYTOML" -I - "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP" <<'PY'
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 servers = cfg.get("mcp_servers", {})

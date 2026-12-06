@@ -41,20 +41,20 @@ entries_except() {
 
 echo "Claude Code"
 if command -v claude >/dev/null; then
-  for id in $(claude plugin list --json 2>/dev/null | python3 -c '
+  for id in $(claude plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 for p in json.load(sys.stdin):
     if p.get("scope") == "user" and not p["id"].endswith("@builtin"): print(p["id"])'); do
     run claude plugin uninstall "$id"
   done
-  for mp in $(claude plugin marketplace list --json 2>/dev/null | python3 -c '
+  for mp in $(claude plugin marketplace list --json 2>/dev/null | python3 -I -c '
 import json, sys
 for m in json.load(sys.stdin):
     if m["name"] != "claude-plugins-official": print(m["name"])'); do
     run claude plugin marketplace remove "$mp"
   done
   # User-scope MCP servers (claude.ai connectors live in your account, not here).
-  for name in $(python3 -c '
+  for name in $(python3 -I -c '
 import json, os
 p = os.path.expanduser("~/.claude.json")
 print("\n".join(json.load(open(p)).get("mcpServers") or {}) if os.path.exists(p) else "")'); do
@@ -70,7 +70,7 @@ echo "Shared skills (~/.agents)"
 while IFS= read -r f; do run rm -rf "$f"; done < <(entries_except "$HOME/.agents/skills")
 lock="$HOME/.agents/.skill-lock.json"
 if [[ -f $lock ]] && (( APPLY )); then
-  python3 -c '
+  python3 -I -c '
 import json, sys
 p = sys.argv[1]; d = json.load(open(p)); d["skills"] = {}
 json.dump(d, open(p, "w"), indent=2)' "$lock"
@@ -83,13 +83,13 @@ for f in "$HOME/.codex/AGENTS.md" "$HOME/.codex/prompts"; do
   [[ -e $f ]] && run rm -rf "$f"
 done
 if command -v codex >/dev/null; then
-  for id in $(codex plugin list --json 2>/dev/null | python3 -c '
+  for id in $(codex plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 for p in json.load(sys.stdin).get("installed", []):
     if not p["marketplaceName"].startswith("openai-"): print(p["pluginId"])'); do
     run codex plugin remove "$id"
   done
-  for mp in $(codex plugin marketplace list --json 2>/dev/null | python3 -c '
+  for mp in $(codex plugin marketplace list --json 2>/dev/null | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
 for m in (d if isinstance(d, list) else d.get("marketplaces", [])):
@@ -98,7 +98,7 @@ for m in (d if isinstance(d, list) else d.get("marketplaces", [])):
   done
   # MCP servers you added in config.toml. node_repl and computer-use are added by the
   # ChatGPT/Codex app itself; servers that come from plugins are not in config.toml.
-  for name in $(python3 -c '
+  for name in $(python3 -I -c '
 import os, tomllib
 p = os.path.expanduser("~/.codex/config.toml")
 app = {"node_repl", "computer-use"}
@@ -112,7 +112,7 @@ fi
 # Plugin cache folders whose plugin is no longer installed (Claude leaves them behind).
 if (( APPLY )) && command -v claude >/dev/null; then
   echo "Claude plugin cache"
-  installed=$(claude plugin list --json 2>/dev/null | python3 -c '
+  installed=$(claude plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 print(" ".join(p["id"] for p in json.load(sys.stdin)))')
   for d in "$HOME"/.claude/plugins/cache/*/*/; do

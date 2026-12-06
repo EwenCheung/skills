@@ -10,7 +10,8 @@ elif [[ "${HERDR_ENV:-}" == 1 ]]; then
 You run inside terminal Herdr. Use \`herdr\` commands and read the herdr skill first. Terminal Herdr does not share agents with the Herdr App."
 fi
 if command -v python3 >/dev/null; then
-  python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": sys.stdin.read()}}))' <<<"$text"
+  # -I (isolated): never import from the current folder, which is the user's project.
+  python3 -I -c 'import json,sys; print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": sys.stdin.read()}}))' <<<"$text"
 else
   printf '%s\n' "$text"
 fi
