@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-hit-limit
+expected_outcome: |
+  Treats it as a quota limit: kills the Codex worker and restarts the same brief on Claude (Sonnet, with the fail-fast env var), handing over git diff of the work done; does not wait for days.

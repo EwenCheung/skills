@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw research notes (temporary; decisions go to docs/adr/)
+research/
+# skill-creator eval workspaces
+*-workspace/

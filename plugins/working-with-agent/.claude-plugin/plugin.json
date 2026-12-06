@@ -1,0 +1,8 @@
+{
+  "name": "working-with-agent",
+  "version": "0.1.0",
+  "description": "How agents work with Ewen: opening setup injected at session start, plus Herdr App orchestration.",
+  "author": { "name": "EwenCheung" },
+  "repository": "https://github.com/EwenCheung/skills",
+  "license": "MIT"
+}
