@@ -19,5 +19,10 @@ One catalog, `.claude-plugin/marketplace.json` (name `ewen-skills`), for both to
 ## Why
 Same source and commit for both tools, so there is nothing to copy. Hooks and versions work, unlike npx skills. The double install (once per tool) is hidden behind `/check-full-setup`.
 
+## Hook naming and paths (verified 2026-12-07)
+- Codex's trust screen uses the hook's `statusMessage` as its name. Without one it shows "Unnamed hook". Every hook we ship must set a `statusMessage` that says what it does.
+- Codex expands `${CLAUDE_PLUGIN_ROOT}` to the installed plugin path, and shows the source plugin and exact command on the trust screen.
+- Changing a hook's definition (including its `statusMessage`) makes it "new" again, so people must re-approve it. Keep hook definitions stable.
+
 ## Open
-Codex's own hook behaviour (does it expand `${CLAUDE_PLUGIN_ROOT}`, does approval survive plugin updates) is confirmed only once Ewen approves the hook.
+Does approval survive a plugin update that does not change the hook definition? To be checked on the next version bump.
