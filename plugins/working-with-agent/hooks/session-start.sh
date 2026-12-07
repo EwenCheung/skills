@@ -11,7 +11,8 @@ You run inside terminal Herdr. Use \`herdr\` commands and read the herdr skill f
 fi
 if command -v python3 >/dev/null; then
   # -I (isolated): never import from the current folder, which is the user's project.
-  python3 -I -c 'import json,sys; print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": sys.stdin.read()}}))' <<<"$text"
+  # A pipe, not a here-string: macOS's bash 3.2 writes here-strings to a temp file, which Codex's sandbox forbids.
+  printf '%s\n' "$text" | python3 -I -c 'import json,sys; print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": sys.stdin.read()}}))'
 else
   printf '%s\n' "$text"
 fi

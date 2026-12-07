@@ -5,6 +5,7 @@
 # Usage: check.sh [--quick]   (--quick skips the slow MCP connection test)
 set -u
 # Python always runs with -I (isolated): it must never import code from the current folder (the user's project).
+# No here-documents (<<): macOS's bash 3.2 writes them to a temp file, which Codex's sandbox forbids.
 
 MP=ewen-skills
 CLAUDE_WANT="check-full-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail frontend-design codex"
@@ -74,14 +75,14 @@ if has codex; then
   else out fix codex binary "$n different codex installs on PATH: ${bins//$'\n'/ }"; fi
   out ok codex version "$(codex --version 2>/dev/null | head -1)"
   [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -I -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
-  [[ -n $PYTOML ]] && "$PYTOML" -I - "$CODEX_TOML" <<'PY'
+  [[ -n $PYTOML ]] && "$PYTOML" -I -c '
 import os, sys, tomllib
 p = sys.argv[1]
 cfg = tomllib.load(open(p, "rb")) if os.path.exists(p) else {}
 model, effort = cfg.get("model"), cfg.get("model_reasoning_effort")
-ok = model == "gpt-6.2-sol" and effort == "medium"
-print(f"{'ok' if ok else 'warn'}\tcodex\tdefault-model\tmodel={model} effort={effort} (plan: gpt-6.2-sol / medium)")
-PY
+status = "ok" if model == "gpt-6.2-sol" and effort == "medium" else "warn"
+print(f"{status}\tcodex\tdefault-model\tmodel={model} effort={effort} (plan: gpt-6.2-sol / medium)")
+' "$CODEX_TOML"
   codex plugin marketplace list --json 2>/dev/null | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
@@ -106,7 +107,7 @@ fi
 # ---------- always-on opening setup ----------
 # Claude runs plugin hooks without asking. Codex runs a plugin hook only after you approve it once.
 if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
-  "$PYTOML" -I - "$CODEX_TOML" <<'PY'
+  "$PYTOML" -I -c '
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 if cfg.get("features", {}).get("hooks") is False:
@@ -115,7 +116,7 @@ state = cfg.get("hooks", {}).get("state", {})
 trusted = [k for k, v in state.items() if "working-with-agent" in k and v.get("trusted_hash")]
 print("ok\talways-on\tcodex-hook-trust\tworking-with-agent hook approved" if trusted
       else "fix\talways-on\tcodex-hook-trust\tworking-with-agent hook not approved in Codex yet")
-PY
+' "$CODEX_TOML"
 fi
 
 # ---------- duplicate skills (same skill as a personal skill and inside a plugin) ----------
@@ -148,7 +149,7 @@ else: print("ok\tduplicates\tskills\tno skill installed twice")'
 
 # ---------- MCP servers ----------
 if has claude; then
-  python3 -I - "$MCP_WANT" <<'PY'
+  python3 -I -c '
 import json, os, sys
 p = os.path.expanduser("~/.claude.json")
 servers = (json.load(open(p)).get("mcpServers") or {}) if os.path.exists(p) else {}
@@ -156,9 +157,9 @@ for name in sys.argv[1].split():
     s = servers.get(name)
     if s is None: print(f"fix\tmcp\tclaude:{name}\tnot added (user scope)"); continue
     text = json.dumps(s)
-    if name == "context7" and ("--api-key" in text or "CONTEXT7_API_KEY=" in text or '"CONTEXT7_API_KEY": "ctx' in text):
+    if name == "context7" and ("--api-key" in text or "CONTEXT7_API_KEY=" in text or "\"CONTEXT7_API_KEY\": \"ctx" in text):
         print("fix\tsecrets\tclaude:context7\tContext7 token written in plain text in ~/.claude.json")
-PY
+' "$MCP_WANT"
   if (( ! QUICK )); then
     health=$(timeout 90 claude mcp list 2>/dev/null)
     for name in $MCP_WANT; do
@@ -170,7 +171,7 @@ PY
   fi
 fi
 if [[ -f $CODEX_TOML && -n $PYTOML ]] && has codex; then
-  "$PYTOML" -I - "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP" <<'PY'
+  "$PYTOML" -I -c '
 import sys, tomllib
 cfg = tomllib.load(open(sys.argv[1], "rb"))
 servers = cfg.get("mcp_servers", {})
@@ -187,7 +188,7 @@ for name in want:
     print(f"ok\tmcp\tcodex:{name}\tadded and enabled")
 extra = sorted(n for n in servers if n not in want and n not in app)
 if extra: print("warn\tmcp\tcodex:extra\tservers not in the plan: " + ", ".join(extra))
-PY
+' "$CODEX_TOML" "$MCP_WANT" "$CODEX_APP_MCP"
 fi
 
 # ---------- secrets ----------
