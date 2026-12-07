@@ -114,7 +114,7 @@ if cfg.get("features", {}).get("hooks") is False:
     print("fix\talways-on\tcodex-hooks\thooks are turned off in Codex (features.hooks = false)")
 state = cfg.get("hooks", {}).get("state", {})
 trusted = [k for k, v in state.items() if "working-with-agent" in k and v.get("trusted_hash")]
-print("ok\talways-on\tcodex-hook-trust\tworking-with-agent hook approved" if trusted
+print("ok\talways-on\tcodex-hook-trust\tworking-with-agent hook approved once (Codex asks again after every plugin update)" if trusted
       else "fix\talways-on\tcodex-hook-trust\tworking-with-agent hook not approved in Codex yet")
 ' "$CODEX_TOML"
 fi

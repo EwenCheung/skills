@@ -41,7 +41,7 @@ Each section matches an `ID` printed by `scripts/check.sh`. Show the user the co
 | ID | Fix |
 |---|---|
 | `codex-hooks` | In `~/.codex/config.toml` under `[features]`, set `hooks = true` |
-| `codex-hook-trust` | User runs `codex` (interactive, any folder). On the **"Hooks need review"** screen choose **Review hooks** and approve the `working-with-agent` SessionStart hook (or type `/hooks` inside Codex). Codex will not run a plugin hook until a person approves it, so never write trust entries yourself |
+| `codex-hook-trust` | User runs `codex` (interactive, any folder). On the **"Hooks need review"** screen choose **Review hooks** and approve the `working-with-agent` SessionStart hook (or type `/hooks` inside Codex). Codex asks again after **every** plugin update (the screen says "new or changed"), also for ponytail's hooks. Codex will not run a plugin hook until a person approves it, so never write trust entries yourself |
 
 ## Duplicates
 
