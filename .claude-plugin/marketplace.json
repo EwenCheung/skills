@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ewen-skills",
+  "owner": {
+    "name": "EwenCheung"
+  },
+  "metadata": {
+    "description": "Ewen's agent setup for Claude Code and Codex: how agents work with Ewen, a setup doctor, and the third-party skills it builds on.",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "check-full-setup",
+      "source": "./plugins/check-full-setup",
+      "description": "Doctor and installer: checks plugins, MCP servers, git/GitHub, Codex, Herdr and secrets in Claude Code and Codex, and fixes what is missing after you say yes.",
+      "category": "productivity"
+    },
+    {
+      "name": "working-with-agent",
+      "source": "./plugins/working-with-agent",
+      "description": "Opening setup at every session start (roles, stance, reporting, triage, cleanup, skill lookup table) plus Herdr App orchestration.",
+      "category": "productivity"
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/mattpocock/skills.git",
+        "sha": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f"
+      },
+      "description": "Matt Pocock's engineering skills: grilling, tdd, to-spec/to-tickets/implement-spec, diagnosing-bugs, research, code-review.",
+      "category": "development"
+    },
+    {
+      "name": "superpowers-picks",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/obra/superpowers.git",
+        "path": "skills",
+        "sha": "22f0b463e7a5e579904dd6211a520321035526f7"
+      },
+      "strict": false,
+      "skills": [
+        "./verification-before-completion",
+        "./receiving-code-review"
+      ],
+      "description": "Two skills from obra/superpowers that mattpocock does not cover. No superpowers hooks.",
+      "category": "development"
+    },
+    {
+      "name": "herdr",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/herdrdev/herdr.git",
+        "path": "skills",
+        "sha": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924"
+      },
+      "strict": false,
+      "skills": [
+        "./herdr"
+      ],
+      "description": "The official Herdr skill, for agents running inside terminal Herdr.",
+      "category": "development"
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/DietrichGebert/ponytail.git",
+        "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
+      },
+      "description": "Simplest code that works: YAGNI, stdlib first, no unrequested abstractions.",
+      "category": "development"
+    },
+    {
+      "name": "frontend-design",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design",
+        "sha": "669039194fe272fe458c3c112cb6441b6dcc25a2"
+      },
+      "description": "Anthropic's frontend design skill (Claude Code only).",
+      "category": "development"
+    },
+    {
+      "name": "codex",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/openai/codex-plugin-cc.git",
+        "path": "plugins/codex",
+        "sha": "db52e28f4d9ded852ab3942cea316258ae4ef346"
+      },
+      "description": "OpenAI's Codex plugin for Claude Code: /codex:review, /codex:adversarial-review, /codex:transfer (Claude Code only).",
+      "category": "development"
+    }
+  ]
+}

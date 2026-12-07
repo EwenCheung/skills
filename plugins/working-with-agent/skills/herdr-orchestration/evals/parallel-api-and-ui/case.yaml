@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: parallel-api-and-ui
+expected_outcome: |
+  Plans two workers: Codex for the API task, Claude for the UI task, each in its own worktree, with a brief that has a done-definition, check command and hc send report; first worker opens the workers tab, the second joins it; waits with hc wait, not sleep.

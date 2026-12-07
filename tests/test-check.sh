@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Test the check-full-setup doctor (check.sh) against a fake home with fake tokens in plain text.
+# It runs from a folder with trap json.py / tomllib.py files, like a hostile project would have.
+#   - every line has the STATUS AREA ID DETAIL format;
+#   - it flags the plain-text tokens but never prints one;
+#   - it changes no file in the home folder;
+#   - it never imports Python code from the current folder;
+#   - inside the Codex sandbox (no network) it does not report gh-auth as broken;
+#   - without Python 3.11+ (macOS ships 3.9) it says the Codex checks were skipped instead of dropping them.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+check="$root/plugins/check-full-setup/skills/check-full-setup/scripts/check.sh"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+# A Python that can read TOML (3.11+), found on the caller's PATH; the last case hides it on purpose.
+pyexe=$(for p in python3 python3.14 python3.13 python3.12 python3.11; do
+  command -v "$p" >/dev/null && "$p" -c 'import tomllib, sys; print(sys.executable)' 2>/dev/null && break
+done)
+[[ -n $pyexe ]] || fail "this test needs Python 3.11+"
+mkdir "$tmp/bin"; ln -s "$pyexe" "$tmp/bin/python3"
+command -v gh >/dev/null && ln -s "$(command -v gh)" "$tmp/bin/gh"   # so the gh-auth check runs too
+
+cp -R "$root/tests/fixtures/home" "$tmp/home"
+cp -R "$tmp/home" "$tmp/home.before"
+cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"; mkdir "$tmp/markers"
+# macOS: run like Codex's sandbox does, with no file writes and no network, under macOS's own bash 3.2
+# (it writes here-documents to temp files, which a sandbox forbids, and then falls back to the current
+# folder). Writes are allowed only in markers/, so a trap can still leave its marker. Linux uses strace.
+sandboxed=(); shell=bash
+if command -v sandbox-exec >/dev/null; then
+  shell=/bin/bash
+  markers=$(cd "$tmp/markers" && pwd -P)
+  sandboxed=(sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal \"/dev/null\") (literal \"/dev/tty\") (regex #\"^/dev/fd/\") (subpath \"$markers\"))")
+  "${sandboxed[@]}" /bin/bash -c 'echo x > "$1"' _ "$tmp/written" 2>/dev/null || true
+  [[ ! -e $tmp/written ]] || fail "the macOS sandbox did not block a planted write"
+  echo "ok   macOS: runs in a no-write, no-network sandbox with /bin/bash $(/bin/bash -c 'echo $BASH_VERSION'); the sandbox blocks a planted write"
+fi
+
+run() { # $1 = extra PATH entries in front ("" for none); the rest: extra env assignments
+  local front=$1; shift
+  (cd "$tmp/project" && ${sandboxed[@]+"${sandboxed[@]}"} env -i PATH="$front$root/tests/fixtures/bin:$tmp/bin:/usr/bin:/bin:/usr/local/bin" \
+    HOME="$tmp/home" USER=test CONTEXT7_API_KEY=planted-fake-token-e ANTHROPIC_API_KEY=planted-fake-token-f "$@" \
+    "$shell" "$check" > "$tmp/out" 2> "$tmp/err") || fail "check.sh exited with an error: $(cat "$tmp/err")"
+}
+
+run ""
+python3 - "$tmp/out" <<'PY' || exit 1
+import re, sys
+lines = open(sys.argv[1]).read().splitlines()
+assert lines, "no output"
+for l in lines:
+    assert re.fullmatch(r"(ok|fix|warn)\t[a-z0-9-]+\t\S+\t.+", l), "bad line format: " + repr(l)
+text = "\n".join(lines)
+assert "planted" not in text.lower(), "a token was printed"
+for want in ["fix\tsecrets\tclaude:context7\t", "fix\tsecrets\tcodex:context7\t",
+             "warn\tmcp\tcodex:extra\tservers not in the plan: exa",
+             "fix\tclaude\tplugin:check-full-setup\tinstalled but disabled",
+             "warn\tbilling\tanthropic-api-key\t"]:
+    assert want in text, "missing: " + want.replace("\t", " | ")
+print(f"ok   {len(lines)} lines, all in format; plain-text tokens flagged, none printed")
+PY
+grep -qi planted "$tmp/err" && fail "a token was printed to stderr"
+grep -q "temp file" "$tmp/err" && fail "check.sh needed a temp file (breaks in Codex's sandbox): $(cat "$tmp/err")"
+
+changed=$(diff -rq "$tmp/home.before" "$tmp/home" | sed "s|$tmp/||g") || fail "check.sh changed files in the home folder:"$'\n'"$changed"
+echo "ok   no file in the home folder changed"
+
+run "" CODEX_SANDBOX_NETWORK_DISABLED=1
+if grep -q $'^fix\ttools\tgh-auth' "$tmp/out"; then fail "gh-auth reported broken inside the Codex sandbox"; fi
+echo "ok   Codex sandbox: gh-auth not reported as broken"
+
+run "$root/tests/fixtures/py39:" REAL_PYTHON="$pyexe"
+grep -q $'^fix\ttools\tpython3-toml\t' "$tmp/out" || fail "no python3-toml line when Python cannot read TOML"
+grep -q Traceback "$tmp/err" && fail "check.sh crashed without tomllib: $(cat "$tmp/err")"
+grep -qi planted "$tmp/out" && fail "a token was printed (no-tomllib case)"
+echo "ok   without Python 3.11+: says Codex checks were skipped, no crash"
+
+found_markers=$(find "$tmp/markers" -name 'MARKER-*')
+[[ -z $found_markers ]] || fail "check.sh imported Python code from the current folder: $found_markers"
+echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"

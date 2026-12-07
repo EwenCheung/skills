@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stand-in for the codex CLI in tests: answers only the calls check.sh makes.
+case "$*" in
+  "--version") echo "codex-cli 0.0.0-test" ;;
+  "plugin marketplace list --json") echo '{"marketplaces":[{"name":"ewen-skills"}]}' ;;
+  "plugin list --json") echo '{"installed":[{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.1.2","installedPath":""}]}' ;;
+  *) echo "fake codex: unexpected call: $*" >&2; exit 64 ;;
+esac
