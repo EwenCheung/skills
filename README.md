@@ -152,6 +152,8 @@ codex plugin marketplace upgrade ewen-skills   # if a plugin still shows the old
 
 Or ask Claude Code to "update my setup": `check-full-setup` runs both and re-checks.
 
+**In Codex, approve the hooks again after every update.** Codex resets the approval when a plugin changes: run `codex`, and on "Hooks need review" choose **Review hooks**. Until then the opening setup doesn't load in Codex. Claude Code runs the updated hooks without asking.
+
 An update brings our latest plugins and the third-party plugins **at their pinned commits**. Third-party code moves only after a review: see [Pinned third-party plugins](#pinned-third-party-plugins).
 
 ## Install from a branch (before a PR is merged)
@@ -168,7 +170,7 @@ Or from a local clone: `claude plugin marketplace add ./` and `codex plugin mark
 | Problem | Fix |
 |---|---|
 | `Plugin "<x>" not found` | `claude plugin marketplace update ewen-skills` (or `codex plugin marketplace upgrade ewen-skills`) and try again |
-| Codex ignores the opening setup | The hook isn't approved: run `codex` and approve it, or use `/hooks` |
+| Codex ignores the opening setup | The hook isn't approved (Codex asks again after every update): run `codex` and approve it, or use `/hooks` |
 | context7 doesn't connect | `CONTEXT7_API_KEY` isn't set in the shell that started the agent. Open a new terminal; check with `[ -n "$CONTEXT7_API_KEY" ] && echo set` |
 | A skill shows up twice | The same skill is also a personal skill in `~/.claude/skills` or `~/.agents/skills`. Remove the personal copy (`check-full-setup` finds these) |
 | Claude bills the API instead of your plan | `ANTHROPIC_API_KEY` is set in your shell; remove it |

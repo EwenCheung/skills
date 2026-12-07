@@ -4,7 +4,7 @@
 - **How we check it:** every pull request runs automatic checks (script lint, plugin validation, a secret scan, tests that prove the hook's and the doctor's behaviour). A monthly job reports upstream changes before any pin moves.
 - **Found a problem?** Report it privately: [Report a vulnerability](https://github.com/EwenCheung/skills/security/advisories/new). Please don't open a public issue for it.
 
-Claude Code runs a plugin's hooks as soon as the plugin is installed. Codex asks you to approve each hook once, and again whenever the hook changes. Each of our hooks has a name that says what it does, and Codex shows that name on its approval screen.
+Claude Code runs a plugin's hooks as soon as the plugin is installed. Codex asks you to approve each hook, and asks again after every update of its plugin (tested 2026-12-07). Each of our hooks has a name that says what it does, and Codex shows that name on its approval screen.
 
 ## What runs on your machine
 

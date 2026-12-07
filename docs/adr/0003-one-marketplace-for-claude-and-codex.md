@@ -24,5 +24,5 @@ Same source and commit for both tools, so there is nothing to copy. Hooks and ve
 - Codex expands `${CLAUDE_PLUGIN_ROOT}` to the installed plugin path, and shows the source plugin and exact command on the trust screen.
 - Changing a hook's definition (including its `statusMessage`) makes it "new" again, so people must re-approve it. Keep hook definitions stable.
 
-## Open
-Does approval survive a plugin update that does not change the hook definition? To be checked on the next version bump.
+## Answered (2026-12-07)
+Does approval survive a plugin update that does not change the hook definition? **No.** After the update from working-with-agent 0.1.2 to 0.1.3, where only the script changed, Codex showed "Hooks need review: 4 hooks are new or changed". That covered our hook and ponytail's three, whose catalog entry had changed because of the pin. Codex then skips those hooks until a person approves them again. The same screen says "Hooks can run outside the sandbox after you trust them". So after every update, Codex users re-approve: the README says so, and the doctor checks it from inside Codex.
