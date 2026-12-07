@@ -1,209 +1,202 @@
-# EwenCheung/skills
+# Ewen's agent setup
 
 [![checks](https://github.com/EwenCheung/skills/actions/workflows/checks.yml/badge.svg)](https://github.com/EwenCheung/skills/actions/workflows/checks.yml) · [Security](SECURITY.md)
 
-Ewen's whole agent setup as **one plugin marketplace for both Claude Code and Codex**.
-Both tools read the same catalog (`.claude-plugin/marketplace.json`), so one repo keeps them in sync.
-After the first plugin, the `check-full-setup` skill checks everything (plugins, MCP servers, tokens, git, Codex, Herdr) and installs what is missing.
+One plugin marketplace that gives **Claude Code and Codex the same setup**:
+- how the agent works with you;
+- a doctor that installs and checks everything;
+- hand-picked skills from Matt Pocock, obra/superpowers, Anthropic, Microsoft, Jane Street and others.
 
-Marketplace name: **`ewen-skills`** · Repo: `EwenCheung/skills`
+Install once, and both tools work the same way. Every skill is available on both sides; the one exception is named below.
 
-**What runs on your machine:** one start-up hook of ours (reads one file, no network, no writes), the doctor script (only when you run it), and the hooks of two third-party plugins (ponytail, codex), each pinned to a commit we reviewed. Every pull request is checked automatically. [SECURITY.md](SECURITY.md) lists what each part reads, writes and sends, and how to report a problem privately.
+Marketplace: **`ewen-skills`** · Repo: `EwenCheung/skills`
 
-## What gets installed
+**What runs on your machine:**
+- one start-up hook of ours (reads two files, no network, no writes);
+- the doctor script, only when you run it;
+- the hooks of two third-party plugins (ponytail, codex), pinned to commits we reviewed;
+- two MCP servers: Context7 runs on Context7's servers; Playwright runs locally at a fixed version.
 
-| Plugin | What it does | Claude Code | Codex |
-|---|---|:-:|:-:|
-| `check-full-setup` | Doctor and installer. Checks the whole setup, shows a ✔/✘ table, fixes after you say yes | ✔ | ✔ |
-| `working-with-agent` | Opening setup injected at every session start (roles, stance, reporting, triage, cleanup, skill lookup table), plus the `herdr-orchestration` skill | ✔ | ✔ |
-| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills): grilling, tdd, to-spec / to-tickets / implement-spec, diagnosing-bugs, research, code-review | ✔ | ✔ |
-| `superpowers-picks` | 2 skills from [obra/superpowers](https://github.com/obra/superpowers): verification-before-completion, receiving-code-review (no superpowers hooks) | ✔ | ✔ |
-| `herdr` | The official [Herdr](https://herdr.dev) skill for terminal Herdr | ✔ | ✔ |
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail): simplest code that works (has its own always-on hook) | ✔ | ✔ |
-| `frontend-design` | Anthropic's frontend design skill | ✔ | – |
-| `codex` | OpenAI's [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc): `/codex:review`, `/codex:adversarial-review`, `/codex:transfer` | ✔ | – |
+Every pull request is checked automatically. [SECURITY.md](SECURITY.md) lists what each part reads, writes and sends.
 
-MCP servers are **not** inside the plugins (they need your own token). `check-full-setup` adds them for you:
+## Installation (30-second setup)
 
-| MCP server | Why |
-|---|---|
-| playwright | Drive a real browser to test UI |
-| context7 | Current, version-specific library docs. Needs a free token from [context7.com](https://context7.com/dashboard) |
+You need **Claude Code or Codex** (a subscription) and **Node 20+** (`npx --version`). Everything else, the setup installs or tells you how.
 
-## Before you start
+### 1. Get the plugins
 
-You need, on macOS:
-
-| Tool | Check | Install |
-|---|---|---|
-| Homebrew | `brew --version` | https://brew.sh |
-| git, gh (logged in) | `gh auth status` | `brew install git gh`, then `gh auth login` |
-| Node + npx, Python 3 | `npx --version`, `python3 --version` | `brew install node python` |
-| Claude Code | `claude --version` | https://code.claude.com/docs/en/setup |
-| Codex CLI (one install only) | `which -a codex` shows one path | `brew install codex` |
-| Herdr App (for multi-agent work) | `hc --help` | https://herdr.dev |
-
-## Install (fresh setup)
-
-### Step 0 (optional): factory reset
-
-Only if you want to start clean. The script removes the global plugins, skills and MCP servers you added in both tools, and keeps logins, settings, history and the Herdr hooks.
+<details open>
+<summary><strong>Claude Code</strong> (one line)</summary>
 
 ```bash
-git clone https://github.com/EwenCheung/skills.git ~/Documents/GitHub/skills
-cd ~/Documents/GitHub/skills
-scripts/reset-agents.sh            # dry run: lists what would be removed
-scripts/reset-agents.sh --apply    # really remove it
+claude plugin install ewen-setup --marketplace EwenCheung/skills
 ```
 
-> **Warning:** this also removes MCP servers, including a Context7 server whose token is written in `~/.codex/config.toml`. If you want to keep that token, put it in the Keychain first (Step 3); otherwise make a new one on the Context7 dashboard.
+Installs every plugin and both MCP servers.
 
-### Step 1: Claude Code
+</details>
 
-```bash
-claude plugin marketplace add EwenCheung/skills
-for p in check-full-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail frontend-design codex; do
-  claude plugin install "$p@ewen-skills"
-done
-```
-
-Inside a Claude Code session the same works as `/plugin marketplace add EwenCheung/skills` and `/plugin install <name>@ewen-skills`.
-Ponytail prints "4 userConfig options not yet set": they are optional (task board, webhook). Change them any time with `/plugin configure ponytail@ewen-skills`.
-
-### Step 2: Codex
+<details>
+<summary><strong>Codex</strong> (two lines)</summary>
 
 ```bash
 codex plugin marketplace add EwenCheung/skills
-for p in check-full-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail; do
-  codex plugin add "$p@ewen-skills"
-done
+codex plugin add ewen-setup@ewen-skills
 ```
 
-`frontend-design` and `codex` are Claude-only, so they are left out here.
+Codex can't install a plugin's companions by itself, so step 2 installs the rest.
 
-### Step 3: Context7 token in the macOS Keychain
+</details>
 
-The token never goes into a config file. It lives in the Keychain, and your shell loads it into `CONTEXT7_API_KEY`.
+<details>
+<summary><strong>Skills only, any agent</strong> (last option)</summary>
 
 ```bash
-# 1. store the token (it asks for it twice; paste the token from context7.com/dashboard)
-security add-generic-password -U -s context7-api-key -a "$USER" -w
-
-# 2. load it in every new shell
-echo 'export CONTEXT7_API_KEY="$(security find-generic-password -s context7-api-key -a "$USER" -w 2>/dev/null)"' >> ~/.zshrc
+npx skills add EwenCheung/skills -g
 ```
 
-Then **open a new terminal**, so `CONTEXT7_API_KEY` is set.
+Copies our own skills only: no opening setup, no MCP servers, no third-party plugins.
 
-### Step 4: MCP servers
+</details>
 
-```bash
-# Claude Code (user scope = all projects). Claude passes its environment on, so context7 gets the token.
-claude mcp add -s user playwright -- npx @playwright/mcp@latest
-claude mcp add -s user context7 -- npx -y @upstash/context7-mcp
+### 2. Run `/check-full-setup`
 
-# Codex
-codex mcp add playwright -- npx @playwright/mcp@latest
-cat >> ~/.codex/config.toml <<'EOF'
+Start a new session and run `/check-full-setup`. In Codex, ask it to "run check-full-setup". It will:
 
-[mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
-env_vars = ["CONTEXT7_API_KEY"]
-EOF
-```
+- Check the whole setup in **both** tools and show a ✔/✘ table.
+- If you use the other tool too, offer to set it up there as well.
+- Install what's missing (plugins, the Playwright CLI and browser, git and GitHub CLI), **one item at a time, after you say yes**.
+- Ask you to log in to **Context7** once, in your browser: no token to copy.
+- If you already have a setup, ask whether to **keep it** or **start fresh** (see below).
+- In Codex, remind you to approve the hooks (Codex asks a person to approve each plugin hook).
 
-Codex only passes the environment variables listed in `env_vars` to an MCP server, which is why context7 is added by hand there.
-If Playwright says the browser is missing: `npx playwright install chromium`.
+### 3. Done
 
-### Step 5: approve the start-up hook in Codex
+Start a new session and ask: *"What does rule 5 of your opening setup say?"* It should answer with the triage rule. That means the opening setup is active.
 
-Claude Code runs plugin hooks straight away. Codex asks a person to approve each new hook first.
+### Already have a setup?
 
-1. Run `codex` (interactive, in any folder).
-2. On the **"Hooks need review"** screen choose **Review hooks** and approve the `working-with-agent` SessionStart hook. (Later, `/hooks` inside Codex shows them again.)
+| You want to | What happens |
+|---|---|
+| **Keep your setup** | We only add our parts and never change yours. If something clashes (a skill with the same name, your own Context7 or Playwright server), **yours wins**. Our copy is switched off unless you pick ours |
+| **Start fresh** | The doctor lists what will go and **moves it into `~/agent-setup-backup-<date-time>/`** (nothing is deleted). Then it sets everything up as on a new machine |
 
-### Step 6: restart and check
+## Start using it
 
-1. Quit and restart Claude Code and Codex (new terminal tabs).
-2. In Claude Code run **`/check-full-setup`**. Everything should be ✔. If something is ✘, it shows the fix and asks before running it.
-3. Quick test that the opening setup is active: in a new Claude Code **and** Codex session ask *"What does rule 5 of your opening setup say?"* They should answer with the triage rule (apply now / backlog to `IDEAS.md` / hand to a worker / stop).
+**The opening setup runs by itself.** Every session starts with Ewen's working rules, for example:
+- you are the product owner and the agent leads the technical side;
+- no flattery;
+- summary first;
+- the triage of new messages;
+- clean up before reporting.
 
-You can also run the check script directly, without an agent:
+You don't type anything for this.
 
-```bash
-bash ~/Documents/GitHub/skills/plugins/check-full-setup/skills/check-full-setup/scripts/check.sh
-```
+**Calling a skill:**
+- **Claude Code:** type `/` and the skill name, e.g. `/grill-me`.
+- **Codex:** type `$` and pick the skill, or just say what you want.
 
-### Shortcut
+Many skills you never need to call: the agent picks them up when the task fits (marked *auto* below).
 
-After Step 1's first command plus `claude plugin install check-full-setup@ewen-skills`, you can let the doctor do Steps 1–4 for you: run `/check-full-setup` in Claude Code and answer yes/no. You still type the token into the Keychain prompt yourself (Step 3) and approve the Codex hook yourself (Step 5).
+**A typical day:**
+
+| You want to | Use |
+|---|---|
+| Sharpen an idea or plan | `/grill-me` (or `/grill-with-docs` in a code repo) |
+| Plan a feature | `/to-spec` → `/to-tickets` → `/implement-spec` |
+| Build it test-first | `tdd` *(auto)* |
+| Fix a hard bug | `diagnosing-bugs` *(auto)* |
+| Make a UI look designed, not templated | `frontend-design` *(auto)*, then check it in a browser with `browser-tools` *(auto)* |
+| Cross-check finished or risky work | `/second-opinion`: Claude asks Codex, or Codex asks Claude, in a new Herdr tab you can watch |
+| Get unstuck at a hard moment | `advisor` *(auto)*: a quick question to a stronger model |
+| Run several agents in parallel | `herdr-orchestration` *(auto)*, in the [Herdr App](https://herdr.dev) |
+| Hand a Claude session over to Codex | `/codex:transfer` (Claude only) |
+| Learn something properly | `/socratic-tutor`: "teach me…" |
+| Something seems broken or missing | `/check-full-setup` |
+
+## What's in the marketplace
+
+| Plugin | What you get | Claude | Codex |
+|---|---|:-:|:-:|
+| `ewen-setup` | The entry plugin. `check-full-setup` (doctor and installer), the Context7 and Playwright MCP servers, and it pulls in every plugin below | ✔ | ✔ |
+| `working-with-agent` | The opening setup (a start-up hook), plus our skills `herdr-orchestration`, `second-opinion`, `advisor`, `browser-tools` | ✔ | ✔ |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills), ~40 skills: grill-me, grill-with-docs, to-spec, to-tickets, implement-spec, tdd, diagnosing-bugs, research, code-review, triage, handoff, prototype… | ✔ | ✔ |
+| `superpowers-picks` | 2 skills from [obra/superpowers](https://github.com/obra/superpowers): verification-before-completion, receiving-code-review | ✔ | ✔ |
+| `herdr` | The official [Herdr](https://herdr.dev) skill for terminal Herdr | ✔ | ✔ |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail): simplest code that works, plus audit and review skills. The status bar is Claude-only | ✔ | ✔ |
+| `frontend-design` | Anthropic's design skill for distinctive UI | ✔ | ✔ |
+| `playwright-cli` | Microsoft's skill for the [Playwright CLI](https://github.com/microsoft/playwright-cli): quick browser checks with few tokens | ✔ | ✔ |
+| `socratic-tutor` | [Jane Street's](https://github.com/janestreet/agent_skills) tutoring skill: placement, skill map, spaced review | ✔ | ✔ |
+| `codex` | OpenAI's [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc), used for `/codex:transfer`. **The one exception:** it lets Claude hand over to Codex, so it exists only in Claude | ✔ | – |
+
+**MCP servers** (inside `ewen-setup`):
+
+| Server | What for | Login |
+|---|---|---|
+| context7 | Current, version-specific library docs | Once per tool, in the browser. Runs on Context7's servers |
+| playwright | Long browser test runs that keep a logged-in profile | None. Runs locally at a fixed version |
+
+**Which browser tool when:** our `browser-tools` skill tells the agent:
+- `playwright-cli` for quick checks;
+- the Playwright MCP server for long runs and logins;
+- each app's own built-in browser when you want to watch or use your real logins;
+- Computer Use for apps outside the browser.
+
+It always runs the browser where you can see it.
 
 ## Update
+
+`/check-full-setup` tells you when a newer version exists. To update:
 
 ```bash
 # Claude Code
 claude plugin marketplace update ewen-skills
-claude plugin update <name>@ewen-skills        # per plugin
+claude plugin update ewen-setup@ewen-skills      # the doctor lists any other plugin to update
 
 # Codex
-codex plugin marketplace upgrade ewen-skills   # if a plugin still shows the old version: codex plugin add <name>@ewen-skills
+codex plugin marketplace upgrade ewen-skills
 ```
 
-Or ask Claude Code to "update my setup": `check-full-setup` runs both and re-checks.
-
-**In Codex, approve the hooks again after every update.** Codex resets the approval when a plugin changes: run `codex`, and on "Hooks need review" choose **Review hooks**. Until then the opening setup doesn't load in Codex. Claude Code runs the updated hooks without asking.
-
-An update brings our latest plugins and the third-party plugins **at their pinned commits**. Third-party code moves only after a review: see [Pinned third-party plugins](#pinned-third-party-plugins).
-
-## Install from a branch (before a PR is merged)
-
-```bash
-claude plugin marketplace add EwenCheung/skills#<branch>
-codex plugin marketplace add EwenCheung/skills --ref <branch>
-```
-
-Or from a local clone: `claude plugin marketplace add ./` and `codex plugin marketplace add "$PWD"`.
+- **Restart afterwards.** Updates load in a new session.
+- **In Codex, approve the hooks again after every update.** Codex resets hook approval when a plugin changes.
+- Third-party plugins come **at their pinned, reviewed commits**. Upstream changes reach you only after a review.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `Plugin "<x>" not found` | `claude plugin marketplace update ewen-skills` (or `codex plugin marketplace upgrade ewen-skills`) and try again |
-| Codex ignores the opening setup | The hook isn't approved (Codex asks again after every update): run `codex` and approve it, or use `/hooks` |
-| context7 doesn't connect | `CONTEXT7_API_KEY` isn't set in the shell that started the agent. Open a new terminal; check with `[ -n "$CONTEXT7_API_KEY" ] && echo set` |
-| A skill shows up twice | The same skill is also a personal skill in `~/.claude/skills` or `~/.agents/skills`. Remove the personal copy (`check-full-setup` finds these) |
+| `Plugin "<x>" not found` | `claude plugin marketplace update ewen-skills` (or `codex plugin marketplace upgrade ewen-skills`), then try again |
+| Codex ignores the opening setup | The hook isn't approved yet: run `codex` and approve it, or type `/hooks` |
+| Context7 asks to log in | Claude: `/mcp` → context7 → Authenticate. Codex: `codex mcp login` with the server name `/check-full-setup` shows |
+| No browser for Playwright | `/check-full-setup` installs it, or run `playwright-cli install-browser chromium` |
+| A skill shows up twice | You also have it from another source (e.g. a personal copy, or Claude's synced `socratic-tutor`). `/check-full-setup` names both |
 | Claude bills the API instead of your plan | `ANTHROPIC_API_KEY` is set in your shell; remove it |
+| You'd rather do it all by hand | [docs/manual-setup.md](docs/manual-setup.md) |
 
-## Repo layout (for maintaining it)
+## For maintainers
 
 ```
 .claude-plugin/marketplace.json        # the catalog, read by Claude Code and Codex
 plugins/
-  check-full-setup/                    # doctor: skills/check-full-setup/{SKILL.md, scripts/check.sh, references/fixes.md, evals/}
-  working-with-agent/                  # core.md (opening setup), hooks/ (SessionStart), skills/herdr-orchestration/
-scripts/reset-agents.sh                # factory reset for both tools
+  ewen-setup/                          # entry plugin: dependencies, .mcp.json, skills/check-full-setup/
+  working-with-agent/                  # core.md (opening setup), hooks/, our skills
+scripts/reset-agents.sh                # "start fresh": moves the old setup into a backup folder
 scripts/upstream-watch.py              # lists upstream changes to the pinned third-party plugins
 tests/                                 # policy.py, test-hook.sh, test-check.sh (+ fixtures/)
 .github/workflows/                     # checks.yml (every PR), upstream-watch.yml (monthly)
 SECURITY.md                            # what runs, how it's checked, how to report a problem
-docs/security/                         # third-party review record, baseline security review
-docs/specs/                            # design
-docs/adr/                              # decision records
-research/                              # raw research notes (git-ignored)
+docs/                                  # specs/, adr/ (decisions), security/ (reviews), manual-setup.md
 ```
 
-- **Add or change a skill:** always with the `skill-creator` skill; put it in `plugins/<plugin>/skills/<name>/SKILL.md`.
-- **Release a change:** bump `version` in that plugin's `.claude-plugin/plugin.json`. Installed copies only update when the version changes.
-- **Third-party plugins** use `url` or `git-subdir` sources, each pinned with `sha` (see below). Codex does not support the `github` source type, so don't use it.
-- **Before pushing**, run what CI runs: `claude plugin validate . && python3 tests/policy.py && bash tests/test-hook.sh && bash tests/test-check.sh` (the hook's system-call audit runs only on Linux, in CI).
+- **Add or change a skill:** always with the `skill-creator` skill. It goes in `plugins/<plugin>/skills/<name>/SKILL.md`.
+- **Both sides:** a new skill or plugin must work in Claude and Codex. CI fails otherwise, unless it's a named, approved exception.
+- **Release a change:** raise `version` in that plugin's `.claude-plugin/plugin.json`. Claude ignores changes without a new version, and CI fails if you forget.
+- **Remove a skill** inside its plugin, not by dropping the plugin. A plugin dropped from the catalog stays installed for users (the doctor cleans it up).
+- **Third-party plugins** use `url` or `git-subdir` sources, pinned with `sha`. To move a pin:
+  1. read the monthly "Upstream changes to review" issue;
+  2. review the change by the method in [docs/security/third-party-review.md](docs/security/third-party-review.md);
+  3. update `sha` and the review row in one PR.
+- **Test a branch before merging:** `claude plugin marketplace add EwenCheung/skills#<branch>` or `codex plugin marketplace add EwenCheung/skills --ref <branch>`.
+- **Before pushing:** `claude plugin validate . && python3 tests/policy.py && bash tests/test-hook.sh && bash tests/test-check.sh`.
 
-### Pinned third-party plugins
-
-Each third-party entry in the catalog has `"sha": "<full commit>"`. Claude Code and Codex install exactly that commit (tested for both source types), so an upstream change can't reach users unseen. To move a pin:
-
-1. Read the monthly issue "Upstream changes to review" (or run `python3 scripts/upstream-watch.py`). Files that run code are marked ⚠.
-2. Review the change: `plugin.json`, hooks and the scripts they run first. The method is in [docs/security/third-party-review.md](docs/security/third-party-review.md).
-3. In one pull request: change `sha` in the catalog, update that plugin's row and notes in the review record, and bump `metadata.version`. CI fails if a pin has no review row.
-
-Design: [docs/specs/2026-12-04-working-with-agent-design.md](docs/specs/2026-12-04-working-with-agent-design.md) · Decisions: [docs/adr/](docs/adr/)
+Design: [docs/specs/](docs/specs/) · Decisions: [docs/adr/](docs/adr/)

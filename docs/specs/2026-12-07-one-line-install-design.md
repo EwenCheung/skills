@@ -65,6 +65,7 @@ Claude and Codex keep separate plugin lists (`~/.claude`, `~/.codex`). Installin
 | `mattpocock-skills`, `superpowers-picks`, `herdr`, `ponytail` | pinned | ✔ | ✔ | none |
 | `frontend-design` | pinned | ✔ | ✔ | **Now in Codex too** (tested: Codex loads it) |
 | **`playwright-cli`** | pinned: `microsoft/playwright-cli`, folder `skills` | ✔ | ✔ | **New.** Microsoft's official skill for the Playwright CLI |
+| **`socratic-tutor`** | pinned: `janestreet/agent_skills` (MIT), skill `socratic-tutor` | ✔ | ✔ | **New** (Ewen's choice). Teaching with questions, skill levels and spaced review. Pure instructions, no commands |
 | `codex` | pinned | ✔ | — | **Claude-only exception** (approved), kept for `/codex:transfer` only |
 | ~~`check-full-setup`~~ | — | — | — | **Removed** as a plugin; its skill moves into `ewen-setup` |
 
@@ -73,7 +74,8 @@ Claude and Codex keep separate plugin lists (`~/.claude`, `~/.codex`). Installin
 ```
 plugins/ewen-setup/
   .claude-plugin/plugin.json   name, version, dependencies: [working-with-agent, mattpocock-skills,
-                               superpowers-picks, herdr, ponytail, frontend-design, playwright-cli, codex]
+                               superpowers-picks, herdr, ponytail, frontend-design, playwright-cli,
+                               socratic-tutor, codex]
   .mcp.json                    context7 (hosted, browser login) + playwright (npx, exact version)
   skills/check-full-setup/     the doctor and installer (SKILL.md, scripts/, references/, evals/)
 ```
@@ -142,6 +144,7 @@ Rule: run the browser **visibly, next to the chat**, so Ewen can watch.
 | Give the other agent a task | `herdr-orchestration` (unchanged) |
 | Claude near its usage limit mid-task | `/codex:transfer` (Claude only) |
 | UI work | `frontend-design`, then check it with `browser-tools` |
+| "Teach me…" | `socratic-tutor` (now in both tools) |
 | Setup broken or something missing | `check-full-setup` |
 
 ### 5.6 `check-full-setup` (the doctor) changes
@@ -222,6 +225,7 @@ Rule: run the browser **visibly, next to the chat**, so Ewen can watch.
 | S4 | `/codex:transfer` works with Codex 0.174, using a throwaway chat (never a real one) | Note it in README; check again after a Codex update |
 | S5 | `npx skills add EwenCheung/skills -g` finds our skills for both tools | Drop that option from README |
 | S6 | `claude plugin update ewen-setup` also updates its dependencies? | The doctor's update message lists each plugin |
+| S8 | `socratic-tutor` and `playwright-cli` (skills-only entries, `strict: false`) load in both tools | Same pattern as `superpowers-picks`, which already works in both |
 | S7 | Install from this branch before merge (`--marketplace EwenCheung/skills` at a branch) | Test with a local copy of the marketplace instead |
 
 ## 8. Build order
@@ -249,9 +253,9 @@ Rule: run the browser **visibly, next to the chat**, so Ewen can watch.
 - `second-opinion` uses `effort high` for the reviewer and plan / read-only mode in both directions.
 - This work goes in a new PR (#2), so PR #1 stays reviewable.
 
-## 10. Open decision for Ewen
+## 10. Decided after the first draft
 
-**`socratic-tutor`** (core.md row "Teach me…") exists only in Claude. It comes synced from claude.ai, and Anthropic doesn't publish it, so Codex can't get a pinned copy. Options:
-- **(a) write our own short `tutor` skill**, the same in both tools (my pick);
-- (b) keep it Claude-only as an approved exception;
-- (c) drop the row.
+- **`socratic-tutor`: in both tools**, from [janestreet/agent_skills](https://github.com/janestreet/agent_skills), pinned (Ewen, 2026-12-07). It's the same skill Claude already gets synced from claude.ai. Where a user has both copies, the doctor names the duplicate (same-name skills rule, 5.6).
+- **Checked, no problem:**
+  - Codex loads only the two `superpowers-picks` skills we select; the other 13 files in its cache are never shown to the model;
+  - ponytail's 6 skills each appear once.
