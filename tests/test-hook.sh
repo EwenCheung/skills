@@ -10,8 +10,20 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 hook="$root/plugins/working-with-agent/hooks/session-start.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
-cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"
-in_project() { (cd "$tmp/project" && "$@"); }
+cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"; mkdir "$tmp/markers"
+# macOS: run like Codex's sandbox does, with no file writes and no network, under macOS's own bash 3.2
+# (it writes here-documents to temp files, which a sandbox forbids, and then falls back to the current
+# folder). Writes are allowed only in markers/, so a trap can still leave its marker. Linux uses strace.
+sandboxed=(); shell=bash
+if command -v sandbox-exec >/dev/null; then
+  shell=/bin/bash
+  markers=$(cd "$tmp/markers" && pwd -P)
+  sandboxed=(sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal \"/dev/null\") (literal \"/dev/tty\") (regex #\"^/dev/fd/\") (subpath \"$markers\"))")
+  "${sandboxed[@]}" /bin/bash -c 'echo x > "$1"' _ "$tmp/written" 2>/dev/null || true
+  [[ ! -e $tmp/written ]] || fail "the macOS sandbox did not block a planted write"
+  echo "ok   macOS: runs in a no-write, no-network sandbox with /bin/bash $(/bin/bash -c 'echo $BASH_VERSION'); the sandbox blocks a planted write"
+fi
+in_project() { (cd "$tmp/project" && ${sandboxed[@]+"${sandboxed[@]}"} "$@"); }
 
 # ---------- 1. output ----------
 check_output() { # $1 case name, $2 text that must be present ("" for none), $3 text that must be absent
@@ -27,13 +39,13 @@ assert not want or want in ctx, "missing: " + want
 assert not absent or absent not in ctx, "unexpected: " + absent
 print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/working-with-agent/core.md")"
 }
-in_project env -u HC_TERMINAL_ID -u HERDR_ENV bash "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
-in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 bash "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
-in_project env -u HC_TERMINAL_ID HERDR_ENV=1 bash "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
+in_project env -u HC_TERMINAL_ID -u HERDR_ENV "$shell" "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
+in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 "$shell" "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
+in_project env -u HC_TERMINAL_ID HERDR_ENV=1 "$shell" "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
 
 # ---------- 2. no code from the project folder ----------
-markers=$(find "$tmp/project" -name 'MARKER-*')
-[[ -z $markers ]] || fail "the hook imported Python code from the current folder: $markers"
+found_markers=$(find "$tmp/markers" -name 'MARKER-*')
+[[ -z $found_markers ]] || fail "the hook imported Python code from the current folder: $found_markers"
 echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"
 
 # ---------- 3. no network, no writes ----------

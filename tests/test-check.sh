@@ -23,13 +23,25 @@ command -v gh >/dev/null && ln -s "$(command -v gh)" "$tmp/bin/gh"   # so the gh
 
 cp -R "$root/tests/fixtures/home" "$tmp/home"
 cp -R "$tmp/home" "$tmp/home.before"
-cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"
+cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"; mkdir "$tmp/markers"
+# macOS: run like Codex's sandbox does, with no file writes and no network, under macOS's own bash 3.2
+# (it writes here-documents to temp files, which a sandbox forbids, and then falls back to the current
+# folder). Writes are allowed only in markers/, so a trap can still leave its marker. Linux uses strace.
+sandboxed=(); shell=bash
+if command -v sandbox-exec >/dev/null; then
+  shell=/bin/bash
+  markers=$(cd "$tmp/markers" && pwd -P)
+  sandboxed=(sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal \"/dev/null\") (literal \"/dev/tty\") (regex #\"^/dev/fd/\") (subpath \"$markers\"))")
+  "${sandboxed[@]}" /bin/bash -c 'echo x > "$1"' _ "$tmp/written" 2>/dev/null || true
+  [[ ! -e $tmp/written ]] || fail "the macOS sandbox did not block a planted write"
+  echo "ok   macOS: runs in a no-write, no-network sandbox with /bin/bash $(/bin/bash -c 'echo $BASH_VERSION'); the sandbox blocks a planted write"
+fi
 
 run() { # $1 = extra PATH entries in front ("" for none); the rest: extra env assignments
   local front=$1; shift
-  (cd "$tmp/project" && env -i PATH="$front$root/tests/fixtures/bin:$tmp/bin:/usr/bin:/bin:/usr/local/bin" \
+  (cd "$tmp/project" && ${sandboxed[@]+"${sandboxed[@]}"} env -i PATH="$front$root/tests/fixtures/bin:$tmp/bin:/usr/bin:/bin:/usr/local/bin" \
     HOME="$tmp/home" USER=test CONTEXT7_API_KEY=planted-fake-token-e ANTHROPIC_API_KEY=planted-fake-token-f "$@" \
-    bash "$check" > "$tmp/out" 2> "$tmp/err") || fail "check.sh exited with an error: $(cat "$tmp/err")"
+    "$shell" "$check" > "$tmp/out" 2> "$tmp/err") || fail "check.sh exited with an error: $(cat "$tmp/err")"
 }
 
 run ""
@@ -49,6 +61,7 @@ for want in ["fix\tsecrets\tclaude:context7\t", "fix\tsecrets\tcodex:context7\t"
 print(f"ok   {len(lines)} lines, all in format; plain-text tokens flagged, none printed")
 PY
 grep -qi planted "$tmp/err" && fail "a token was printed to stderr"
+grep -q "temp file" "$tmp/err" && fail "check.sh needed a temp file (breaks in Codex's sandbox): $(cat "$tmp/err")"
 
 changed=$(diff -rq "$tmp/home.before" "$tmp/home" | sed "s|$tmp/||g") || fail "check.sh changed files in the home folder:"$'\n'"$changed"
 echo "ok   no file in the home folder changed"
@@ -63,6 +76,6 @@ grep -q Traceback "$tmp/err" && fail "check.sh crashed without tomllib: $(cat "$
 grep -qi planted "$tmp/out" && fail "a token was printed (no-tomllib case)"
 echo "ok   without Python 3.11+: says Codex checks were skipped, no crash"
 
-markers=$(find "$tmp/project" -name 'MARKER-*')
-[[ -z $markers ]] || fail "check.sh imported Python code from the current folder: $markers"
+found_markers=$(find "$tmp/markers" -name 'MARKER-*')
+[[ -z $found_markers ]] || fail "check.sh imported Python code from the current folder: $found_markers"
 echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"

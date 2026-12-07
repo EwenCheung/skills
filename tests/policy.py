@@ -6,6 +6,7 @@
 3. Every hook we ship has a statusMessage (Codex shows it as the hook's name) and a timeout.
 4. SECURITY.md names every hook script we ship and every third-party plugin.
 5. Every Python call in the shell scripts we ship runs in isolated mode (-I).
+6. The shell scripts we ship use no here-documents or here-strings (they break in Codex's sandbox on macOS).
 """
 import json
 import pathlib
@@ -51,9 +52,12 @@ for sh in sorted([*root.glob("plugins/**/*.sh"), *root.glob("scripts/*.sh")]):
         code = "" if line.lstrip().startswith("#") else line
         if re.search(r'(\bpython3(?:\.\d+)?|"\$PYTOML"|"\$p")\s+(?!-I\b)-', code):
             errors.append(f"{sh.relative_to(root)}:{n}: Python runs without -I (isolated mode)")
+        if "<<" in code:
+            errors.append(f"{sh.relative_to(root)}:{n}: here-document or here-string: macOS bash 3.2 needs a temp file "
+                          "for it, which Codex's sandbox forbids")
 
 if errors:
     print("Policy check failed:\n  " + "\n  ".join(errors))
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
-      "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated")
+      "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated; no here-documents")

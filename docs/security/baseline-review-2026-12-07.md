@@ -8,6 +8,7 @@ Method: Claude Code's `security-review` process. One reviewer agent read the ful
 | # | Finding | Severity | Confidence | Status |
 |---|---|---|---|---|
 | 1 | The start-up hook could run Python code from the project folder | High | 8/10, reproduced | **Fixed** in working-with-agent 0.1.3, guarded by a test and a policy rule |
+| 2 | Hook and doctor broke in Codex's sandbox on macOS; the hook's "no writes" was not true there | Medium (found by testing, not by the review) | reproduced | **Fixed** in 0.1.4, guarded by a macOS CI job and a policy rule |
 
 Below the reporting bar but fixed anyway: the same pattern in the doctor (`check.sh`, 4/10: it runs only when you ask) and the reset script (2/10: run by hand).
 
@@ -20,7 +21,14 @@ Below the reporting bar but fixed anyway: the same pattern in the doctor (`check
 - **Guards against a repeat:**
   - `tests/test-hook.sh` and `tests/test-check.sh` now run from a folder with trap `json.py` and `tomllib.py` files that leave a marker if imported. They fail if a marker appears.
   - `tests/policy.py` fails if any Python call in a shipped shell script lacks `-I`. Tested by putting the old line back: the check failed as it should.
-- **Note on Codex approval:** the hook's definition (`hooks.json`) did not change, only the script it runs. So in Codex this fix arrives through a normal plugin update.
+- **Note on Codex approval:** the hook's definition (`hooks.json`) did not change, only the script it runs. Codex kept the approval across the update (see finding 2 for what broke instead).
+
+## Finding 2: temp files from here-documents (`session-start.sh`, `check.sh`)
+
+- **What was wrong:** the hook passed its text to Python with a here-string (`<<<`), and the doctor ran four Python blocks from here-documents (`<<'PY'`). macOS's own bash 3.2 stores both in a temp file. Codex's sandbox forbids that write. So inside Codex the hook failed, and the doctor silently dropped four sections, including **both plain-text-token checks**. Where the temp folder is not writable, bash 3.2 falls back to the current folder, so it could briefly write a file into the user's project. That made the hook's promise "no writes" untrue on macOS.
+- **How it was found:** after updating Codex to 0.1.3, the opening setup stopped loading. Running the hook with `codex sandbox` gave `cannot create temp file for here document: Operation not permitted`. The Linux strace test could not see it, because newer bash uses a pipe.
+- **Fix:** a pipe (`printf … | python3 -I -c …`) in the hook, and `-c '…'` arguments instead of here-documents in the doctor. Both now run cleanly inside `codex sandbox`, with every section present.
+- **Guards against a repeat:** a macOS CI job runs both behaviour tests under `/bin/bash` 3.2 in a sandbox that forbids all writes and network. `tests/policy.py` fails on any here-document in a shipped script. Both guards fail on the 0.1.3 code (checked).
 
 ## Also found while building the checks
 

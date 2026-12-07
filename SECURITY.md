@@ -39,20 +39,20 @@ The README adds `playwright` and `context7` with `npx`, which fetches the latest
 
 ## How we check
 
-On every pull request and every push to `main`, the [checks workflow](.github/workflows/checks.yml) runs:
+On every pull request and every push to `main`, the [checks workflow](.github/workflows/checks.yml) runs these on Linux, and the two behaviour tests on macOS too:
 
 | Check | What it proves |
 |---|---|
 | shellcheck | The shell scripts have none of the common mistakes shellcheck finds (unquoted variables, broken tests, …) |
 | `claude plugin validate .` | The catalog and plugin manifests are valid |
-| `tests/policy.py` | Every third-party plugin is pinned to a commit with a row in the review record; every hook we ship has a name and a time limit; this file names every hook and plugin; every Python call in our scripts runs isolated (`-I`) |
-| `tests/test-hook.sh` | The hook prints the right opening setup, even when run from a folder with trap `json.py` / `tomllib.py` files, and never imports them. On Linux, `strace` records every system call it makes, and the test fails on any network socket, file write, delete or rename. The test first checks itself on a planted bad command |
-| `tests/test-check.sh` | The doctor runs against a fake home folder with fake tokens, from a folder with trap Python files: it flags the plain-text tokens, never prints one, changes no file and never imports the traps |
+| `tests/policy.py` | Every third-party plugin is pinned to a commit with a row in the review record; every hook we ship has a name and a time limit; this file names every hook and plugin; every Python call in our scripts runs isolated (`-I`); our scripts use no here-documents (macOS's bash writes those to temp files) |
+| `tests/test-hook.sh` | The hook prints the right opening setup, even when run from a folder with trap `json.py` / `tomllib.py` files, and never imports them. On macOS it runs under `/bin/bash` 3.2 in a sandbox that forbids all writes and network, like Codex's. On Linux, `strace` records every system call it makes, and the test fails on any network socket, file write, delete or rename. The test first checks itself on a planted bad command |
+| `tests/test-check.sh` | The doctor runs against a fake home folder with fake tokens, from a folder with trap Python files (on macOS also in the no-write sandbox): it flags the plain-text tokens, never prints one, changes no file and never imports the traps |
 | gitleaks (whole git history) | No token or key was ever committed |
 
 Every tool the checks download is pinned to a version and a checksum, and every GitHub Action is pinned to a commit. The workflows have read-only access. The monthly [upstream-watch](.github/workflows/upstream-watch.yml) job may also open issues. Dependabot proposes updates to the pinned Actions.
 
-A baseline security review of the whole repository found one high-severity problem, now fixed with a test that guards it: [docs/security/baseline-review-2026-12-07.md](docs/security/baseline-review-2026-12-07.md).
+A baseline security review of the whole repository found one high-severity problem, and testing in Codex's sandbox found a second problem. Both are fixed, with tests that guard them: [docs/security/baseline-review-2026-12-07.md](docs/security/baseline-review-2026-12-07.md).
 
 ## What we don't promise
 

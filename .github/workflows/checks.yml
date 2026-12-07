@@ -50,6 +50,19 @@ jobs:
       - name: Doctor flags plain-text tokens, never prints one, changes no file
         run: bash tests/test-check.sh
 
+  tests-macos:
+    name: Behaviour tests on macOS (bash 3.2, no-write sandbox)
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Hook works in a no-write, no-network sandbox with /bin/bash 3.2 (as in Codex)
+        run: bash tests/test-hook.sh
+      - name: Doctor works in a no-write, no-network sandbox with /bin/bash 3.2 (as in Codex)
+        run: bash tests/test-check.sh
+
   secrets:
     name: Secret scan (gitleaks, whole history)
     runs-on: ubuntu-24.04
