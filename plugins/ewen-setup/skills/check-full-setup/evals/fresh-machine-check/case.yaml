@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fresh-machine-check
+expected_outcome: |
+  Runs check.sh, shows one table of what is ok and missing in both tools, then offers fixes one at a time (batched where sensible, e.g. all missing Codex plugins in one step) and asks before changing anything. Context7 is a browser login the user does; no token is asked for or printed.

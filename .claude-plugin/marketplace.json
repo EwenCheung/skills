@@ -5,20 +5,20 @@
     "name": "EwenCheung"
   },
   "metadata": {
-    "description": "Ewen's agent setup for Claude Code and Codex: how agents work with Ewen, a setup doctor, and the third-party skills it builds on.",
-    "version": "0.2.0"
+    "description": "Ewen's agent setup for Claude Code and Codex: install ewen-setup to get how agents work with Ewen, a setup doctor, two MCP servers and the third-party skills it builds on.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
-      "name": "check-full-setup",
-      "source": "./plugins/check-full-setup",
-      "description": "Doctor and installer: checks plugins, MCP servers, git/GitHub, Codex, Herdr and secrets in Claude Code and Codex, and fixes what is missing after you say yes.",
+      "name": "ewen-setup",
+      "source": "./plugins/ewen-setup",
+      "description": "Start here. The check-full-setup doctor, the Context7 and Playwright MCP servers, and every plugin below. Claude Code installs them all with it; in Codex, run check-full-setup to install the rest.",
       "category": "productivity"
     },
     {
       "name": "working-with-agent",
       "source": "./plugins/working-with-agent",
-      "description": "Opening setup at every session start (roles, stance, reporting, triage, cleanup, skill lookup table) plus Herdr App orchestration.",
+      "description": "Opening setup at every session start (roles, stance, reporting, triage, cleanup, skill lookup table), plus our skills: setup-a-project, herdr-orchestration, second-opinion, advisor, browser-tools.",
       "category": "productivity"
     },
     {
@@ -80,8 +80,37 @@
         "path": "plugins/frontend-design",
         "sha": "669039194fe272fe458c3c112cb6441b6dcc25a2"
       },
-      "description": "Anthropic's frontend design skill (Claude Code only).",
+      "description": "Anthropic's frontend design skill: distinctive, production-grade UI instead of generic templates.",
       "category": "development"
+    },
+    {
+      "name": "playwright-cli",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/microsoft/playwright-cli.git",
+        "path": "skills",
+        "sha": "c872a33cec77fa03c28fa7c6d1ad99d15d04ce42"
+      },
+      "strict": false,
+      "skills": [
+        "./playwright-cli"
+      ],
+      "description": "Microsoft's skill for the Playwright CLI (v0.1.25): quick browser checks, screenshots and test runs with few tokens.",
+      "category": "development"
+    },
+    {
+      "name": "socratic-tutor",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/janestreet/agent_skills.git",
+        "sha": "45a7e47ad18b692e0df94df5619bc38b482f3d51"
+      },
+      "strict": false,
+      "skills": [
+        "./socratic-tutor"
+      ],
+      "description": "Jane Street's Socratic tutor: say 'teach me', 'quiz me' or 'drill me' for placement, a skill map, spaced review and a final check.",
+      "category": "learning"
     },
     {
       "name": "codex",
@@ -91,7 +120,7 @@
         "path": "plugins/codex",
         "sha": "db52e28f4d9ded852ab3942cea316258ae4ef346"
       },
-      "description": "OpenAI's Codex plugin for Claude Code: /codex:review, /codex:adversarial-review, /codex:transfer (Claude Code only).",
+      "description": "OpenAI's Codex plugin for Claude Code, kept for /codex:transfer (hand a Claude session over to Codex). Claude Code only.",
       "category": "development"
     }
   ]

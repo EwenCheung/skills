@@ -9,7 +9,7 @@
 #   - without Python 3.11+ (macOS ships 3.9) it says the Codex checks were skipped instead of dropping them.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-check="$root/plugins/check-full-setup/skills/check-full-setup/scripts/check.sh"
+check="$root/plugins/ewen-setup/skills/check-full-setup/scripts/check.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -54,8 +54,13 @@ for l in lines:
 text = "\n".join(lines)
 assert "planted" not in text.lower(), "a token was printed"
 for want in ["fix\tsecrets\tclaude:context7\t", "fix\tsecrets\tcodex:context7\t",
-             "warn\tmcp\tcodex:extra\tservers not in the plan: exa",
-             "fix\tclaude\tplugin:check-full-setup\tinstalled but disabled",
+             "fix\tclaude\tplugin:ewen-setup\tDependency",           # a half-finished install is caught
+             "fix\tclaude\tplugins-missing\t",
+             "warn\tclaude\tleftover:check-full-setup\t",
+             "fix\tcodex\tplugins-missing\tmattpocock-skills",        # Codex doesn't install ewen-setup's companions
+             "fix\tmcp\tclaude:context7-login\t", "fix\tmcp\tcodex:context7-login\t",
+             "warn\tmcp\tcodex:context7-twice\t",                     # the user's own context7 and ours
+             "warn\tcodex\tleftover:check-full-setup\t",              # hidden from the plugin list, still in config.toml
              "warn\tbilling\tanthropic-api-key\t"]:
     assert want in text, "missing: " + want.replace("\t", " | ")
 print(f"ok   {len(lines)} lines, all in format; plain-text tokens flagged, none printed")

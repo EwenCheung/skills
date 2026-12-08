@@ -1,0 +1,19 @@
+{
+  "name": "ewen-setup",
+  "version": "0.2.0",
+  "description": "Ewen's whole agent setup in one install: the check-full-setup doctor, the Context7 and Playwright MCP servers, and every ewen-skills plugin. Claude Code installs the others with it; in Codex, check-full-setup installs them.",
+  "author": { "name": "EwenCheung" },
+  "repository": "https://github.com/EwenCheung/skills",
+  "license": "MIT",
+  "dependencies": [
+    "working-with-agent",
+    "mattpocock-skills",
+    "superpowers-picks",
+    "herdr",
+    "ponytail",
+    "frontend-design",
+    "playwright-cli",
+    "socratic-tutor",
+    "codex"
+  ]
+}

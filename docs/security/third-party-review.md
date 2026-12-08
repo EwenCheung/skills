@@ -13,6 +13,8 @@ A pin changes only in a pull request that also updates this file. The CI policy 
 | herdr | `fc0f99a5c54e40e60270c4f91c20ebaef03bb924` | n/a (1 skill) | No: skill only | 2026-12-07 |
 | ponytail | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` | 5.3.3 | **Yes: 3 hooks + a Claude Code band** | 2026-12-07 |
 | frontend-design | `669039194fe272fe458c3c112cb6441b6dcc25a2` | 1.1.1 | No: skill only | 2026-12-07 |
+| playwright-cli | `c872a33cec77fa03c28fa7c6d1ad99d15d04ce42` | 0.1.25 (release tag) | No: skill only (pre-approves its own CLI commands in Claude) | 2026-12-07 |
+| socratic-tutor | `45a7e47ad18b692e0df94df5619bc38b482f3d51` | n/a (1 skill) | No: skill only | 2026-12-07 |
 | codex | `db52e28f4d9ded852ab3942cea316258ae4ef346` | 1.0.6 | **Yes: 3 hooks** (Claude Code only) | 2026-12-07 |
 
 ## How we review
@@ -21,12 +23,24 @@ For each pinned commit we read the plugin manifest (`plugin.json`: hooks, MCP se
 
 ## What each plugin does
 
-### Skills only: mattpocock-skills, superpowers-picks, herdr, frontend-design
+### Skills only: mattpocock-skills, superpowers-picks, herdr, frontend-design, playwright-cli, socratic-tutor
 
 - **mattpocock-skills**: 27 skills (tdd, to-spec, to-tickets, implement-spec, diagnosing-bugs, research, grill-me, …). No hooks, no MCP servers. Two skills carry template scripts (`diagnosing-bugs/scripts/hitl-loop.template.sh`, `wizard/template.sh`) that the agent copies or runs only while doing that task.
 - **superpowers-picks**: only `verification-before-completion` and `receiving-code-review` from obra/superpowers (Markdown only).
 - **herdr**: only the `herdr` skill from herdrdev/herdr (Markdown only).
 - **frontend-design**: one skill (Markdown only), from Anthropic's official plugin repo.
+
+### playwright-cli (microsoft/playwright-cli, Apache-2.0)
+
+Pinned at the `v0.1.25` release, the same version `/check-full-setup` installs for the CLI, so the skill and the program match. We ship only `skills/playwright-cli` (`SKILL.md` + 10 reference files); no hooks, scripts or MCP servers. Read in full at the pin. Worth knowing:
+- **Pre-approved commands.** Its header (`allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)`) lets Claude run those commands without asking while the skill is active. They drive a browser; they don't touch other files.
+- **Unpinned install fallback.** If the CLI is missing, it suggests `npm install -g @playwright/cli@latest`. Our doctor installs `@0.1.25` first, so that path isn't normally reached.
+- **Your real browser.** It can attach to your own Chrome (`attach --extension` / `--cdp`) only if you set that up; by default the profile is in memory and snapshots go to the project's `.playwright-cli/` folder.
+- **PR attachments.** It shows how to upload screenshots and videos with `gh pr comment --attach`. Our opening setup asks before anything outward-facing.
+
+### socratic-tutor (janestreet/agent_skills, MIT)
+
+One `SKILL.md` (854 words), read in full at the pin. Text only: no files written, no network, no secrets. "save state" prints a block in the chat for you to keep.
 
 ### ponytail (hooks run in Claude Code and, after you approve them, in Codex)
 
