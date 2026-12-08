@@ -18,7 +18,7 @@
     {
       "name": "working-with-agent",
       "source": "./plugins/working-with-agent",
-      "description": "Opening setup at every session start (roles, stance, reporting, triage, cleanup, skill lookup table), plus our skills: setup-a-project, herdr-orchestration, second-opinion, advisor, browser-tools.",
+      "description": "Opening setup at every session start (roles, the lead hands work to workers, stance, reporting, triage, cleanup, skill lookup table), plus our skills: setup-a-project, herdr-orchestration, second-opinion, advisor, browser-tools.",
       "category": "productivity"
     },
     {

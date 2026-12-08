@@ -85,6 +85,7 @@ Start a new session and ask: *"What does rule 5 of your opening setup say?"* It 
 
 **The opening setup runs by itself.** Every session starts with Ewen's working rules, for example:
 - you are the product owner and the agent leads the technical side;
+- in the Herdr App, the agent you talk to is the lead: it hands every build task to workers and doesn't build itself, in every folder;
 - no flattery;
 - summary first;
 - the triage of new messages;
@@ -102,7 +103,7 @@ Many skills you never need to call: the agent picks them up when the task fits (
 
 | You want to | Use |
 |---|---|
-| Start a new project | `/setup-a-project`: git and GitHub, the project written into AGENTS.md, and a lead in the Herdr App that hands every task to workers |
+| Start a new project | `/setup-a-project`: asks whether to use git and GitHub, writes what the project is into AGENTS.md, and sets up a lead tab in the Herdr App |
 | Sharpen an idea or plan | `/grill-me` (or `/grill-with-docs` in a code repo) |
 | Plan a feature | `/to-spec` → `/to-tickets` → `/implement-spec` |
 | Build it test-first | `tdd` *(auto)* |

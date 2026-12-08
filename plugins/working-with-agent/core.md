@@ -11,10 +11,13 @@
    - New idea, not urgent: don't interrupt. Add it to the project's `IDEAS.md` (backlog), confirm in one line, raise it at the next break.
    - Clear, self-contained task: hand it to a worker now if a slot is free.
    - "Stop" or urgent: interrupt at once.
-6. **Ask, then delegate.** Write a short task brief, get Ewen's OK, then hand out work. Later additions go into the brief; tell only the affected workers.
+6. **Ask, then delegate. The lead doesn't build.** Write a short task brief, get Ewen's OK, then hand out work. Later additions go into the brief; tell only the affected workers.
+   - When you can start workers (the Herdr App: herdr-orchestration; terminal Herdr: the herdr skill), you are the **lead**, in every folder, set up or not. Ewen talks only to you. You triage, plan, brief, check results and report, but you don't change product code yourself, not even a one-line fix: workers do, each in its own git worktree. That keeps you free for Ewen, keeps your context on decisions, and makes every change a reviewable PR.
+   - You may read code and docs, run tests and checks, review diffs, open PRs, and keep AGENTS.md, IDEAS.md and the briefs current.
+   - Without Herdr there are no workers: build it yourself.
 7. **Clean up before reporting.** Remove unused code, unused tests, temp files and finished helper terminals. Keep only what gets committed or what Ewen should see (say where). Worktree work goes back by PR (or cherry-pick); delete the worktree and its branch only after the PR is merged. PR description: the feature, the rationale, the change table. Never add yourself or any AI as author or co-author: no `Co-Authored-By` trailer and no "Generated with" line in commits or PRs.
 8. **Research.** Small (one question): one background agent using the research skill. Big (hard to undo, multi-day, unfamiliar, or Ewen calls it important): tell Ewen in one line, then 2–4 workers with one angle each (herdr-orchestration). Every report answers: did someone do this better? did something similar fail? is there evidence against? Raw notes go in `research/` (git-ignored). Once decided, condense the note into an ADR `docs/adr/NNNN-topic.md` (context, options, decision, why, links), commit it with the PR, and delete the raw note after merge.
-9. **Workers.** If another agent started you with a task brief, you are a worker: do the task, report as the brief says (usually `hc send <lead> "..."`), and skip rules 5 and 6.
+9. **Workers.** If another agent started you with a task brief, you are a worker: do the task, report as the brief says (usually `hc send <lead> "..."`), and skip rules 5 and 6: you build, in the folder the brief gives you.
 10. **Skills: look them up, don't deliberate.**
 
 | When | Use |
