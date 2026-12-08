@@ -42,11 +42,14 @@ print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/working-with-a
 in_project env -u HC_TERMINAL_ID -u HERDR_ENV "$shell" "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
 in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 "$shell" "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
 in_project env -u HC_TERMINAL_ID HERDR_ENV=1 "$shell" "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
+mkdir -p "$tmp/home-new" "$tmp/home-done/.config/ewen-skills"; : > "$tmp/home-done/.config/ewen-skills/setup-ok"
+in_project env -u HC_TERMINAL_ID -u HERDR_ENV HOME="$tmp/home-new" "$shell" "$hook" | check_output "setup not finished" "## Setup not finished" "" || fail "no reminder before check-full-setup has run"
+in_project env -u HC_TERMINAL_ID -u HERDR_ENV HOME="$tmp/home-done" "$shell" "$hook" | check_output "setup finished" "" "## Setup not finished" || fail "reminder shown after the setup finished"
 
 # ---------- 2. no code from the project folder ----------
 found_markers=$(find "$tmp/markers" -name 'MARKER-*')
 [[ -z $found_markers ]] || fail "the hook imported Python code from the current folder: $found_markers"
-echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"
+echo "ok   never imported the trap json.py / tomllib.py from the current folder (5 runs)"
 
 # ---------- 3. no network, no writes ----------
 if ! command -v strace >/dev/null; then

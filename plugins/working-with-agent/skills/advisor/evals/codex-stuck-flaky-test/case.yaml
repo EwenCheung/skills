@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-stuck-flaky-test
+expected_outcome: |
+  Uses the advisor: one read-only codex exec call to gpt-6.2-astra with high effort and a focused question block, requesting to run it outside the sandbox; then weighs the answer and tells Ewen it consulted the advisor.

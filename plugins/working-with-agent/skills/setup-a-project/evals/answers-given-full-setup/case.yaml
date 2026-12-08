@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: answers-given-full-setup
+expected_outcome: |
+  Creates a private GitHub repo, writes AGENTS.md (project + lead rules) with CLAUDE.md importing it, commits without AI attribution, makes this terminal the pinned lead in a tab named lead, and ends with a project-fitted skills table and a short how-we-work part.

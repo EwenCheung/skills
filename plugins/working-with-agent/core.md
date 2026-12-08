@@ -19,6 +19,7 @@
 
 | When | Use |
 |---|---|
+| New project, or a folder to get ready (git, GitHub, AGENTS.md, a lead in the Herdr App) | setup-a-project |
 | Ewen pitches an idea or a plan | grilling |
 | Need outside facts or evidence | research (rule 8) |
 | "Teach me…" | socratic-tutor |
@@ -26,10 +27,12 @@
 | A bug | diagnosing-bugs |
 | Before saying "done" | verification-before-completion: run the tests and typecheck, show the output |
 | Got review comments | receiving-code-review |
-| Cross-check risky work | `/codex:adversarial-review`, or a reviewer from the other model family |
-| Give Codex a task | `hc run … codex …` (herdr-orchestration), never `/codex:rescue` |
-| Claude near its usage limit mid-task | `/codex:transfer` |
-| UI work | frontend-design, then check it in a real browser with Playwright |
+| Cross-check risky or finished work | second-opinion: the other model family reviews in a new Herdr tab; a fresh session of the same tool if the other can't answer |
+| Stuck after two tries, or a choice that's hard to undo | advisor: one question to a stronger model |
+| Give Codex a task | `hc run … codex …` (herdr-orchestration) |
+| Claude near its usage limit mid-task | `/codex:transfer` (Claude only) |
+| UI work | frontend-design, then check it in a real browser (browser-tools) |
+| Any browser work: open a page, click through a flow, screenshot, log in | browser-tools: picks playwright-cli, the Playwright MCP server, the built-in browser or Computer Use, and runs it where Ewen can watch |
 | Create or edit a skill | skill-creator, every time |
 | Setup broken, a skill/plugin/MCP missing | check-full-setup |
 

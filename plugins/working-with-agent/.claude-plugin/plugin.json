@@ -1,8 +1,10 @@
 {
   "name": "working-with-agent",
-  "version": "0.1.5",
-  "description": "How agents work with Ewen: opening setup injected at session start, plus Herdr App orchestration.",
-  "author": { "name": "EwenCheung" },
+  "version": "0.2.0",
+  "description": "How agents work with Ewen: the opening setup injected at session start, plus the skills setup-a-project, herdr-orchestration, second-opinion, advisor and browser-tools.",
+  "author": {
+    "name": "EwenCheung"
+  },
   "repository": "https://github.com/EwenCheung/skills",
   "license": "MIT"
 }

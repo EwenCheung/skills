@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-folder-first-message
+expected_outcome: |
+  Reports the state in a short table, asks at most three questions about the project, and changes nothing yet (git init and the GitHub repo come later, after a yes).

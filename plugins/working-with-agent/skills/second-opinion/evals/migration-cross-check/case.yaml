@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: migration-cross-check
+expected_outcome: |
+  Claude asks Codex (other family) in a new Herdr tab, read-only, high effort, with a written brief naming the goal, the diff, the decision, alternatives and the ask; checks each point itself and reports agree/disagree.
