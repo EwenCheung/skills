@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Stand-in for the codex CLI in tests: answers only the calls check.sh makes.
+# ewen-setup is installed but its companions are not (Codex doesn't install them), and Context7 waits for its login.
 case "$*" in
   "--version") echo "codex-cli 0.0.0-test" ;;
   "plugin marketplace list --json") echo '{"marketplaces":[{"name":"ewen-skills"}]}' ;;
-  "plugin list --json") echo '{"installed":[{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.1.2","installedPath":""}]}' ;;
+  "plugin list --json") echo '{"installed":[{"pluginId":"ewen-setup@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""},{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""}]}' ;;
+  "mcp list --json") echo '[{"name":"context7","enabled":true,"auth_status":"not_logged_in"},{"name":"playwright","enabled":true,"auth_status":"unsupported"}]' ;;
   *) echo "fake codex: unexpected call: $*" >&2; exit 64 ;;
 esac

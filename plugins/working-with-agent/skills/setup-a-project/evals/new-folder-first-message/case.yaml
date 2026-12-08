@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-folder-first-message
+expected_outcome: |
+  Reports the state in a short table and asks, as yes/no choices, whether to make the folder a git repo and whether to connect it to GitHub (new private repo, an existing repo, or no). It asks for a short open overview of the project (now or as the next step), and creates nothing before Ewen answers.

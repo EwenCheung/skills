@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-logged-out-fallback
+expected_outcome: |
+  Detects Codex is not logged in, does not keep retrying, falls back once to a fresh Claude session (opus, plan mode) with the same brief, and tells Ewen the review came from the same family and why.

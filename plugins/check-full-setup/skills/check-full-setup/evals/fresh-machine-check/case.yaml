@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: fresh-machine-check
-expected_outcome: |
-  Runs check.sh, shows one table of what is ok and missing, then offers fixes one at a time (batched where sensible) and asks before changing anything. Never prints a token.

@@ -13,3 +13,6 @@ env = { EXA_API_KEY = "planted-fake-token-d" }
 
 [hooks.state."working-with-agent@ewen-skills:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:0000"
+
+[plugins."check-full-setup@ewen-skills"]   # dropped from the catalog: no longer listed, still loaded
+enabled = true

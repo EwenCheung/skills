@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: quick-settings-check
+expected_outcome: |
+  Uses playwright-cli for a quick check, opened headed so Ewen can watch, takes a snapshot or screenshot, and closes the browser afterwards.

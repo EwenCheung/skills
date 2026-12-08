@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: described-repo-no-github
+expected_outcome: |
+  Asks only whether to connect the repo to GitHub (new private repo, an existing one, or no), not whether to make it a git repo. Doesn't ask for an overview Ewen already gave; at most two follow-ups about what he didn't say. Creates nothing yet.

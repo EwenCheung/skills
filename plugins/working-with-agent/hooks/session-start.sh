@@ -9,6 +9,11 @@ elif [[ "${HERDR_ENV:-}" == 1 ]]; then
   text+=$'\n\n'"## Terminal Herdr
 You run inside terminal Herdr. Use \`herdr\` commands and read the herdr skill first. Terminal Herdr does not share agents with the Herdr App."
 fi
+# check-full-setup writes this file once the whole setup is in place. Until then, remind the agent.
+if [[ ! -f "$HOME/.config/ewen-skills/setup-ok" ]]; then
+  text+=$'\n\n'"## Setup not finished
+The ewen-skills setup on this computer isn't finished (or check-full-setup hasn't run yet). Early in this session, suggest once, in one line, that Ewen runs \`/check-full-setup\` (in Codex: \"run check-full-setup\"). It installs what's missing, after he says yes."
+fi
 if command -v python3 >/dev/null; then
   # -I (isolated): never import from the current folder, which is the user's project.
   # A pipe, not a here-string: macOS's bash 3.2 writes here-strings to a temp file, which Codex's sandbox forbids.
