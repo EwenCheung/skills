@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-weekly-status-skill
+expected_outcome: |
+  Checks that no such skill exists yet, then plans a new skill of ours made with skill-creator in working-with-agent, with test cases; raises the plugin version; adds a SECURITY.md row, README tables and a core.md row if useful; and checks it loads in both Claude and Codex.

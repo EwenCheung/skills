@@ -115,6 +115,18 @@ Made and tested with skill-creator, as always.
   - read-only; report in ≤15 lines.
 - **Claude → Codex:** open a new Herdr tab, `hc run … -- codex -m gpt-6.2-sol -c model_reasoning_effort=high -s read-only "<brief>"`. Quick diff-only check without Herdr: `codex review "<what to focus on>"`.
 - **Codex → Claude:** open a new Herdr tab, `hc run … -- claude --model opus --permission-mode plan "<brief>"` (plan mode = read-only). Without Herdr: `claude -p --model opus --permission-mode plan "<brief>"`.
+- **Fallback when the other tool can't answer** (Ewen, 2026-12-07):
+  - **The cases:** the other tool isn't installed, isn't logged in or has no subscription; or the run fails on a usage limit, rate limit or quota.
+  - **Check before:** `command -v codex` + `codex login status`, or `command -v claude` + `claude auth status`.
+  - **Check during:** the run's own error output.
+  - **One try, then fall back.** Don't wait for the limit to reset, and don't retry in a loop.
+  - **The fallback:** a fresh session of the *same* tool, in a new Herdr tab, with the same brief:
+    - read-only, strongest model, high effort;
+    - Claude → Claude: `claude --model opus --permission-mode plan`;
+    - Codex → Codex: `codex -m gpt-6.2-sol -c model_reasoning_effort=high -s read-only`.
+    - It starts with no shared context except the brief, so it's still a real second look.
+  - **Say so:** tell Ewen the cross-check came from the same model family, and why. Same family means more shared blind spots, so it weighs a little less.
+  - **If the same tool is also at its limit:** tell Ewen and stop; don't wait silently.
 - **After:**
   - the asking agent checks each point itself, never applies them blindly, and tells Ewen where the two agree and disagree;
   - if Ewen wants the other agent to carry on, that tab continues the work.
@@ -228,9 +240,22 @@ Rule: run the browser **visibly, next to the chat**, so Ewen can watch.
 | S8 | `socratic-tutor` and `playwright-cli` (skills-only entries, `strict: false`) load in both tools | Same pattern as `superpowers-picks`, which already works in both |
 | S7 | Install from this branch before merge (`--marketplace EwenCheung/skills` at a branch) | Test with a local copy of the marketplace instead |
 
+**Spike results (2026-12-07):**
+
+| # | Result | What we do |
+|---|---|---|
+| S1 | **Half done.** Both tools offer the browser login for the plugin's Context7 server: Claude shows "Needs authentication", Codex "Not logged in". The login click itself needs Ewen | Ewen logs in once during the end-to-end test |
+| S2 | **Pass.** `claude plugin install ewen-setup --marketplace <repo>` installed all 10 plugins, third-party ones at their pins, enabled, no errors. **But** a network failure mid-install left a half state (`ewen-setup` installed, some companions missing or off), and a second install said "already installed" | The doctor reports and fixes "dependency not installed" |
+| S3 | **Fail, plan B works.** In Codex's sandbox, `hc run` (Herdr lock), `claude -p` (login unreadable) and nested `codex exec` all fail. Interactive Codex asks to run them outside the sandbox and offers "don't ask again for commands that start with …" | `second-opinion` and `advisor` tell Codex to request that, with a one-line reason; Ewen approves once per prefix |
+| S4 | Not yet | Tested in Docker with a throwaway chat |
+| S5 | **Pass.** `npx skills add EwenCheung/skills --list` finds our skills (skills CLI 1.10.1 prefers Node 22.20+, warns only) | Keep the option |
+| S6 | **Fail.** `claude plugin update ewen-setup` updates only `ewen-setup`, even when its dependencies changed too. `claude plugin update <dep>` works | The doctor lists each out-of-date plugin with its own update command |
+| S7 | **Pass.** Claude `--marketplace "EwenCheung/skills#<branch>"`; Codex `marketplace add EwenCheung/skills --ref <branch>` | README maintainer notes |
+| S8 | **Pass.** `socratic-tutor` and `playwright-cli` load in both tools; Codex also loads the plugin's two MCP servers from `.mcp.json` | — |
+
 ## 8. Build order
 
-1. Spikes S1–S7 → record the results; adjust this doc if a fallback is taken.
+1. Spikes S1–S8 → record the results; adjust this doc if a fallback is taken.
 2. Restructure: create `ewen-setup` (move the doctor), new catalog entries (`playwright-cli`, `frontend-design` both sides), `.mcp.json`, dependencies. Pins + review rows.
 3. New skills with skill-creator: `second-opinion`, `advisor`, `browser-tools`. Update core.md's table.
 4. Doctor: modes, both tools, Codex install list, Context7 login, updates, leftovers, clashes, backup reset, setup marker. Update its tests (fake homes for "keep", "start fresh", "leftover", "outdated").
@@ -255,6 +280,9 @@ Rule: run the browser **visibly, next to the chat**, so Ewen can watch.
 
 ## 10. Decided after the first draft
 
+- **Codex install stays two short lines; the doctor installs the rest** (Ewen, 2026-12-07). Considered and not chosen: a second line that loops over every plugin, and copying all third-party skills into one plugin as Matt Pocock does.
+- **Updates:** the doctor only reports newer versions; no auto-update question (Ewen, 2026-12-07).
+- **A project skill, `ewen-skills-maintainer`** (`.agents/skills/`, linked into `.claude/skills/`), teaches agents how to change this repo: who owns a skill, every file that must change together, both tools. Update it in step 2 of the build, when the doctor moves into `ewen-setup`.
 - **`socratic-tutor`: in both tools**, from [janestreet/agent_skills](https://github.com/janestreet/agent_skills), pinned (Ewen, 2026-12-07). It's the same skill Claude already gets synced from claude.ai. Where a user has both copies, the doctor names the duplicate (same-name skills rule, 5.6).
 - **Checked, no problem:**
   - Codex loads only the two `superpowers-picks` skills we select; the other 13 files in its cache are never shown to the model;

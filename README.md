@@ -102,6 +102,7 @@ Many skills you never need to call: the agent picks them up when the task fits (
 
 | You want to | Use |
 |---|---|
+| Start a new project | `/setup-a-project`: git and GitHub, the project written into AGENTS.md, and a lead in the Herdr App that hands every task to workers |
 | Sharpen an idea or plan | `/grill-me` (or `/grill-with-docs` in a code repo) |
 | Plan a feature | `/to-spec` → `/to-tickets` → `/implement-spec` |
 | Build it test-first | `tdd` *(auto)* |
@@ -119,8 +120,8 @@ Many skills you never need to call: the agent picks them up when the task fits (
 | Plugin | What you get | Claude | Codex |
 |---|---|:-:|:-:|
 | `ewen-setup` | The entry plugin. `check-full-setup` (doctor and installer), the Context7 and Playwright MCP servers, and it pulls in every plugin below | ✔ | ✔ |
-| `working-with-agent` | The opening setup (a start-up hook), plus our skills `herdr-orchestration`, `second-opinion`, `advisor`, `browser-tools` | ✔ | ✔ |
-| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills), ~40 skills: grill-me, grill-with-docs, to-spec, to-tickets, implement-spec, tdd, diagnosing-bugs, research, code-review, triage, handoff, prototype… | ✔ | ✔ |
+| `working-with-agent` | The opening setup (a start-up hook), plus our skills `setup-a-project`, `herdr-orchestration`, `second-opinion`, `advisor`, `browser-tools` | ✔ | ✔ |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills), 27 skills: grill-me, grill-with-docs, to-spec, to-tickets, implement-spec, tdd, diagnosing-bugs, research, code-review, triage, handoff, prototype… | ✔ | ✔ |
 | `superpowers-picks` | 2 skills from [obra/superpowers](https://github.com/obra/superpowers): verification-before-completion, receiving-code-review | ✔ | ✔ |
 | `herdr` | The official [Herdr](https://herdr.dev) skill for terminal Herdr | ✔ | ✔ |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail): simplest code that works, plus audit and review skills. The status bar is Claude-only | ✔ | ✔ |
@@ -151,11 +152,13 @@ It always runs the browser where you can see it.
 ```bash
 # Claude Code
 claude plugin marketplace update ewen-skills
-claude plugin update ewen-setup@ewen-skills      # the doctor lists any other plugin to update
+claude plugin update <plugin>@ewen-skills        # each plugin the doctor lists: updating ewen-setup alone doesn't update the others
 
 # Codex
 codex plugin marketplace upgrade ewen-skills
 ```
+
+**Coming from the version before `ewen-setup`?** After the marketplace update, run the install line once more: `claude plugin install ewen-setup@ewen-skills` (Codex: `codex plugin add ewen-setup@ewen-skills`). Then `/check-full-setup` installs what's new and offers to remove the old `check-full-setup` plugin.
 
 - **Restart afterwards.** Updates load in a new session.
 - **In Codex, approve the hooks again after every update.** Codex resets hook approval when a plugin changes.
@@ -167,7 +170,7 @@ codex plugin marketplace upgrade ewen-skills
 |---|---|
 | `Plugin "<x>" not found` | `claude plugin marketplace update ewen-skills` (or `codex plugin marketplace upgrade ewen-skills`), then try again |
 | Codex ignores the opening setup | The hook isn't approved yet: run `codex` and approve it, or type `/hooks` |
-| Context7 asks to log in | Claude: `/mcp` → context7 → Authenticate. Codex: `codex mcp login` with the server name `/check-full-setup` shows |
+| Context7 asks to log in | Claude: `/mcp` → `plugin:ewen-setup:context7` → Authenticate. Codex: `codex mcp login context7` |
 | No browser for Playwright | `/check-full-setup` installs it, or run `playwright-cli install-browser chromium` |
 | A skill shows up twice | You also have it from another source (e.g. a personal copy, or Claude's synced `socratic-tutor`). `/check-full-setup` names both |
 | Claude bills the API instead of your plan | `ANTHROPIC_API_KEY` is set in your shell; remove it |
@@ -179,15 +182,17 @@ codex plugin marketplace upgrade ewen-skills
 .claude-plugin/marketplace.json        # the catalog, read by Claude Code and Codex
 plugins/
   ewen-setup/                          # entry plugin: dependencies, .mcp.json, skills/check-full-setup/
+                                       #   (scripts/check.sh, scripts/reset-agents.sh for "start fresh", references/fixes.md)
   working-with-agent/                  # core.md (opening setup), hooks/, our skills
-scripts/reset-agents.sh                # "start fresh": moves the old setup into a backup folder
 scripts/upstream-watch.py              # lists upstream changes to the pinned third-party plugins
 tests/                                 # policy.py, test-hook.sh, test-check.sh (+ fixtures/)
 .github/workflows/                     # checks.yml (every PR), upstream-watch.yml (monthly)
 SECURITY.md                            # what runs, how it's checked, how to report a problem
 docs/                                  # specs/, adr/ (decisions), security/ (reviews), manual-setup.md
+.agents/skills/ewen-skills-maintainer # project skill for agents changing this repo (linked into .claude/skills/)
 ```
 
+- **Agents working on this repo** get the project skill `ewen-skills-maintainer` (in `.agents/skills/`, linked into `.claude/skills/`; never shipped to users). It tells them whose skill it is, every file that must change together, and how to check both tools.
 - **Add or change a skill:** always with the `skill-creator` skill. It goes in `plugins/<plugin>/skills/<name>/SKILL.md`.
 - **Both sides:** a new skill or plugin must work in Claude and Codex. CI fails otherwise, unless it's a named, approved exception.
 - **Release a change:** raise `version` in that plugin's `.claude-plugin/plugin.json`. Claude ignores changes without a new version, and CI fails if you forget.
