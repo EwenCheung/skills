@@ -71,19 +71,11 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 | `claude:<name>-twice` (clash) | "Keep my setup" means theirs wins: switch ours off. Add to `~/.claude/settings.json` under `"deniedMcpServers"` (merge with what's there): `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` for Context7, `{"serverCommand": ["npx", "-y", "@playwright/mcp@0.0.86"]}` for Playwright. Restart Claude Code |
 | `codex:<name>-twice` (clash) | Add to `~/.codex/config.toml`: `[plugins."ewen-skills@ewen-skills".mcp_servers.<name>]` with `enabled = false`. Restart Codex |
 
-**API-key route for Context7** (only if the browser login can't be used, or the user pasted a key into the chat):
-- The key goes into the shell profile, never into a config file. The user opens `~/.zshrc` (Linux: `~/.bashrc`) and adds `export CONTEXT7_API_KEY="<key>"`.
-- If they pasted it into the chat, append that line for them; don't print the key back.
-- Then add a server that reads the key from the environment:
-  - Claude: `claude mcp add -s user --transport http context7-key https://mcp.context7.com/mcp --header "CONTEXT7_API_KEY: \${CONTEXT7_API_KEY}"`.
-  - Codex: add `[mcp_servers.context7-key]` with `url = "https://mcp.context7.com/mcp"` and `env_http_headers = { "CONTEXT7_API_KEY" = "CONTEXT7_API_KEY" }`.
-- Then switch ours off as in the clash row above.
-
 ## Secrets
 
 | ID | Fix |
 |---|---|
-| `claude:<server>` / `codex:<server>` (plain text) | A Context7 token is written into the config file. Fix every tool the check flags in one go, so the old token is left nowhere, and have the user rotate it at https://context7.com/dashboard, since it sat in a file. Offer two ways, as one question: **use ours** (recommended, no token at all): remove that server (`claude mcp remove -s user <server>` / `codex mcp remove <server>`) and log in to ours in the browser (rows above); or **keep theirs**: re-add it under the same name with the API-key route above, so the key lives in the shell profile. With "Keep my setup", lead with keep theirs |
+| `claude:<server>` / `codex:<server>` (plain text) | A Context7 token is written into the config file. Context7 runs on the browser login only, so in every tool the check flags: remove that server (`claude mcp remove -s user <server>` / `codex mcp remove <server>`), then log in to ours in the browser (rows above). Have the user rotate the token at https://context7.com/dashboard, since it sat in a file |
 | `anthropic-api-key` | Find where it's set: `grep -ln ANTHROPIC_API_KEY ~/.zshrc ~/.zprofile ~/.bash_profile ~/.profile 2>/dev/null` (prints file names only). Ask before removing the line |
 
 Never print a token: no `cat`/`grep` of `~/.codex/config.toml` or `~/.claude.json`, no raw `codex mcp list` / `claude mcp list`, no `echo $CONTEXT7_API_KEY`.

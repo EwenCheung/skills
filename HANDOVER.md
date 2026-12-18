@@ -12,6 +12,7 @@ Ship PR #2 (`feat/one-line-install`): one plugin, `ewen-skills`, that gives Clau
 - New pins: pstack-verify (create- and maintain-verification-skill, from `pstack/skills`), skill-creator (Claude only).
 - Policy: a skill nothing reaches fails CI.
 - Decided (Ewen, 2026-12-18): agents never type passwords, a test account's included; Ewen signs in through the browser.
+- Decided (Ewen, 2026-12-18): Context7 by browser login only, no API key anywhere ([ADR 0010](docs/adr/0010-context7-browser-login-only.md)). Ewen's plain-text Context7 key is removed from `~/.codex/config.toml` (backup next to it).
 - Tested:
   - CI checks pass locally, shellcheck 0.12.0 included; Docker end-to-end test 47/47.
   - Test runs (skill-creator): iteration 2, 22 cases, 124/129 assertions (96%); iteration 3 re-ran the 8 cases the fixes touched. Results in `ewen-skills-workspace/` (git-ignored), viewer `ewen-skills-workspace/review.html`.
@@ -30,7 +31,7 @@ Nothing running.
 ## Next
 1. Ewen reviews the test results (viewer), then the PR; Ewen merges.
 2. After merging: users run the install line once more. In Codex, approve the `ewen-skills` hook (new key). Switch Ewen's Codex marketplace back to main.
-3. Rotate the Context7 token that sits in plain text in `~/.codex/config.toml` (the doctor flags it).
+3. Rotate the old Context7 key at https://context7.com/dashboard, then delete `~/.codex/config.toml.backup-*` (it still holds the old key). Codex has no Context7 until `ewen-skills` is installed there and `codex mcp login context7` is run.
 4. Candidates: a `backend-design` router; pruning core.md by blinded ablation (poteto's method); two-turn test cases, so steps after Ewen's yes get tested; an honesty assertion per case (no claimed result without output).
 
 ## Open decisions

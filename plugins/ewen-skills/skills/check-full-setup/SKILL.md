@@ -27,11 +27,11 @@ Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (m
 
 ## 2. Keep or start fresh (first run on a machine with an existing setup)
 
-If the check shows a setup that isn't ours (personal skills, the user's own MCP servers, other marketplaces), ask once, before the first fix. If the user came about one problem ("Context7 is weird in Codex"), fix that first and ask after; its row in fixes.md says how to respect their setup.
+If the check shows a setup that isn't ours (personal skills, the user's own MCP servers, other marketplaces), ask once, before the first fix. If the user came about one problem ("Context7 is weird in Codex"), fix that first and ask after.
 
 | Choice | What happens |
 |---|---|
-| **Keep my setup** (default) | We add only our parts. On a clash, **theirs wins**: a duplicate skill keeps their copy; for their own Context7 or Playwright server, switch ours off (fixes.md, "clashes") |
+| **Keep my setup** (default) | We add only our parts. On a clash, **theirs wins**: a duplicate skill keeps their copy; for their own Context7 or Playwright server, switch ours off (fixes.md, "clashes"). One exception: a Context7 token in plain text is a leak, so that server goes and ours (browser login) takes over |
 | **Start fresh** | Show the dry run first: `bash <this-skill-dir>/scripts/reset-agents.sh`. On yes, run it with `--apply`. It moves everything into `~/agent-setup-backup-<date-time>/` (nothing is deleted) and writes a `restore.sh` there. Then carry on as on a new machine |
 
 A new machine has nothing to keep: skip the question.
@@ -70,7 +70,7 @@ Batch what belongs together, so a new machine isn't 20 questions. For example, "
 - logins: `gh auth login`, and the Context7 browser login;
 - approving the Codex hook.
 
-Give them the exact line to run in their own terminal and wait. Never ask for a token. If the user pastes a Context7 API key into the chat anyway, help them use it with the API-key route in `references/fixes.md`, without echoing it back. Don't write Codex hook-trust entries yourself: approving a hook is a person's decision by design.
+Give them the exact line to run in their own terminal and wait. Never ask for a token: Context7 runs on the browser login only. If the user pastes a Context7 key into the chat anyway, don't use or repeat it; say it isn't needed and that they should rotate it at https://context7.com/dashboard, since it is now in the chat log. Don't write Codex hook-trust entries yourself: approving a hook is a person's decision by design.
 
 ## 5. Newer versions: report only
 
