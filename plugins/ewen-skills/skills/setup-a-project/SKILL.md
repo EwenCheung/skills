@@ -1,13 +1,13 @@
 ---
 name: setup-a-project
-description: Sets up a project folder for working with Ewen. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if Ewen hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), configures Matt Pocock's skills (issue tracker, domain docs), starts HANDOVER.md, and sets up a lead terminal in the Herdr App. Ends with a short guide to the skills for this project and how we'll work together. Use it whenever Ewen runs /setup-a-project or says "set up this project", "new project", "start a project here", "get this repo ready" or "make this a lead project", or opens a fresh folder to begin, even without naming this skill.
+description: Sets up a project folder for working with the user. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if the user hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), configures Matt Pocock's skills (issue tracker, domain docs), starts HANDOVER.md, and sets up a lead terminal in the Herdr App. Ends with a short guide to the skills for this project and how we'll work together. Use it whenever the user runs /setup-a-project or says "set up this project", "new project", "start a project here", "get this repo ready" or "make this a lead project", or opens a fresh folder to begin, even without naming this skill.
 ---
 
 # Set up a project
 
-Makes a folder ready for how Ewen works: the code in git (and on GitHub if wanted), the project written where every agent reads it, Matt Pocock's skills configured, and a **lead** in the Herdr App. The workflow itself (the lead coordinates, workers build, evidence before "done") comes from the opening setup every session gets; this skill adds only what is special about *this* project.
+Makes a folder ready for how the user works: the code in git (and on GitHub if wanted), the project written where every agent reads it, Matt Pocock's skills configured, and a **lead** in the Herdr App. The workflow itself (the lead coordinates, workers build, evidence before "done") comes from the opening setup every session gets; this skill adds only what is special about *this* project.
 
-A new repo, a GitHub repo and files in the project are Ewen's to approve. Skip any question Ewen's message already answers: "yes go ahead, keep it private" is already a yes to a private GitHub repo.
+A new repo, a GitHub repo and files in the project are the user's to approve. Skip any question the user's message already answers: "yes go ahead, keep it private" is already a yes to a private GitHub repo.
 
 ## 1. Look (read only)
 
@@ -33,23 +33,23 @@ Ask only about what's missing, as choices. With a question tool (Claude Code: As
 | Found | Ask |
 |---|---|
 | Not a git repo | "Make this folder a git repo?" **Yes** / **No** |
-| No GitHub link | "Connect it to GitHub?" **Yes, a new private repo** (`<folder name>`) / **Yes, a repo I already have** (Ewen gives the URL) / **No, keep it local for now** |
+| No GitHub link | "Connect it to GitHub?" **Yes, a new private repo** (`<folder name>`) / **Yes, a repo I already have** (the user gives the URL) / **No, keep it local for now** |
 | A remote that isn't GitHub | Nothing to ask: say so and leave it |
 | Already on GitHub | Nothing to ask |
 
 No to git means no GitHub question: GitHub needs git. With both missing, ask one question: **Git and a new private GitHub repo** / **Git and a repo I already have** / **Git only, local for now** / **No git**. The pick is the approval, so act at once:
 - Git: `git init -b main`, plus a `.gitignore` for the stack that ignores `research/` and `.env*`.
-- New GitHub repo: `gh repo create <name> --private --source . --remote origin`. Private unless Ewen says public: a public repo is visible to everyone at once.
+- New GitHub repo: `gh repo create <name> --private --source . --remote origin`. Private unless the user says public: a public repo is visible to everyone at once.
 - Existing repo: `git remote add origin <url>`.
-- Not logged in to GitHub, or no git identity: Ewen runs `gh auth login` or `git config --global user.name "…"` / `user.email "…"`; wait.
+- Not logged in to GitHub, or no git identity: the user runs `gh auth login` or `git config --global user.name "…"` / `user.email "…"`; wait.
 
 ## 3. Ask about the project
 
 In its own message, after the git and GitHub picks: a question tool's dialog can hide text written beside it.
 
-- **Not described yet** (and AGENTS.md doesn't say): one open question, no example answers: "Give me a short overview: what is it, and who is it for?" Ewen's own words carry what matters; options would steer.
+- **Not described yet** (and AGENTS.md doesn't say): one open question, no example answers: "Give me a short overview: what is it, and who is it for?" The user's own words carry what matters; options would steer.
 - **Already described:** at most two follow-ups, only for what the lead needs and can't work out, usually what the first version must do to count as done. None if it's clear. Stack and hosting the lead proposes later.
-- **A deadline, or Ewen said "go":** nothing blocks. Write the files now with your proposal for what's missing, marked *(proposed)*, and ask in the finish guide with your picks, so "ok" confirms them.
+- **A deadline, or the user said "go":** nothing blocks. Write the files now with your proposal for what's missing, marked *(proposed)*, and ask in the finish guide with your picks, so "ok" confirms them.
 
 A setup, not an interview: offer `/grill-with-docs` later for a deeper pass.
 
@@ -60,7 +60,7 @@ A setup, not an interview: offer `/grill-with-docs` later for a deeper pass.
 ```markdown
 # <Project name>
 
-<What it is and who it's for, in one or two lines, in Ewen's words.>
+<What it is and who it's for, in one or two lines, in the user's words.>
 
 ## Goal now
 - <A new project: the first version is done when …; a running one: the current goal and how we'll know it's met.>
@@ -69,7 +69,7 @@ A setup, not an interview: offer `/grill-with-docs` later for a deeper pass.
 <Only if there is one: what and when. It switches on deadline mode.>
 
 ## Stack and limits
-- <…, or "Not decided yet: the lead proposes, Ewen decides.">
+- <…, or "Not decided yet: the lead proposes, the user decides.">
 
 ## Repo
 <GitHub URL, or "local only">
@@ -86,7 +86,7 @@ Single-context. See `docs/agents/domain.md`.
 ```
 
 **The `## Agent skills` block** is the configuration Matt Pocock's skills read (`/to-spec`, `/to-tickets`, `/implement`, code-review, `/triage`). Write it the way `/setup-matt-pocock-skills` would, without asking its questions:
-- Issue tracker: **local markdown** by default: no setup, works offline, tickets live next to the code. **GitHub Issues** when others work on the project too and it's on GitHub: a web page per ticket, comments, and PRs that close tickets. Ewen's overview decides; when it doesn't say, use local and mention the switch in the guide.
+- Issue tracker: **local markdown** by default: no setup, works offline, tickets live next to the code. **GitHub Issues** when others work on the project too and it's on GitHub: a web page per ticket, comments, and PRs that close tickets. The user's overview decides; when it doesn't say, use local and mention the switch in the guide.
 - Copy Matt's seed templates into `docs/agents/`: `issue-tracker-local.md` or `issue-tracker-github.md` as `issue-tracker.md`, plus `triage-labels.md` and `domain.md`. They sit in the `setup-matt-pocock-skills` skill folder: `find ~/.claude/plugins/cache ~/.codex/plugins/cache -path '*setup-matt-pocock-skills/domain.md'`.
 - GitHub Issues only: create the five labels the tracker lacks (`gh label create needs-triage` and the rest). A private repo others work on: ask for their GitHub usernames and invite each (`gh api -X PUT repos/<owner>/<repo>/collaborators/<user>`).
 
@@ -94,14 +94,14 @@ Single-context. See `docs/agents/domain.md`.
 
 **`HANDOVER.md`**: goal now, done (the setup), next (the first task), open decisions, links.
 
-Existing files: add only what's missing, keep the rest. Then commit `chore: project setup`. A repo with no commits before the setup: push to main. One with commits: push a branch and open a PR, so the setup lands the way all work does; until Ewen merges it, cut worker branches from that branch, not main, so workers get AGENTS.md. No AI attribution. No git: just write the files.
+Existing files: add only what's missing, keep the rest. Then commit `chore: project setup`. A repo with no commits before the setup: push to main. One with commits: push a branch and open a PR, so the setup lands the way all work does; until the user merges it, cut worker branches from that branch, not main, so workers get AGENTS.md. No AI attribution. No git: just write the files.
 
 ## 5. The lead in the Herdr App
 
 | Where | Do |
 |---|---|
 | In the Herdr App (`HC_TERMINAL_ID` set) | **You are the lead.** `hc get "$HC_TERMINAL_ID" --json` gives `herdr.space` and `herdr.tab`. Run `herdr-app do space.rename --id <space> --name <project>`, `herdr-app do tab.rename --id <tab> --name lead`, `herdr-app do terminal.pin --terminal "$HC_TERMINAL_ID" --pinned true` |
-| Herdr App installed, you're outside it | A new space with the lead, on the tool in use now. Claude: `herdr-app do space.new --name <project> --folder "$PWD" --tab lead --argv '["claude","--model","opus","--effort","high"]' --task "You are the lead of this project. Read AGENTS.md and HANDOVER.md, then tell Ewen in two lines that you're ready."`. Codex: the same with `--argv '["codex","-m","gpt-6.2-sol","-c","model_reasoning_effort=high"]'`. Tell Ewen to talk to that lead from now on; this session is done |
+| Herdr App installed, you're outside it | A new space with the lead, on the tool in use now. Claude: `herdr-app do space.new --name <project> --folder "$PWD" --tab lead --argv '["claude","--model","opus","--effort","high"]' --task "You are the lead of this project. Read AGENTS.md and HANDOVER.md, then tell the user in two lines that you're ready."`. Codex: the same with `--argv '["codex","-m","gpt-6.2-sol","-c","model_reasoning_effort=high"]'`. Tell the user to talk to that lead from now on; this session is done |
 | Terminal Herdr only (`HERDR_ENV=1`) | This pane is the lead; workers start in sibling panes (the herdr skill) |
 | No Herdr | The lead needs the Herdr App (`/check-full-setup` installs it, or https://herdr.dev). Steps 1–4 now, the lead later |
 

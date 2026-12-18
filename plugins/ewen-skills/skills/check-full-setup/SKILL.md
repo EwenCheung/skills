@@ -18,7 +18,7 @@ bash <this-skill-dir>/scripts/check.sh --quick  # skip the network checks
 
 It checks **both** tools, whichever one you are. Inside the Codex sandbox (no network) it skips the network checks and says so. Request to run it outside the sandbox for the full check.
 
-**If you are Codex, check the hook yourself.** The script can only see that the `ewen-skills` hook was approved at some point. Codex asks again after every plugin update, and until then the hook doesn't run. If the opening setup ("Working with Ewen") isn't in your context, treat `codex-hook-trust` as ✘ even when the script says ok.
+**If you are Codex, check the hook yourself.** The script can only see that the `ewen-skills` hook was approved at some point. Codex asks again after every plugin update, and until then the hook doesn't run. If the opening setup ("Working with the user") isn't in your context, treat `codex-hook-trust` as ✘ even when the script says ok.
 
 Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (missing or broken) or `warn` (works, but not as planned). The script prints no secrets. Keep it that way:
 - don't `cat` or `grep` config files that may hold tokens (`~/.claude.json`, `~/.codex/config.toml`);

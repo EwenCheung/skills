@@ -12,6 +12,7 @@ Ship PR #2 (`feat/one-line-install`): one plugin, `ewen-skills`, that gives Clau
 - New pins: pstack-verify (create- and maintain-verification-skill, from `pstack/skills`), skill-creator (Claude only).
 - Policy: a skill nothing reaches fails CI.
 - Decided (Ewen, 2026-12-18): agents never type passwords, a test account's included; Ewen signs in through the browser.
+- Decided (Ewen, 2026-12-18): the setup is for anyone: core.md and the skills say "the user", not "Ewen". Repo-internal files (maintainer skill, ADRs, HANDOVER.md) still name Ewen as the owner.
 - Decided (Ewen, 2026-12-18): Context7 by browser login only, no API key anywhere ([ADR 0010](docs/adr/0010-context7-browser-login-only.md)). Ewen's plain-text Context7 key is removed from `~/.codex/config.toml` (backup next to it).
 - Tested:
   - CI checks pass locally, shellcheck 0.12.0 included; Docker end-to-end test 47/47.

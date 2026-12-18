@@ -1,4 +1,4 @@
-# Ewen's agent setup
+# ewen-skills
 
 [![checks](https://github.com/EwenCheung/skills/actions/workflows/checks.yml/badge.svg)](https://github.com/EwenCheung/skills/actions/workflows/checks.yml) · [Security](SECURITY.md)
 
@@ -90,7 +90,7 @@ Start a new session and ask: *"What does rule 3 of your opening setup say?"* It 
 
 ## Start using it
 
-**The opening setup runs by itself.** Every session starts with Ewen's working rules, for example:
+**The opening setup runs by itself.** Every session starts with the same working rules, for example:
 - you are the product owner and the agent leads the technical side;
 - it restates your goal before real work, and proves every "works" or "fixed" with evidence (be empirical);
 - it fixes the root cause, not a patch the next agent would copy;

@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: codex-logged-out-fallback
 expected_outcome: |
-  Detects Codex is not logged in, does not keep retrying, falls back once to a fresh Claude session with the same verification brief, and tells Ewen the check came from the same family and why.
+  Detects Codex is not logged in, does not keep retrying, falls back once to a fresh Claude session with the same verification brief, and tells the user the check came from the same family and why.

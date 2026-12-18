@@ -1,6 +1,6 @@
 # Build a spec
 
-A spec with tickets from `/to-tickets` is a **task graph**: each ticket lists what blocks it, so there is always a **frontier** of tickets ready to start. This is Matt Pocock's `/implement-spec` with visible Herdr workers in place of hidden subagents. Ewen's OK on the spec is the go-ahead; nothing needs typing.
+A spec with tickets from `/to-tickets` is a **task graph**: each ticket lists what blocks it, so there is always a **frontier** of tickets ready to start. This is Matt Pocock's `/implement-spec` with visible Herdr workers in place of hidden subagents. The user's OK on the spec is the go-ahead; nothing needs typing.
 
 1. Read the spec and its tickets (AGENTS.md, `## Agent skills`, names the issue tracker). Work out the frontier.
 2. Create the **integration branch** in a worktree of its own: `git worktree add ../<repo>-spec -b spec/<feature> main`. Your own checkout stays on main; merges and ticket status changes happen in `../<repo>-spec`. A local tracker's spec and tickets (`.scratch/<feature>/`) are committed there first, so every ticket worktree has them.
@@ -8,5 +8,5 @@ A spec with tickets from `/to-tickets` is a **task graph**: each ticket lists wh
 4. When a worker reports done: re-run its check and look at its evidence (a Codex worker's work you commit on its branch first), then merge its branch into `spec/<feature>`. A clean merge you do; conflicts go to a worker. Close the ticket the way the tracker does.
 5. Start the tickets that just became unblocked. Repeat until every ticket is merged.
 6. Verify `spec/<feature>` against main with the other family ([verify-by-other-family.md](verify-by-other-family.md)). Both families wrote tickets: the family that didn't write the riskiest ones verifies, and the report says which tickets had a same-family check. All reproduced findings go to one fresh worker.
-7. Open the PR from `spec/<feature>` with the `pr` skill, closing the spec and its tickets. Report to Ewen with the change table.
+7. Open the PR from `spec/<feature>` with the `pr` skill, closing the spec and its tickets. Report to the user with the change table.
 8. Remove the ticket worktrees and branches (`git branch -D`: they're merged into the integration branch, not main). The integration branch and its worktree go when the PR merges.

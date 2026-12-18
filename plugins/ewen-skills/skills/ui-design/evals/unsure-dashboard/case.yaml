@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: unsure-dashboard
 expected_outcome: |
-  Ewen is unsure, so it explores first: 2-3 throwaway prototype variants shown side by side for Ewen to pick, and builds the real dashboard with frontend-design only after the pick.
+  The user is unsure, so it explores first: 2-3 throwaway prototype variants shown side by side for the user to pick, and builds the real dashboard with frontend-design only after the pick.
