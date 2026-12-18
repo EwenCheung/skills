@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Front door for UI and visual design work. Routes each step to the right skill (prototype to explore options, frontend-design to build the real thing, browser-tools to see it, tdd for behaviour, the verify skill for proof) and sets the order. Use it whenever Ewen asks how an interface looks or feels: design or restyle a page, screen, component, landing page or dashboard; choose a layout; make something "look better", "more modern" or "less generic"; mock up or prototype a UI; or check a UI change in a real browser, even when only one of those skills is named, or none.
+description: Front door for UI and visual design work. Routes each step to the right skill (prototype to explore options, frontend-design to build the real thing, browser-tools to see it, tdd for behaviour, the verify skill for proof) and sets the order. Use it whenever Ewen asks how an interface looks or feels, for example to design or restyle a page, screen, component, landing page or dashboard; choose a layout; make something "look better", "more modern" or "less generic"; mock up or prototype a UI; or check a UI change in a real browser, even when only one of those skills is named, or none.
 ---
 
 # UI design

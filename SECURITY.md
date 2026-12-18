@@ -1,6 +1,6 @@
 # Security
 
-- **What runs on your machine:** one hook of ours (reads one file, no network, no writes), a doctor script that runs only when you ask, and the hooks of two third-party plugins (ponytail, codex), each pinned to a commit we reviewed.
+- **What runs on your machine:** one hook of ours (reads one file and checks that another exists; no network, no writes), a doctor script that runs only when you ask, and the hooks of two third-party plugins (ponytail, codex), each pinned to a commit we reviewed.
 - **How we check it:** every pull request runs automatic checks (script lint, plugin validation, a secret scan, tests that prove the hook's and the doctor's behaviour). A monthly job reports upstream changes before any pin moves.
 - **Found a problem?** Report it privately: [Report a vulnerability](https://github.com/EwenCheung/skills/security/advisories/new). Please don't open a public issue for it.
 

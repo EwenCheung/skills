@@ -13,6 +13,8 @@
 10. A changed plugin of ours has a raised version (Claude ignores a change without one). Compared with origin/main.
 11. No orphan skills: every skill of ours is reachable (named in core.md, or in the SKILL.md of a reachable skill of
     ours, such as a router like ui-design), has a row in SECURITY.md, and has test cases in its evals/ folder.
+12. Every SKILL.md of ours has valid frontmatter: a name and a description, and no unquoted value with ": " or " #"
+    (strict YAML parsers, like the skills CLI, drop the whole skill; Claude Code and Codex are lenient and hide it).
 """
 import subprocess
 import json
@@ -142,9 +144,23 @@ if base:
 else:
     print("skip version rule: origin/main not available (CI checks out with fetch-depth: 0)")
 
+# 12. Valid frontmatter, checked without a YAML library (CI's Python may not have one).
+for skill in sorted(root.glob("plugins/*/skills/*/SKILL.md")) + sorted(root.glob(".agents/skills/*/SKILL.md")):
+    m = re.match(r"---\n(.*?)\n---\n", skill.read_text(), re.S)
+    rel = skill.relative_to(root)
+    if not m:
+        errors.append(f"{rel}: no frontmatter"); continue
+    fields = dict(re.match(r"([\w-]+):\s?(.*)", l).groups() for l in m.group(1).splitlines() if re.match(r"[\w-]+:", l))
+    for key in ("name", "description"):
+        if not fields.get(key):
+            errors.append(f"{rel}: frontmatter has no {key}")
+    for key, value in fields.items():
+        if value and value[0] not in "'\"|>" and (": " in value or " #" in value):
+            errors.append(f"{rel}: unquoted {key} contains ': ' or ' #': invalid YAML, so strict parsers drop the skill")
+
 if errors:
     print("Policy check failed:\n  " + "\n  ".join(errors))
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
       "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated; no here-documents; "
-      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills")
+      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills; valid skill frontmatter")

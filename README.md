@@ -12,7 +12,7 @@ Install once, and both tools work the same way. Every skill is available on both
 Marketplace: **`ewen-skills`** · Repo: `EwenCheung/skills`
 
 **What runs on your machine:**
-- one start-up hook of ours (reads two files, no network, no writes);
+- one start-up hook of ours (reads one file and checks that another exists; no network, no writes);
 - skill-creator's test scripts, only when you test a skill (Claude Code only);
 - the doctor script, only when you run it;
 - the hooks of two third-party plugins (ponytail, codex), pinned to commits we reviewed;
@@ -22,7 +22,13 @@ Every pull request is checked automatically. [SECURITY.md](SECURITY.md) lists wh
 
 ## Installation (30-second setup)
 
-You need **Claude Code or Codex** (a subscription) and **Node 20+** (`npx --version`). Everything else, the setup installs or tells you how.
+You need:
+- **Claude Code or Codex**, with a subscription, installed and logged in:
+  - Claude Code: `npm install -g @anthropic-ai/claude-code`, then run `claude` once to log in;
+  - Codex: `npm install -g @openai/codex` (or `brew install codex`), then `codex login`.
+- **Node 20 or newer**: `node --version` should print `v20` or higher ([nodejs.org](https://nodejs.org)).
+
+Everything else, the setup installs or tells you how.
 
 ### 1. Get the plugins
 
@@ -79,7 +85,7 @@ Start a new session and ask: *"What does rule 3 of your opening setup say?"* It 
 
 | You want to | What happens |
 |---|---|
-| **Keep your setup** | We only add our parts and never change yours. If something clashes (a skill with the same name, your own Context7 or Playwright server), **yours wins**. Our copy is switched off unless you pick ours |
+| **Keep your setup** | We only add our parts and never change yours. If something clashes (a skill with the same name, your own Context7 or Playwright server), **yours wins**. Our copy is switched off unless you pick ours. One exception: a Context7 token written in plain text in a config file is a leak, so the doctor offers to replace it with the browser login |
 | **Start fresh** | The doctor lists what will go and **moves it into `~/agent-setup-backup-<date-time>/`** (nothing is deleted). Then it sets everything up as on a new machine |
 
 ## Start using it
