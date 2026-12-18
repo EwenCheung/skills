@@ -21,7 +21,7 @@ Design goes wrong in two ways: building the first idea without seeing alternativ
 ## Rules
 
 - **Match the house style.** Read the project's components, colours, type and spacing before designing; extend them unless the user asks for a new look. This wins over frontend-design's push for a distinctive look: apply its craft (hierarchy, spacing, detail) inside the existing style.
-- **Show, don't describe.** Reports carry screenshots: the variants side by side, or before → after, at desktop and phone widths. Save them outside the repo (a temp folder) and give the paths; they go into a PR only when the user says so.
+- **Show, don't describe.** Reports carry screenshots: the variants side by side, or before → after, at desktop and phone widths. Save them in the project's `.work/<task>/` and give the paths; they go into a PR only when the user says so.
 - **Accessible by default, measured, not judged from a screenshot:** text contrast at least 4.5:1 (3:1 for large text and controls), computed with the WCAG formula from the real colours (`getComputedStyle` in the browser, or the theme tokens); a visible focus on every control (Tab through it, screenshot); a label on every input (the accessibility snapshot; a placeholder is not a label).
 - **In the lead flow,** the worker's brief names these skills, the route's steps and the project's verify skill; with none yet, the worker uses browser-tools and the report says so, so the user can decide on `/create-verification-skill`. The lead looks at the screenshots, not the code.
 

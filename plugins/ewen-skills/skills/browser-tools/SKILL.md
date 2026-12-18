@@ -11,7 +11,7 @@ Several tools can drive a browser, and the wrong one wastes tokens or loses a lo
 
 | Task | Tool | Why |
 |---|---|---|
-| Quick check, screenshot, read a page, a short flow | **playwright-cli** + its skill | Fewest tokens: short commands, snapshots saved to files in `.playwright-cli/` of the current folder (tested), so run it from a temp folder (`cd "$(mktemp -d)"`), never the repo |
+| Quick check, screenshot, read a page, a short flow | **playwright-cli** + its skill | Fewest tokens: short commands, snapshots saved to files in `.playwright-cli/` of the current folder (tested), so run it from the project's `.work/<task>/` (`mkdir -p .work/<task> && cd .work/<task>`; a worker: the path its brief gives), never the repo root. Outside a project: a temp folder |
 | Long test run, logging in, keeping state across many steps | **Playwright MCP server** (`playwright`, from ewen-skills) | Stays open, keeps a logged-in profile between steps |
 | The user's real browser and logins, or watching together | **The tool's built-in browser**: Claude in Chrome or the Claude app's browser pane; Codex's own browser tool if your Codex has one | Uses the browser the user already has open and signed in |
 | An app outside the browser | **Computer Use**, if it's connected | The only tool that reaches desktop apps |

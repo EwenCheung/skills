@@ -100,6 +100,15 @@ Start a new session and ask: *"What does rule 3 of your opening setup say?"* It 
 
 You don't type anything for this.
 
+**Everything stays in your project**, where you can see it (git ignores the first three):
+
+| Folder | What's in it |
+|---|---|
+| `.work/` | Temporary files, one folder per task: worker briefs, screenshots, browser files, logs, raw research |
+| `.claude/worktrees/` | A worktree (a second checkout on its own branch) for each Claude worker |
+| `.codex/worktrees/` | The same for each Codex worker |
+| `.agents/skills/` | Skills for this project only, such as its verify skill; `.claude/skills/` links to them, so both tools load them |
+
 **Calling a skill:**
 - **Claude Code:** type `/` and the skill name, e.g. `/grill-me`.
 - **Codex:** type `$` and pick the skill, or just say what you want.

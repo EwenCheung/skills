@@ -38,7 +38,7 @@ Ask only about what's missing, as choices. With a question tool (Claude Code: As
 | Already on GitHub | Nothing to ask |
 
 No to git means no GitHub question: GitHub needs git. With both missing, ask one question: **Git and a new private GitHub repo** / **Git and a repo I already have** / **Git only, local for now** / **No git**. The pick is the approval, so act at once:
-- Git: `git init -b main`, plus a `.gitignore` for the stack that ignores `research/` and `.env*`.
+- Git: `git init -b main`, plus a `.gitignore` for the stack that ignores `.env*` and the agents' folders: `.work/`, `.claude/worktrees/`, `.codex/worktrees/` (opening setup, rule 15).
 - New GitHub repo: `gh repo create <name> --private --source . --remote origin`. Private unless the user says public: a public repo is visible to everyone at once.
 - Existing repo: `git remote add origin <url>`.
 - Not logged in to GitHub, or no git identity: the user runs `gh auth login` or `git config --global user.name "…"` / `user.email "…"`; wait.
@@ -94,7 +94,9 @@ Single-context. See `docs/agents/domain.md`.
 
 **`HANDOVER.md`**: goal now, done (the setup), next (the first task), open decisions, links.
 
-Existing files: add only what's missing, keep the rest. Then commit `chore: project setup`. A repo with no commits before the setup: push to main. One with commits: push a branch and open a PR, so the setup lands the way all work does; until the user merges it, cut worker branches from that branch, not main, so workers get AGENTS.md. No AI attribution. No git: just write the files.
+**`.gitignore`**: ignores `.work/`, `.claude/worktrees/` and `.codex/worktrees/`; add the lines that are missing.
+
+Existing files: add only what's missing, keep the rest. Then commit `chore: project setup`. A repo with no commits before the setup: push to main. One with commits: push its `main` first if GitHub doesn't have it yet (`git push -u origin main`: a new GitHub repo starts empty, and the PR needs a base), then push a branch and open a PR, so the setup lands the way all work does; until the user merges it, cut worker branches from that branch, not main, so workers get AGENTS.md. No AI attribution. No git: just write the files.
 
 ## 5. The lead in the Herdr App
 
@@ -130,6 +132,6 @@ Three short parts:
 **How we'll work together**, four or five lines for this project:
 - You talk only to the lead; it restates your goal before work starts.
 - Ideas go to IDEAS.md; the lead raises them at the next break.
-- Workers build in their own worktrees, in the `workers` tab, and prove their work with evidence.
+- Workers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`), shown in the `workers` tab, and prove their work with evidence; briefs, screenshots and notes go in `.work/`.
 - You get a short report with a change table and a PR, and you merge (the lead merges in deadline mode).
 - Tickets live <locally in `.scratch/` / in GitHub Issues>; say "others are joining" to switch.
