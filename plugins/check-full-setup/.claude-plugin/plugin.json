@@ -1,8 +1,0 @@
-{
-  "name": "check-full-setup",
-  "version": "0.1.5",
-  "description": "Doctor and installer for Ewen's Claude Code + Codex setup.",
-  "author": { "name": "EwenCheung" },
-  "repository": "https://github.com/EwenCheung/skills",
-  "license": "MIT"
-}

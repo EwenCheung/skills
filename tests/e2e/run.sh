@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# End-to-end test: Docker containers act as new users installing ewen-skills, the way the README says.
+# The working tree (committed or not) is served inside the container as a git repo, like GitHub would be.
+# Needs Docker and the network (the third-party plugins come from GitHub). Not part of CI.
+#   bash tests/e2e/run.sh                 every scenario
+#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep fresh update browser
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+
+# Snapshot the working tree as a commit with a separate index: the real index, branch and refs stay as they are.
+export GIT_INDEX_FILE="$tmp/index"
+git -C "$root" read-tree HEAD
+git -C "$root" add -A
+tree=$(git -C "$root" write-tree)
+commit=$(git -C "$root" commit-tree "$tree" -p HEAD -m "e2e snapshot")
+unset GIT_INDEX_FILE
+git init -q --bare "$tmp/srv/skills.git"
+git -C "$root" push -q "$tmp/srv/skills.git" "$commit:refs/heads/test-branch" "refs/remotes/origin/main:refs/heads/main"
+git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
+echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and main"
+
+docker build -q -t ewen-skills-e2e "$root/tests/e2e" >/dev/null
+docker run --rm -v "$tmp/srv:/srv:ro" -v "$root/tests/e2e:/e2e:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"

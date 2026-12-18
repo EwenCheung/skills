@@ -1,6 +1,6 @@
 # 0002. Claude vs Codex: route by task type, cross-check, fall back on limits
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: accepted; partly replaced by [0006](0006-one-line-install.md) (the `codex` plugin stays in Claude for `/codex:transfer` only) and [0009](0009-workflow-v3.md) (cross-checks are now verification runs by the other family, not reviews)
 
 ## Context
 The lead agent can start workers on Claude Code or Codex CLI. Ewen wants the right tool per task, more use of Codex where it is as good (more quota), and a fallback when one runs out.

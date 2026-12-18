@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: add-anthropic-webapp-testing
+expected_outcome: |
+  Adds it as a pinned third-party catalog entry (git-subdir, full sha, strict false with only webapp-testing) instead of copying files; reviews its example scripts and licence; updates the review record, SECURITY.md, the doctor's plugin lists, README tables and the catalog version; checks it loads in both Claude and Codex.

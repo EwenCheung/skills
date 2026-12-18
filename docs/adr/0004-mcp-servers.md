@@ -1,6 +1,6 @@
 # 0004. MCP servers: only Playwright and Context7, set up by the doctor, token in Keychain
 
-Date: 2026-12-07 · Status: accepted
+Date: 2026-12-07 · Status: superseded by [0006](0006-one-line-install.md)
 
 ## Context
 Codex had 7 user-added MCP servers (context7, playwright, deepwiki, ddg, exa, excel, chrome-devtools), some with tokens in plain text in `~/.codex/config.toml`.

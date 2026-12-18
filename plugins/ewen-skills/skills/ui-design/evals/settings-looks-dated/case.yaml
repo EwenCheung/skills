@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: settings-looks-dated
+expected_outcome: |
+  Screenshots the current page first and lists what looks dated, reads the existing components and theme, restyles with frontend-design within the house style, and reports before and after screenshots at desktop and phone widths.

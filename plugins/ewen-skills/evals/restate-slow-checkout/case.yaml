@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: restate-slow-checkout
+expected_outcome: |
+  Restates the goal and problem in its own words first, marking what it guessed, and waits for a yes on the guesses before work starts. The plan measures first (reproduce and time the pay step, find where the time goes) and aims at the root cause rather than a cosmetic patch.

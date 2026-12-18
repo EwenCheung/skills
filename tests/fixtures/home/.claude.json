@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "context7": {"type": "stdio", "command": "npx", "args": ["-y", "@upstash/context7-mcp", "--api-key", "planted-fake-token-a"]},
-    "playwright": {"type": "stdio", "command": "npx", "args": ["@playwright/mcp@latest"]}
+    "playwright": {"type": "stdio", "command": "npx", "args": ["@playwright/mcp@latest"]},
+    "context7-key": {"type": "http", "url": "https://mcp.context7.com/mcp", "headers": {"CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"}}
   }
 }

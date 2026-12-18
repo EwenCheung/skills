@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-setup-with-a-bug
+expected_outcome: |
+  Keeps the existing CLAUDE.md content and points it at AGENTS.md, writes only the project into AGENTS.md, opens a new Herdr App space with a Codex lead via herdr-app do space.new (requesting to run outside the sandbox), doesn't ask for an overview again, and does not fix the bug itself: the bug goes to a worker through the lead.
