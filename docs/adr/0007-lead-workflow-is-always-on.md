@@ -1,6 +1,6 @@
 # 0007. The lead workflow is always on; AGENTS.md holds only the project
 
-Date: 2026-12-08 · Status: accepted
+Date: 2026-12-08 · Status: accepted; partly replaced by [0009](0009-workflow-v3.md): the lead flow is for code in a repo, sized to the job
 
 ## Context
 The first version of `setup-a-project` wrote the team workflow into each project's `AGENTS.md`: Ewen talks only to the lead, the lead doesn't build, workers change code in their own worktrees, work reaches `main` by PR. Ewen wants that workflow by default in every session, whether or not the folder was set up, and the skills to know when to call each other. A copy in every project would also drift from the source.

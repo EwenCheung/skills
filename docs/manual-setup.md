@@ -1,6 +1,6 @@
 # Manual setup
 
-What `claude plugin install ewen-setup` and `/check-full-setup` do, step by step, for anyone who prefers to run each command themselves. The doctor gives the same commands, one at a time, after you say yes: see [`fixes.md`](../plugins/ewen-setup/skills/check-full-setup/references/fixes.md).
+What `claude plugin install ewen-skills` and `/check-full-setup` do, step by step, for anyone who prefers to run each command themselves. The doctor gives the same commands, one at a time, after you say yes: see [`fixes.md`](../plugins/ewen-skills/skills/check-full-setup/references/fixes.md).
 
 ## 1. Tools
 
@@ -16,32 +16,32 @@ What `claude plugin install ewen-setup` and `/check-full-setup` do, step by step
 **Claude Code**
 ```bash
 claude plugin marketplace add EwenCheung/skills
-for p in ewen-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor codex; do
+for p in ewen-skills mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify codex skill-creator; do
   claude plugin install "$p@ewen-skills"
 done
 ```
 
-**Codex** (everything except `codex`, which exists only in Claude)
+**Codex** (everything except `codex` and `skill-creator`, which exist only in Claude; Codex has its own skill-creator)
 ```bash
 codex plugin marketplace add EwenCheung/skills
-for p in ewen-setup working-with-agent mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor; do
+for p in ewen-skills mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify; do
   codex plugin add "$p@ewen-skills"
 done
 ```
 
-Then in `~/.codex/config.toml`, under `[features]`, set `hooks = true`. Start `codex`, choose **Review hooks** and approve the `working-with-agent` hook (Codex asks again after every update).
+Then in `~/.codex/config.toml`, under `[features]`, set `hooks = true`. Start `codex`, choose **Review hooks** and approve the `ewen-skills` hook (Codex asks again after every update).
 
 ## 3. MCP servers
 
-They come with `ewen-setup`. Log in to Context7 once per tool, in the browser:
-- Claude Code: `/mcp` → `plugin:ewen-setup:context7` → **Authenticate**.
+They come with `ewen-skills`. Log in to Context7 once per tool, in the browser:
+- Claude Code: `/mcp` → `plugin:ewen-skills:context7` → **Authenticate**.
 - Codex: `codex mcp login context7`.
 
 Playwright MCP needs no login.
 
 **Already have your own Context7 or Playwright server?** Switch ours off:
 - Claude: in `~/.claude/settings.json`, add to `"deniedMcpServers"`: `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` and/or `{"serverCommand": ["npx", "-y", "@playwright/mcp@0.0.86"]}`.
-- Codex: in `~/.codex/config.toml`, add `[plugins."ewen-setup@ewen-skills".mcp_servers.context7]` (or `.playwright`) with `enabled = false`.
+- Codex: in `~/.codex/config.toml`, add `[plugins."ewen-skills@ewen-skills".mcp_servers.context7]` (or `.playwright`) with `enabled = false`. A server of yours named `context7` or `playwright` already replaces ours, so there's nothing to do.
 
 ## 4. Herdr (optional)
 
@@ -57,4 +57,4 @@ Until this file exists, the opening setup reminds the agent to suggest `/check-f
 
 ## Start fresh by hand
 
-`bash plugins/ewen-setup/skills/check-full-setup/scripts/reset-agents.sh` shows what would move (dry run). Add `--apply` to do it: everything goes into `~/agent-setup-backup-<date-time>/`, and `restore.sh` there puts it back.
+`bash plugins/ewen-skills/skills/check-full-setup/scripts/reset-agents.sh` shows what would move (dry run). Add `--apply` to do it: everything goes into `~/agent-setup-backup-<date-time>/`, and `restore.sh` there puts it back.

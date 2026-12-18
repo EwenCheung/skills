@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test the working-with-agent SessionStart hook:
+# Test the ewen-skills SessionStart hook:
 #   1. it prints valid SessionStart JSON that carries core.md (plus the right Herdr part);
 #   2. it never imports Python code from the folder it runs in (the user's project, which may be hostile);
 #   3. it opens no network connection and writes no file (Linux: every system call is recorded with strace).
@@ -7,7 +7,7 @@
 # The audit is checked against a deliberately bad command first, so a broken audit cannot pass silently.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-hook="$root/plugins/working-with-agent/hooks/session-start.sh"
+hook="$root/plugins/ewen-skills/hooks/session-start.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"; mkdir "$tmp/markers"
@@ -37,7 +37,7 @@ ctx = o["additionalContext"]
 assert core.strip() in ctx, "core.md is not in the output"
 assert not want or want in ctx, "missing: " + want
 assert not absent or absent not in ctx, "unexpected: " + absent
-print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/working-with-agent/core.md")"
+print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/ewen-skills/core.md")"
 }
 in_project env -u HC_TERMINAL_ID -u HERDR_ENV "$shell" "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
 in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 "$shell" "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"

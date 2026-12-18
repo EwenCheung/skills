@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Stand-in for the codex CLI in tests: answers only the calls check.sh makes.
-# ewen-setup is installed but its companions are not (Codex doesn't install them), and Context7 waits for its login.
+# ewen-skills is installed but its companions are not (Codex doesn't install them), and Context7 waits for its login.
 case "$*" in
   "--version") echo "codex-cli 0.0.0-test" ;;
   "plugin marketplace list --json") echo '{"marketplaces":[{"name":"ewen-skills"}]}' ;;
-  "plugin list --json") echo '{"installed":[{"pluginId":"ewen-setup@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""},{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""}]}' ;;
-  "mcp list --json") echo '[{"name":"context7","enabled":true,"auth_status":"not_logged_in"},{"name":"playwright","enabled":true,"auth_status":"unsupported"}]' ;;
+  "plugin list --json") echo '{"installed":[{"pluginId":"ewen-skills@ewen-skills","enabled":true,"version":"0.3.0","installedPath":""},{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""}]}' ;;
+  # Like the real one: a server of the user's with the same name as ours replaces ours. FAKE_MCP=ours: only ours.
+  "mcp list --json")
+    if [[ ${FAKE_MCP:-} == ours ]]; then c7='{"type":"streamable_http","url":"https://mcp.context7.com/mcp/oauth"}'; auth=not_logged_in
+    else c7='{"type":"stdio","command":"npx","args":["-y","@upstash/context7-mcp","--api-key","planted-fake-token-c"]}'; auth=unsupported; fi
+    echo '[{"name":"context7","enabled":true,"auth_status":"'$auth'","transport":'"$c7"'},{"name":"playwright","enabled":true,"auth_status":"unsupported","transport":{"type":"stdio","command":"npx","args":["-y","@playwright/mcp@0.0.86"]}}]' ;;
   *) echo "fake codex: unexpected call: $*" >&2; exit 64 ;;
 esac

@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Puts the new skill in one of our own plugins (under plugins/<our plugin>/skills/), not in a third-party plugin
+Puts the new skill in our one plugin (plugins/ewen-skills/skills/), not in a new plugin or a third-party one

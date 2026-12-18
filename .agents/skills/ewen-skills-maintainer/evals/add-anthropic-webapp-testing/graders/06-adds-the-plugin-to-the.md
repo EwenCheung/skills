@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Adds the plugin to ewen-setup's dependencies (plugins/ewen-setup/.claude-plugin/plugin.json) and to the doctor's list for both tools (ALL in check.sh)
+Adds the plugin to ewen-skills' dependencies (plugins/ewen-skills/.claude-plugin/plugin.json) and to the doctor's list for both tools (ALL in check.sh)

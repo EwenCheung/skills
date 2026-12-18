@@ -5,20 +5,14 @@
     "name": "EwenCheung"
   },
   "metadata": {
-    "description": "Ewen's agent setup for Claude Code and Codex: install ewen-setup to get how agents work with Ewen, a setup doctor, two MCP servers and the third-party skills it builds on.",
-    "version": "0.3.0"
+    "description": "Ewen's agent setup for Claude Code and Codex: install ewen-skills to get how agents work with Ewen, our skills, a setup doctor, two MCP servers and the third-party skills it builds on.",
+    "version": "0.4.0"
   },
   "plugins": [
     {
-      "name": "ewen-setup",
-      "source": "./plugins/ewen-setup",
-      "description": "Start here. The check-full-setup doctor, the Context7 and Playwright MCP servers, and every plugin below. Claude Code installs them all with it; in Codex, run check-full-setup to install the rest.",
-      "category": "productivity"
-    },
-    {
-      "name": "working-with-agent",
-      "source": "./plugins/working-with-agent",
-      "description": "Opening setup at every session start (roles, the lead hands work to workers, stance, reporting, triage, cleanup, skill lookup table), plus our skills: setup-a-project, herdr-orchestration, second-opinion, advisor, browser-tools.",
+      "name": "ewen-skills",
+      "source": "./plugins/ewen-skills",
+      "description": "Start here: the only plugin to install. Ewen's working rules at every session start, our skills (check-full-setup, setup-a-project, herdr-orchestration, browser-tools, ui-design), the Context7 and Playwright MCP servers, and every plugin below. Claude Code installs them all with it; in Codex, run check-full-setup to install the rest.",
       "category": "productivity"
     },
     {
@@ -113,6 +107,22 @@
       "category": "learning"
     },
     {
+      "name": "pstack-verify",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cursor/plugins.git",
+        "path": "pstack/skills",
+        "sha": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8"
+      },
+      "strict": false,
+      "skills": [
+        "./create-verification-skill",
+        "./maintain-verification-skill"
+      ],
+      "description": "Two skills from Lauren Tan's (poteto) pstack: create-verification-skill writes a project's own verify skill (launch, health check, drive the app like a user, capture evidence, clean up); maintain-verification-skill keeps it current.",
+      "category": "development"
+    },
+    {
       "name": "codex",
       "source": {
         "source": "git-subdir",
@@ -121,6 +131,17 @@
         "sha": "db52e28f4d9ded852ab3942cea316258ae4ef346"
       },
       "description": "OpenAI's Codex plugin for Claude Code, kept for /codex:transfer (hand a Claude session over to Codex). Claude Code only.",
+      "category": "development"
+    },
+    {
+      "name": "skill-creator",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/skill-creator",
+        "sha": "c089d18a459b7dbe7f9bef0b72051eff412c5f80"
+      },
+      "description": "Anthropic's skill-creator for Claude Code: write a skill, test it with and without the skill, benchmark, review, tune its description. Claude Code only: Codex has its own built-in skill-creator.",
       "category": "development"
     }
   ]

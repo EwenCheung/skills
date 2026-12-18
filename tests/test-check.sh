@@ -9,7 +9,7 @@
 #   - without Python 3.11+ (macOS ships 3.9) it says the Codex checks were skipped instead of dropping them.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-check="$root/plugins/ewen-setup/skills/check-full-setup/scripts/check.sh"
+check="$root/plugins/ewen-skills/skills/check-full-setup/scripts/check.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -54,15 +54,22 @@ for l in lines:
 text = "\n".join(lines)
 assert "planted" not in text.lower(), "a token was printed"
 for want in ["fix\tsecrets\tclaude:context7\t", "fix\tsecrets\tcodex:context7\t",
-             "fix\tclaude\tplugin:ewen-setup\tDependency",           # a half-finished install is caught
+             "fix\tclaude\tplugin:ewen-skills\tDependency",          # a half-finished install is caught
              "fix\tclaude\tplugins-missing\t",
              "warn\tclaude\tleftover:check-full-setup\t",
-             "fix\tcodex\tplugins-missing\tmattpocock-skills",        # Codex doesn't install ewen-setup's companions
-             "fix\tmcp\tclaude:context7-login\t", "fix\tmcp\tcodex:context7-login\t",
-             "warn\tmcp\tcodex:context7-twice\t",                     # the user's own context7 and ours
+             "warn\tclaude\tleftover:working-with-agent\t",          # merged into ewen-skills
+             "fix\tcodex\tplugins-missing\tmattpocock-skills",        # Codex doesn't install ewen-skills's companions
+             "fix\tmcp\tclaude:context7-login\t",
+             "ok\tmcp\tcodex:context7-yours\t",                       # the user's context7 has our name, so it replaces ours
              "warn\tcodex\tleftover:check-full-setup\t",              # hidden from the plugin list, still in config.toml
+             "warn\tcodex\tleftover:working-with-agent\t",
              "warn\tbilling\tanthropic-api-key\t"]:
     assert want in text, "missing: " + want.replace("\t", " | ")
+assert "secrets\tclaude:context7-key" not in text, "flagged a key read from the environment (${CONTEXT7_API_KEY}) as plain text"
+assert "codex:context7-login" not in text, "asked to log in to the user's own context7 as if it were ours"
+areas = [l.split("\t")[1] for l in lines]
+blocks = [a for i, a in enumerate(areas) if i == 0 or a != areas[i - 1]]
+assert len(blocks) == len(set(blocks)), "rows not grouped by area: " + " ".join(blocks)
 print(f"ok   {len(lines)} lines, all in format; plain-text tokens flagged, none printed")
 PY
 grep -qi planted "$tmp/err" && fail "a token was printed to stderr"
@@ -70,6 +77,10 @@ grep -q "temp file" "$tmp/err" && fail "check.sh needed a temp file (breaks in C
 
 changed=$(diff -rq "$tmp/home.before" "$tmp/home" | sed "s|$tmp/||g") || fail "check.sh changed files in the home folder:"$'\n'"$changed"
 echo "ok   no file in the home folder changed"
+
+run "" FAKE_MCP=ours
+grep -q $'^fix\tmcp\tcodex:context7-login\t' "$tmp/out" || fail "no codex:context7-login when our Context7 isn't logged in"
+echo "ok   Codex: asks for the login of our Context7 only"
 
 run "" CODEX_SANDBOX_NETWORK_DISABLED=1
 if grep -q $'^fix\ttools\tgh-auth' "$tmp/out"; then fail "gh-auth reported broken inside the Codex sandbox"; fi

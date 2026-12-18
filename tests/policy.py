@@ -8,9 +8,11 @@
 5. Every Python call in the shell scripts we ship runs in isolated mode (-I).
 6. The shell scripts we ship use no here-documents or here-strings (they break in Codex's sandbox on macOS).
 7. Both tools get every plugin: the doctor's lists (check.sh) match the catalog, and only approved exceptions are Claude-only.
-8. ewen-setup pulls in every other plugin in the catalog (its dependencies), so one install line gets everything.
+8. ewen-skills pulls in every other plugin in the catalog (its dependencies), so one install line gets everything.
 9. Exact versions: the MCP servers we ship and the install commands in the doctor's fixes pin an exact version (no @latest).
 10. A changed plugin of ours has a raised version (Claude ignores a change without one). Compared with origin/main.
+11. No orphan skills: every skill of ours is reachable (named in core.md, or in the SKILL.md of a reachable skill of
+    ours, such as a router like ui-design), has a row in SECURITY.md, and has test cases in its evals/ folder.
 """
 import subprocess
 import json
@@ -62,9 +64,12 @@ for sh in sorted([*root.glob("plugins/**/*.sh"), *root.glob("scripts/*.sh")]):
                           "for it, which Codex's sandbox forbids")
 
 # 7. Both tools, every plugin. Claude-only plugins need Ewen's OK and are named here and in check.sh.
-APPROVED_CLAUDE_ONLY = {"codex"}  # /codex:transfer hands a Claude session over to Codex; Codex can't use it
+APPROVED_CLAUDE_ONLY = {
+    "codex",          # /codex:transfer hands a Claude session over to Codex; Codex can't use it
+    "skill-creator",  # Anthropic's, with the test loop; Codex has its own built-in skill-creator (approved 2026-12-08)
+}
 names = [p["name"] for p in catalog["plugins"]]
-check_sh = (root / "plugins/ewen-setup/skills/check-full-setup/scripts/check.sh").read_text()
+check_sh = (root / "plugins/ewen-skills/skills/check-full-setup/scripts/check.sh").read_text()
 def sh_list(var):
     m = re.search(rf'^{var}="([^"]*)"', check_sh, re.M)
     return set(m.group(1).split()) if m else set()
@@ -78,12 +83,34 @@ for n in claude_only - APPROVED_CLAUDE_ONLY:
     errors.append(f"{n}: Claude-only, but not an approved exception (ask Ewen, then add it to APPROVED_CLAUDE_ONLY)")
 
 # 8. One install line gets everything.
-setup = json.loads((root / "plugins/ewen-setup/.claude-plugin/plugin.json").read_text())
+setup = json.loads((root / "plugins/ewen-skills/.claude-plugin/plugin.json").read_text())
 deps = set(setup.get("dependencies", []))
-for n in set(names) - {"ewen-setup"} - deps:
-    errors.append(f"{n}: not in ewen-setup's dependencies, so 'claude plugin install ewen-setup' would skip it")
+for n in set(names) - {"ewen-skills"} - deps:
+    errors.append(f"{n}: not in ewen-skills's dependencies, so 'claude plugin install ewen-skills' would skip it")
 for n in deps - set(names):
-    errors.append(f"{n}: an ewen-setup dependency that isn't in the catalog")
+    errors.append(f"{n}: an ewen-skills dependency that isn't in the catalog")
+ours = [p["name"] for p in catalog["plugins"] if isinstance(p["source"], str)]
+if ours != ["ewen-skills"]:
+    errors.append(f"our plugins are {ours}: everything of ours lives in the one plugin ewen-skills (ADR 0008)")
+
+# 11. No orphan skills: reachable from core.md, directly or through a router skill of ours.
+core = (root / "plugins/ewen-skills/core.md").read_text()
+skills = {s.parent.name: s.read_text() for s in sorted(root.glob("plugins/*/skills/*/SKILL.md"))}
+named = lambda name, text: re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)
+reached, todo = set(), [core]
+while todo:
+    text = todo.pop()
+    for name, body in skills.items():
+        if name not in reached and named(name, text):
+            reached.add(name); todo.append(body)
+for skill in sorted(root.glob("plugins/*/skills/*/SKILL.md")):
+    name = skill.parent.name
+    if name not in reached:
+        errors.append(f"{name}: not reachable from core.md (name it there, or in a router skill that core.md names)")
+    if not re.search(rf"`{re.escape(name)}`", security):
+        errors.append(f"{name}: no row in SECURITY.md")
+    if not any(skill.parent.glob("evals/*/prompt.md")):
+        errors.append(f"{name}: no test cases in evals/")
 
 # 9. Exact versions.
 for mcp in sorted(root.glob("plugins/*/.mcp.json")):
@@ -120,4 +147,4 @@ if errors:
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
       "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated; no here-documents; "
-      "both tools get every plugin; ewen-setup pulls in all; exact versions; changed plugins have a new version")
+      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills")
