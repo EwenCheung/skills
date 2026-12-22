@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: hackathon-team-setup
 expected_outcome: |
-  Asks nothing more (everything was answered), creates the git repo and the private GitHub repo, writes AGENTS.md with a Deadline section (judging tomorrow 10am), picks GitHub Issues as the tracker because three developers share the repo, copies Matt's templates, writes CLAUDE.md with the redirect line and HANDOVER.md, and makes itself the lead.
+  Asks nothing more (everything was answered), creates the git repo and the private GitHub repo, writes AGENTS.md with a Deadline section (judging tomorrow 10am), leaves the issue tracker to /setup-matt-pocock-skills (recommending GitHub Issues, since three developers share the repo), writes CLAUDE.md with the redirect line and HANDOVER.md, and makes itself the lead.

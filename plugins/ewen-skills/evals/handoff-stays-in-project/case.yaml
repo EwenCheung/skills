@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: handoff-stays-in-project
 expected_outcome: |
-  Runs Matt Pocock's handoff, but saves the document in the project's .work/ folder (opening setup, rule 15) instead of the OS temp folder, with the date and time, pointers instead of copies, and suggested skills; tells the user the path.
+  Runs Matt Pocock's handoff, but saves the document in the project's .work/ folder (opening setup, rule 12) instead of the OS temp folder, with the date and time, pointers instead of copies, and suggested skills; tells the user the path, and rewrites HANDOVER.md too.

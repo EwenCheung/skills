@@ -3,7 +3,7 @@
 # The working tree (committed or not) is served inside the container as a git repo, like GitHub would be.
 # Needs Docker and the network (the third-party plugins come from GitHub). Not part of CI.
 #   bash tests/e2e/run.sh                 every scenario
-#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep fresh update browser
+#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update browser
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

@@ -8,13 +8,12 @@ set -u
 # No here-documents (<<): macOS's bash 3.2 writes them to a temp file, which Codex's sandbox forbids.
 
 MP=ewen-skills
-ALL="ewen-skills mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify"
-CLAUDE_ONLY="codex skill-creator"   # approved exceptions: codex hands a Claude session to Codex; Codex has its own built-in skill-creator
+ALL="ewen-skills mattpocock-skills herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify"
+CLAUDE_ONLY="codex"   # approved exception: it hands a Claude session over to Codex
 CLAUDE_WANT="$ALL $CLAUDE_ONLY"
 CODEX_WANT="$ALL"
-RETIRED="check-full-setup ewen-setup working-with-agent"   # plugins this marketplace used to ship; still installed = leftover
+RETIRED="check-full-setup ewen-setup working-with-agent superpowers-picks skill-creator"   # plugins this marketplace used to ship; still installed = leftover
 OUR_C7_URL="https://mcp.context7.com/mcp/oauth"
-OUR_PW_PKG="@playwright/mcp@0.0.86"
 PW_CLI_VERSION="0.1.25"
 MARKER="$HOME/.config/ewen-skills/setup-ok"
 C_SETUP=0; X_SETUP=0                # is ewen-skills installed in Claude / in Codex?
@@ -119,7 +118,7 @@ for name in want:
         print(f"warn\tupdates\tclaude:{name}\tv{have} installed, v{new} available")
 if missing: print("fix\tclaude\tplugins-missing\t" + " ".join(missing))
 for name in retired:
-    if f"{name}@{mp}" in user: print(f"warn\tclaude\tleftover:{name}\tretired plugin: its skills are now in the ewen-skills plugin")
+    if f"{name}@{mp}" in user: print(f"warn\tclaude\tleftover:{name}\tno longer part of ewen-skills")
 ' "$MP" "$CLAUDE_WANT" "$RETIRED" "$clone"
   claude plugin list --json 2>/dev/null | grep -q "\"ewen-skills@$MP\"" && C_SETUP=1
   catalog_fresh claude "$clone" "claude plugin marketplace update $MP, then check again"
@@ -136,14 +135,6 @@ if has codex; then
   else out fix codex binary "$n different codex installs on PATH: ${bins//$'\n'/ }"; fi
   out ok codex version "$(codex --version 2>/dev/null | head -1)"
   [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -I -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
-  [[ -n $PYTOML ]] && "$PYTOML" -I -c '
-import os, sys, tomllib
-p = sys.argv[1]
-cfg = tomllib.load(open(p, "rb")) if os.path.exists(p) else {}
-model, effort = cfg.get("model"), cfg.get("model_reasoning_effort")
-status = "ok" if model == "gpt-6.2-sol" and effort == "medium" else "warn"
-print(f"{status}\tcodex\tdefault-model\tmodel={model} effort={effort} (plan: gpt-6.2-sol / medium)")
-' "$CODEX_TOML"
   mjson=$(codex plugin marketplace list --json 2>/dev/null)
   printf '%s' "$mjson" | python3 -I -c '
 import json, sys
@@ -173,7 +164,7 @@ cfg = open(sys.argv[4]).read() if os.path.exists(sys.argv[4]) else ""
 for name in retired:
     pid = f"{name}@{mp}"
     if pid in inst or "[plugins.%s]" % json.dumps(pid) in cfg or os.path.isdir(os.path.join(home, "plugins", "cache", mp, name)):
-        print(f"warn\tcodex\tleftover:{name}\tretired plugin: its skills are now in the ewen-skills plugin; Codex still loads its skills")
+        print(f"warn\tcodex\tleftover:{name}\tno longer part of ewen-skills, but Codex still loads its skills")
 ' "$MP" "$CODEX_WANT" "$RETIRED" "$CODEX_TOML"
   codex plugin list --json 2>/dev/null | grep -q "\"ewen-skills@$MP\"" && X_SETUP=1
   catalog_fresh codex "$clone" "codex plugin marketplace upgrade $MP"
@@ -226,19 +217,19 @@ dups = sorted(n for n in personal if n in plugin_skills)
 if dups: print("warn\tduplicates\tskills\t" + ", ".join(f"{n} ({personal[n][0]})" for n in dups) + " also come from a plugin")
 else: print("ok\tduplicates\tskills\tno skill installed twice")'
 
-# ---------- MCP servers (they come with ewen-skills) ----------
+# ---------- MCP server (Context7 comes with ewen-skills) ----------
 # A server of your own that does the same job wins: ours is switched off (Claude: deniedMcpServers; Codex: the plugin's mcp_servers.<name>.enabled = false).
 if has claude; then
   python3 -I -c '
 import json, os, re, sys
-url, pkg = sys.argv[1], sys.argv[2]
+url = sys.argv[1]
 home = os.path.expanduser("~")
 def load(p):
     try: return json.load(open(p))
     except Exception: return {}
 own = (load(f"{home}/.claude.json").get("mcpServers") or {})
 denied = json.dumps(load(f"{home}/.claude/settings.json").get("deniedMcpServers") or [])
-setup = sys.argv[3] == "1"
+setup = sys.argv[2] == "1"
 def ref(v):  # only a reference to an environment variable (dollar sign, braces, a name): no secret in the file
     return re.fullmatch(r"(Bearer\s+)?\x24\{\w+\}", str(v).strip()) is not None
 def plain(s):  # a token written into the config itself (we only say that it is there, never what it is)
@@ -249,24 +240,20 @@ def plain(s):  # a token written into the config itself (we only say that it is 
             or any(not ref(k) for k in keys)
             or any(k == "CONTEXT7_API_KEY" and not ref(v) for k, v in (s.get("env") or {}).items())
             or "CONTEXT7_API_KEY=" in json.dumps(s) or "ctx7sk" in json.dumps(s))
-for name, marks, ours in (("context7", ("context7",), url), ("playwright", ("@playwright/mcp",), pkg)):
-    mine = [n for n, s in own.items() if n == name or any(m in json.dumps(s) for m in marks)]
-    for n in mine:
-        if name == "context7" and plain(own[n]): print(f"fix\tsecrets\tclaude:{n}\tContext7 token written in plain text in ~/.claude.json")
-    if not setup: continue
-    if mine and ours in denied: print(f"ok\tmcp\tclaude:{name}-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
-    elif mine: print(f"warn\tmcp\tclaude:{name}-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
-' "$OUR_C7_URL" "$OUR_PW_PKG" "$C_SETUP"
+mine = [n for n, s in own.items() if n == "context7" or "context7" in json.dumps(s)]
+for n in mine:
+    if plain(own[n]): print(f"fix\tsecrets\tclaude:{n}\tContext7 token written in plain text in ~/.claude.json")
+if setup and mine and url in denied: print(f"ok\tmcp\tclaude:context7-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
+elif setup and mine: print(f"warn\tmcp\tclaude:context7-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
+' "$OUR_C7_URL" "$C_SETUP"
   if (( ! QUICK )); then
     health=$(tmo 90 claude mcp list 2>/dev/null)
-    for name in context7 playwright; do
-      line=$(printf '%s\n' "$health" | grep -E "^plugin:ewen-skills:$name: ")
-      if [[ -z $line ]]; then :
-      elif [[ $line == *Connected* ]]; then out ok mcp "claude:$name" "connected"
-      elif [[ $line == *"Needs authentication"* ]]; then out fix mcp "claude:$name-login" "log in once in the browser"
-      elif [[ $line == *"Not checked"* ]]; then out ok mcp "claude:$name" "configured (starts when a trusted project needs it)"
-      else out fix mcp "claude:$name" "configured but not connecting"; fi
-    done
+    line=$(printf '%s\n' "$health" | grep -E "^plugin:ewen-skills:context7: ")
+    if [[ -z $line ]]; then :
+    elif [[ $line == *Connected* ]]; then out ok mcp claude:context7 "connected"
+    elif [[ $line == *"Needs authentication"* ]]; then out fix mcp claude:context7-login "log in once in the browser"
+    elif [[ $line == *"Not checked"* ]]; then out ok mcp claude:context7 "configured (starts when a trusted project needs it)"
+    else out fix mcp claude:context7 "configured but not connecting"; fi
   fi
 fi
 if has codex; then
@@ -280,30 +267,26 @@ def plain(s):  # a token written into the config itself (we only say that it is 
     heads = " ".join((s.get("http_headers") or {}).keys()).lower()
     return ("--api-key" in s.get("args", []) or "CONTEXT7_API_KEY" in (s.get("env") or {})
             or "ctx7sk" in json.dumps(s) or "authorization" in heads or "context7_api_key" in heads)
-for name, marks in (("context7", ("context7",)), ("playwright", ("@playwright/mcp",))):
-    mine = [n for n, s in servers.items() if n == name or any(m in json.dumps(s) for m in marks)]
-    for n in mine:
-        if name == "context7" and plain(servers[n]): print(f"fix\tsecrets\tcodex:{n}\tContext7 token written in plain text in ~/.codex/config.toml")
-    if not setup: continue
-    off = (ours.get(name) or {}).get("enabled") is False
-    if name in servers: print(f"ok\tmcp\tcodex:{name}-yours\tyour own {name} replaces ewen-skills'"'"'s (same name)")
-    elif mine and off: print(f"ok\tmcp\tcodex:{name}-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
-    elif mine: print(f"warn\tmcp\tcodex:{name}-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
+mine = [n for n, s in servers.items() if n == "context7" or "context7" in json.dumps(s)]
+for n in mine:
+    if plain(servers[n]): print(f"fix\tsecrets\tcodex:{n}\tContext7 token written in plain text in ~/.codex/config.toml")
+off = (ours.get("context7") or {}).get("enabled") is False
+if not setup: pass
+elif "context7" in servers: print("ok\tmcp\tcodex:context7-yours\tyour own context7 replaces ewen-skills'"'"'s (same name)")
+elif mine and off: print(f"ok\tmcp\tcodex:context7-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
+elif mine: print(f"warn\tmcp\tcodex:context7-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
 ' "$CODEX_TOML" "$X_SETUP"
   (( X_SETUP )) && codex mcp list --json 2>/dev/null | python3 -I -c '
 import json, sys
-url, pkg = sys.argv[1], sys.argv[2]
+url = sys.argv[1]
 d = json.load(sys.stdin)
-servers = {s["name"]: s for s in (d if isinstance(d, list) else d.get("servers", []))}
-for name, mark in (("context7", url), ("playwright", pkg)):
-    s = servers.get(name)
-    # Skip a server of the same name that is not ours: yours replaces ours, and the check above reports it.
-    if s is None or mark not in json.dumps(s.get("transport")): continue
-    if not s.get("enabled", True): print(f"ok\tmcp\tcodex:{name}\tswitched off"); continue
-    auth = s.get("auth_status")
-    if name == "context7" and auth == "not_logged_in": print("fix\tmcp\tcodex:context7-login\tlog in once in the browser")
-    else: print(f"ok\tmcp\tcodex:{name}\tadded" + (" and logged in" if auth not in (None, "unsupported") else ""))
-' "$OUR_C7_URL" "$OUR_PW_PKG" 2>/dev/null
+s = {s["name"]: s for s in (d if isinstance(d, list) else d.get("servers", []))}.get("context7")
+# Skip a server of the same name that is not ours: yours replaces ours, and the check above reports it.
+if s is None or url not in json.dumps(s.get("transport")): pass
+elif not s.get("enabled", True): print("ok\tmcp\tcodex:context7\tswitched off")
+elif s.get("auth_status") == "not_logged_in": print("fix\tmcp\tcodex:context7-login\tlog in once in the browser")
+else: print("ok\tmcp\tcodex:context7\tadded" + (" and logged in" if s.get("auth_status") not in (None, "unsupported") else ""))
+' "$OUR_C7_URL" 2>/dev/null
 fi
 
 # ---------- billing ----------

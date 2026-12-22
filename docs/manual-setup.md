@@ -16,32 +16,30 @@ What `claude plugin install ewen-skills` and `/check-full-setup` do, step by ste
 **Claude Code**
 ```bash
 claude plugin marketplace add EwenCheung/skills
-for p in ewen-skills mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify codex skill-creator; do
+for p in ewen-skills mattpocock-skills herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify codex; do
   claude plugin install "$p@ewen-skills"
 done
 ```
 
-**Codex** (everything except `codex` and `skill-creator`, which exist only in Claude; Codex has its own skill-creator)
+**Codex** (everything except `codex`, which exists only in Claude)
 ```bash
 codex plugin marketplace add EwenCheung/skills
-for p in ewen-skills mattpocock-skills superpowers-picks herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify; do
+for p in ewen-skills mattpocock-skills herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify; do
   codex plugin add "$p@ewen-skills"
 done
 ```
 
 Then in `~/.codex/config.toml`, under `[features]`, set `hooks = true`. Start `codex`, choose **Review hooks** and approve the `ewen-skills` hook (Codex asks again after every update).
 
-## 3. MCP servers
+## 3. Context7
 
-They come with `ewen-skills`. Log in to Context7 once per tool, in the browser:
+It comes with `ewen-skills`. Log in to Context7 once per tool, in the browser:
 - Claude Code: `/mcp` → `plugin:ewen-skills:context7` → **Authenticate**.
 - Codex: `codex mcp login context7`.
 
-Playwright MCP needs no login.
-
-**Already have your own Context7 or Playwright server?** Switch ours off:
-- Claude: in `~/.claude/settings.json`, add to `"deniedMcpServers"`: `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` and/or `{"serverCommand": ["npx", "-y", "@playwright/mcp@0.0.86"]}`.
-- Codex: in `~/.codex/config.toml`, add `[plugins."ewen-skills@ewen-skills".mcp_servers.context7]` (or `.playwright`) with `enabled = false`. A server of yours named `context7` or `playwright` already replaces ours, so there's nothing to do.
+**Already have your own Context7 server?** Switch ours off:
+- Claude: in `~/.claude/settings.json`, add to `"deniedMcpServers"`: `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}`.
+- Codex: in `~/.codex/config.toml`, add `[plugins."ewen-skills@ewen-skills".mcp_servers.context7]` with `enabled = false`. A server of yours named `context7` already replaces ours, so there's nothing to do.
 
 ## 4. Herdr (optional)
 
@@ -54,7 +52,3 @@ mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok
 ```
 
 Until this file exists, the opening setup reminds the agent to suggest `/check-full-setup`.
-
-## Start fresh by hand
-
-`bash plugins/ewen-skills/skills/check-full-setup/scripts/reset-agents.sh` shows what would move (dry run). Add `--apply` to do it: everything goes into `~/agent-setup-backup-<date-time>/`, and `restore.sh` there puts it back.

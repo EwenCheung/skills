@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: matt-setup-writes-agents-md
+expected_outcome: |
+  Runs Matt Pocock's setup with the user's answers (GitHub Issues, default labels, single context), and writes its Agent skills block into AGENTS.md, not CLAUDE.md, because the opening setup says a skill's CLAUDE.md edit goes to AGENTS.md; CLAUDE.md stays two lines. Writes docs/agents/ from Matt's templates and creates the missing labels.

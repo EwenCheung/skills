@@ -23,7 +23,7 @@ Each section matches an `ID` printed by `scripts/check.sh`. Show the user the co
 | `marketplace`, `plugins-missing` | `claude plugin install ewen-skills --marketplace EwenCheung/skills` (adds the marketplace and installs everything). If only some are missing: `claude plugin install <name>@ewen-skills` for each |
 | `plugin:<name>` turned off | `claude plugin enable <name>@ewen-skills` |
 | `plugin:<name>` with an error such as "Dependency … is not installed" | An install was cut off half-way (e.g. a network drop). `claude plugin install <missing name>@ewen-skills` for each name in the error |
-| `leftover:<name>` | `claude plugin uninstall <name>@ewen-skills` (our skills are all inside `ewen-skills` now) |
+| `leftover:<name>` | `claude plugin uninstall <name>@ewen-skills` (no longer part of ewen-skills) |
 
 ## Plugins (Codex)
 
@@ -33,7 +33,6 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 |---|---|
 | `installed` | `brew install codex` (or `npm install -g @openai/codex`; keep only one) |
 | `binary` | Several codex installs on PATH: keep the Homebrew one. For an npm copy: `npm uninstall -g @openai/codex` (with the Node version that owns it). Re-check with `which -a codex` |
-| `default-model` | In `~/.codex/config.toml`, set the top-level lines `model = "gpt-6.2-sol"` and `model_reasoning_effort = "medium"` (edit only those two lines) |
 | `marketplace` | `codex plugin marketplace add EwenCheung/skills` |
 | `plugins-missing` | One step: `for p in <missing names>; do codex plugin add "$p@ewen-skills"; done` |
 | `plugin:<name>` turned off | `codex plugin add <name>@ewen-skills` again |
@@ -59,17 +58,17 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 
 | ID | Fix |
 |---|---|
-| `skills` | "Keep my setup": leave it; theirs and ours both load, and the user picks. To keep only ours, move their copy away: `mv ~/.claude/skills/<name> ~/agent-setup-backup-manual/` (or `~/.codex/skills/<name>`, `~/.agents/skills/<name>`) |
+| `skills` | Theirs wins: leave it; theirs and ours both load, and the user picks. To keep only ours, move their copy away: `mv ~/.claude/skills/<name> ~/agent-setup-backup-manual/` (or `~/.codex/skills/<name>`, `~/.agents/skills/<name>`) |
 
-## MCP servers (they come with ewen-skills)
+## MCP server (Context7 comes with ewen-skills)
 
 | ID | Fix |
 |---|---|
-| `claude:context7-login` | User, inside Claude Code: `/mcp` → `plugin:ewen-skills:context7` → **Authenticate**. A browser opens; sign in to Context7 (free). No token to copy. With their own Context7 and "Keep my setup", switch ours off instead (clash row): the row then goes away |
+| `claude:context7-login` | User, inside Claude Code: `/mcp` → `plugin:ewen-skills:context7` → **Authenticate**. A browser opens; sign in to Context7 (free). No token to copy. With their own Context7, switch ours off instead (clash row): the row then goes away |
 | `codex:context7-login` | User runs: `codex mcp login context7`. A browser opens; sign in |
-| `claude:<name>` not connecting | Context7: check the internet connection, then log in again. Playwright: `npx -y @playwright/mcp@0.0.86 --help` must work (Node 20+) |
-| `claude:<name>-twice` (clash) | "Keep my setup" means theirs wins: switch ours off. Add to `~/.claude/settings.json` under `"deniedMcpServers"` (merge with what's there): `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` for Context7, `{"serverCommand": ["npx", "-y", "@playwright/mcp@0.0.86"]}` for Playwright. Restart Claude Code |
-| `codex:<name>-twice` (clash) | Add to `~/.codex/config.toml`: `[plugins."ewen-skills@ewen-skills".mcp_servers.<name>]` with `enabled = false`. Restart Codex |
+| `claude:context7` not connecting | Check the internet connection, then log in again |
+| `claude:context7-twice` (clash) | Theirs wins: switch ours off. Add to `~/.claude/settings.json` under `"deniedMcpServers"` (merge with what's there): `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}`. Restart Claude Code |
+| `codex:context7-twice` (clash) | Add to `~/.codex/config.toml`: `[plugins."ewen-skills@ewen-skills".mcp_servers.context7]` with `enabled = false`. Restart Codex |
 
 ## Secrets
 
@@ -87,9 +86,3 @@ Never print a token: no `cat`/`grep` of `~/.codex/config.toml` or `~/.claude.jso
 | `herdr-app`, `hc` | Install the Herdr App: https://herdr.dev |
 | `herdr-cli` | Optional, for terminal Herdr: https://herdr.dev |
 | `hook:claude`, `hook:codex` | `herdr integration install claude` / `herdr integration install codex` |
-
-## Start fresh, and undo it
-
-- Dry run: `bash <this-skill-dir>/scripts/reset-agents.sh`. Apply: `... --apply`.
-- Everything goes into `~/agent-setup-backup-<date-time>/`.
-- Undo: `bash ~/agent-setup-backup-<date-time>/restore.sh`. It moves files back where nothing has replaced them, copies the config files back (keeping the current ones as `*.after-reset`), and re-adds the marketplaces and plugins.
