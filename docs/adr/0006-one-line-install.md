@@ -3,7 +3,7 @@
 Date: 2026-12-07 · Status: accepted; the entry plugin is now `ewen-skills` ([0008](0008-one-plugin.md)); its Playwright MCP server dropped by [0012](0012-slim-down.md) · Supersedes [0004](0004-mcp-servers.md)
 
 ## Context
-Setting up meant about 15 commands per tool, plus MCP servers added by hand and a Context7 token kept in the macOS Keychain. Ewen wants a new user to get the same setup with one line (Claude) or two (Codex), on any computer, without handing a token to an agent. Design: [docs/specs/2026-12-07-one-line-install-design.md](../specs/2026-12-07-one-line-install-design.md); spikes S1-S8 in its section 7.
+Setting up meant about 15 commands per tool, plus MCP servers added by hand and a Context7 token kept in the macOS Keychain. Ewen wants a new user to get the same setup with one line (Claude) or two (Codex), on any computer, without handing a token to an agent. Design: `docs/specs/2026-12-07-one-line-install-design.md` (in git history; removed by [0013](0013-herdr-optional.md)); spikes S1-S8 in its section 7.
 
 ## Decision
 - **Entry plugin `ewen-setup`** (it replaces the `check-full-setup` plugin; the skill keeps its name). Its `dependencies` list every other plugin in the catalog, so `claude plugin install ewen-setup --marketplace EwenCheung/skills` installs everything (S2).

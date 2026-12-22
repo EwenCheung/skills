@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "One agent setup for Claude Code and Codex: install ewen-skills to get how agents work with you, our skills, a setup doctor, the Context7 MCP server and the third-party skills it builds on.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "plugins": [
     {
       "name": "ewen-skills",
       "source": "./plugins/ewen-skills",
-      "description": "Start here: the only plugin to install. Working rules at every session start, our skills (check-full-setup, setup-a-project, herdr-orchestration, browser-tools, ui-design), the Context7 MCP server, and every plugin below. Claude Code installs them all with it; in Codex, run check-full-setup to install the rest.",
+      "description": "Start here: the only plugin to install. Working rules at every session start, our skills (check-full-setup, setup-a-project, orchestration, browser-tools, ui-design), the Context7 MCP server, and every plugin below. Claude Code installs them all with it; in Codex, run check-full-setup to install the rest.",
       "category": "productivity"
     },
     {

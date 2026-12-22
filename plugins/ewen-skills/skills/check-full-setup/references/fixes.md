@@ -79,10 +79,9 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 
 Never print a token: no `cat`/`grep` of `~/.codex/config.toml` or `~/.claude.json`, no raw `codex mcp list` / `claude mcp list`, no `echo $CONTEXT7_API_KEY`.
 
-## Herdr
+## Herdr (optional)
 
 | ID | Fix |
 |---|---|
-| `herdr-app`, `hc` | Install the Herdr App: https://herdr.dev |
-| `herdr-cli` | Optional, for terminal Herdr: https://herdr.dev |
+| `herdr-app`, `hc` | Part of the Herdr App: reinstall it from https://herdr.dev |
 | `hook:claude`, `hook:codex` | `herdr integration install claude` / `herdr integration install codex` |

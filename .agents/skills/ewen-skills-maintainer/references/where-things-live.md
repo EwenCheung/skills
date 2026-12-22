@@ -40,12 +40,9 @@ The opening setup (`plugins/ewen-skills/hooks/session-start.sh`) reminds the age
 
 | File | Holds | Change it when |
 |---|---|---|
-| `README.md` | One screen: install lines, `/check-full-setup`, the commands users type, links | An install step or a command users type changes. Keep it one screen |
-| `docs/guide.md` | Everything else for users: how it works, the typical day, the plugin table, update, troubleshooting, maintainer notes | Any plugin added or removed, a new skill users should know about, an update step changing |
+| `README.md` | Everything users need, Matt Pocock style: install, how it works, a typical day, what's inside, update, troubleshooting; by-hand setup and maintainer notes folded in `<details>` | Any install step, plugin, skill users should know, or command users type changes |
 | `docs/adr/NNNN-*.md` | Decisions: context, decision, alternatives, consequences | A decision is made or overturned (mark the old one superseded) |
-| `docs/specs/*.md` | Designs, including ones in progress | Before building something structural |
 | `HANDOVER.md` | Where the work stands: goal now, done, in progress, next, open decisions, ideas, links | Rewrite it (never append) on a significant change: a decision, a merge, a changed plan, a break |
-| `docs/manual-setup.md` | Every install step by hand | An install step, plugin or server changes |
 | `tests/e2e/` | Docker scenarios acting as new users (`run.sh` serves the working tree) | Install lines, plugin lists or doctor output change |
 
 ## Project-level (this skill)

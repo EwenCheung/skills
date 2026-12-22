@@ -4,7 +4,7 @@ dir=$(cd "$(dirname "$0")/.." && pwd)
 text=$(cat "$dir/core.md")
 if [[ -n "${HC_TERMINAL_ID:-}" ]]; then
   text+=$'\n\n'"## Herdr App
-You run in the Herdr App as terminal ${HC_TERMINAL_ID}. Use \`herdr-app\` for the window (tabs, panes) and \`hc\` for terminals and agents; \`hc --help\` and \`herdr-app commands\` give the syntax. For code work in a git repo you are the lead: read the herdr-orchestration skill before you start; workers change the code."
+You run in the Herdr App as terminal ${HC_TERMINAL_ID}. Use \`herdr-app\` for the window (tabs, panes) and \`hc\` for terminals and agents; \`hc --help\` and \`herdr-app commands\` give the syntax. For code work in a git repo you are the lead: read the orchestration skill and its references/herdr.md before you start; workers change the code, in Herdr terminals the user can watch."
 elif [[ "${HERDR_ENV:-}" == 1 ]]; then
   text+=$'\n\n'"## Terminal Herdr
 You run inside terminal Herdr. Use \`herdr\` commands and read the herdr skill first. Terminal Herdr does not share agents with the Herdr App."

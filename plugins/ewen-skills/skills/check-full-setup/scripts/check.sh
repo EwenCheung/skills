@@ -296,10 +296,14 @@ else
   out ok billing anthropic-api-key "ANTHROPIC_API_KEY not set (Claude uses your plan)"
 fi
 
-# ---------- Herdr ----------
-for t in herdr-app hc; do
-  if has "$t"; then out ok herdr "$t" "installed"; else out fix herdr "$t" "not installed (Herdr App)"; fi
-done
+# ---------- Herdr (optional: it shows workers in tabs; everything works without it) ----------
+if has herdr-app || has hc; then
+  for t in herdr-app hc; do
+    if has "$t"; then out ok herdr "$t" "installed"; else out fix herdr "$t" "not installed (part of the Herdr App)"; fi
+  done
+else
+  out ok herdr herdr-app "not installed (optional: shows each worker in a tab)"
+fi
 if has herdr; then
   status=$(herdr integration status 2>/dev/null)
   for agent in claude codex; do
@@ -308,7 +312,7 @@ if has herdr; then
     else out fix herdr "hook:$agent" "Herdr status hook: ${line#*: }"; fi
   done
 else
-  out warn herdr herdr-cli "terminal herdr not installed (only needed for terminal Herdr and its hooks)"
+  out ok herdr herdr-cli "terminal herdr not installed (optional)"
 fi
 }
 
