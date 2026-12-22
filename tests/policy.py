@@ -11,10 +11,15 @@
 8. ewen-skills pulls in every other plugin in the catalog (its dependencies), so one install line gets everything.
 9. Exact versions: the MCP servers we ship and the install commands in the doctor's fixes pin an exact version (no @latest).
 10. A changed plugin of ours has a raised version (Claude ignores a change without one). Compared with origin/main.
-11. No orphan skills: every skill of ours is reachable (named in core.md, or in the SKILL.md of a reachable skill of
-    ours, such as a router like ui-design), has a row in SECURITY.md, and has test cases in its evals/ folder.
+11. No orphan skills: every skill of ours is reachable (the agent picks it by its description, unless it has
+    disable-model-invocation; then core.md or a reachable skill of ours names it), has a row in SECURITY.md, and has
+    test cases in its evals/ folder.
 12. Every SKILL.md of ours has valid frontmatter: a name and a description, and no unquoted value with ": " or " #"
     (strict YAML parsers, like the skills CLI, drop the whole skill; Claude Code and Codex are lenient and hide it).
+13. Model names live in one place: herdr-orchestration's model table. Everything else we ship points there.
+14. Every skill command we name (`/name` or `$name` in core.md, our skills, README, manual setup) exists: in our skills,
+    in a third-party plugin's skills at its pinned commit, or in the short list of built-in commands. Needs the network
+    (a shallow, file-less git fetch per pin); skipped offline.
 """
 import subprocess
 import json
@@ -68,7 +73,6 @@ for sh in sorted([*root.glob("plugins/**/*.sh"), *root.glob("scripts/*.sh")]):
 # 7. Both tools, every plugin. Claude-only plugins need Ewen's OK and are named here and in check.sh.
 APPROVED_CLAUDE_ONLY = {
     "codex",          # /codex:transfer hands a Claude session over to Codex; Codex can't use it
-    "skill-creator",  # Anthropic's, with the test loop; Codex has its own built-in skill-creator (approved 2026-12-08)
 }
 names = [p["name"] for p in catalog["plugins"]]
 check_sh = (root / "plugins/ewen-skills/skills/check-full-setup/scripts/check.sh").read_text()
@@ -95,11 +99,13 @@ ours = [p["name"] for p in catalog["plugins"] if isinstance(p["source"], str)]
 if ours != ["ewen-skills"]:
     errors.append(f"our plugins are {ours}: everything of ours lives in the one plugin ewen-skills (ADR 0008)")
 
-# 11. No orphan skills: reachable from core.md, directly or through a router skill of ours.
+# 11. No orphan skills: the agent sees each one by its description; a user-only skill must be named somewhere reachable.
 core = (root / "plugins/ewen-skills/core.md").read_text()
 skills = {s.parent.name: s.read_text() for s in sorted(root.glob("plugins/*/skills/*/SKILL.md"))}
 named = lambda name, text: re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)
-reached, todo = set(), [core]
+user_only = lambda body: re.search(r"^disable-model-invocation:\s*true", body.split("\n---", 1)[0], re.M)
+reached = {n for n, body in skills.items() if not user_only(body)}
+todo = [core] + [skills[n] for n in reached]
 while todo:
     text = todo.pop()
     for name, body in skills.items():
@@ -158,9 +164,59 @@ for skill in sorted(root.glob("plugins/*/skills/*/SKILL.md")) + sorted(root.glob
         if value and value[0] not in "'\"|>" and (": " in value or " #" in value):
             errors.append(f"{rel}: unquoted {key} contains ': ' or ' #': invalid YAML, so strict parsers drop the skill")
 
+# 13. Model names in one place.
+MODEL_HOME = root / "plugins/ewen-skills/skills/herdr-orchestration/SKILL.md"
+model = re.compile(r"\bgpt-\d|--model\s+(opus|sonnet|haiku|fable)\b|\bclaude-(opus|sonnet|haiku|fable)-\d|--advisor\s+\w")
+shipped = [f for f in root.glob("plugins/ewen-skills/**/*") if f.is_file() and "evals" not in f.parts and f.suffix in (".md", ".sh", ".json")]
+for f in sorted(shipped):
+    if f == MODEL_HOME:
+        continue
+    for n, line in enumerate(f.read_text().splitlines(), 1):
+        if model.search(line):
+            errors.append(f"{f.relative_to(root)}:{n}: names a model; model names live only in herdr-orchestration's model table")
+
+# 14. Every skill command we name exists.
+BUILT_IN = {"name", "mcp", "hooks", "effort", "codex:transfer", "codex:setup"}  # placeholders and the tools' own commands
+def pinned_skills(p):
+    """Skill folder names a third-party catalog entry ships at its pinned commit, or None offline."""
+    import tempfile
+    src = p["source"]
+    with tempfile.TemporaryDirectory() as d:
+        run = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, timeout=120)
+        run("init", "-q", "--bare")
+        if run("fetch", "-q", "--depth", "1", "--filter=blob:none", src["url"], src["sha"]).returncode != 0:
+            return None
+        files = run("ls-tree", "-r", "--name-only", src["sha"]).stdout.splitlines()
+    base = (src.get("path", "").strip("/") + "/") if src.get("path") else ""
+    dirs = {f[len(base):-len("/SKILL.md")] for f in files if f.startswith(base) and f.endswith("/SKILL.md")}
+    if p.get("skills"):
+        dirs = {d for d in dirs if any(d == s.strip("./").rstrip("/") for s in p["skills"])}
+        for s in p["skills"]:
+            if s.strip("./").rstrip("/") not in dirs:
+                errors.append(f"{p['name']}: lists skill {s}, which is not at the pinned commit")
+    return {d.rsplit("/", 1)[-1] for d in dirs}
+known, offline = set(skills) | BUILT_IN, False
+for p in catalog["plugins"]:
+    if isinstance(p["source"], str):
+        continue
+    found = pinned_skills(p)
+    if found is None:
+        offline = True; break
+    known |= found
+if offline:
+    print("skip rule 14 (skill commands exist): a pinned plugin could not be fetched (offline?)")
+else:
+    texts = [root / "plugins/ewen-skills/core.md", root / "README.md", root / "docs/manual-setup.md",
+             *root.glob("plugins/*/skills/*/SKILL.md"), *root.glob("plugins/*/skills/*/references/*.md")]
+    for f in sorted(texts):
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            for cmd in re.findall(r"`\\?[/$]([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?=[` ])", line):
+                if cmd not in known:
+                    errors.append(f"{f.relative_to(root)}:{n}: names the skill command {cmd}, which no plugin ships at its pin")
+
 if errors:
     print("Policy check failed:\n  " + "\n  ".join(errors))
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
       "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated; no here-documents; "
-      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills; valid skill frontmatter")
+      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills; valid skill frontmatter; model names in one place; every skill command we name exists")

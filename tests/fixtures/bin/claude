@@ -8,6 +8,6 @@ case "$*" in
   "plugin list --json") echo '[{"id":"ewen-skills@ewen-skills","scope":"user","enabled":true,"version":"0.3.0","installPath":"","errors":["Dependency \"mattpocock-skills@ewen-skills\" is not installed"]},{"id":"working-with-agent@ewen-skills","scope":"user","enabled":true,"version":"0.2.0","installPath":""},{"id":"check-full-setup@ewen-skills","scope":"user","enabled":false,"version":"0.1.1","installPath":""}]' ;;
   "mcp list") printf '%s\n' "context7: npx -y @upstash/context7-mcp --api-key planted-fake-token-b - ✓ Connected" \
       "plugin:ewen-skills:context7: https://mcp.context7.com/mcp/oauth (HTTP) - ! Needs authentication" \
-      "plugin:ewen-skills:playwright: npx -y @playwright/mcp@0.0.86 - ✓ Connected" ;;
+      "playwright: npx @playwright/mcp@latest - ✓ Connected" ;;
   *) echo "fake claude: unexpected call: $*" >&2; exit 64 ;;
 esac

@@ -11,14 +11,12 @@ Use it for risky work (auth, payments, deleting data, migrations, public APIs), 
    - Drive every flow the change touches, plus the unhappy paths: bad input, empty state, a repeat, the error path. Run the test suite too.
    - Prove it empirically: each finding with its steps, actual result, expected result, and the artifact (command output, response body, screenshot, log line). No finding: say what was driven and show the evidence.
    - Limits: change no product code; write only evidence (in `<project>/.work/verify/`), the verify skill, and scratch data the verify skill names. Data: a local or throwaway database and test accounts only. Before the brief, read the copied `.env*`: if it points at a shared or production service, ask the user first. A Codex verifier saves a new verify skill as `verify-<app>/` at the checkout root (its sandbox keeps `.agents/` read-only) and ends with its report as its last message.
-4. **Start it** in the workers tab (no workers tab yet: `--label herdr.space=<space>` instead, as in SKILL.md's Layout):
+4. **Start it** in the workers tab (no workers tab yet: `--label herdr.space=<space>` instead, as in SKILL.md's Layout), with the verifier command from SKILL.md's model table, launched like a worker:
    ```bash
    hc run --bg --name verify --cwd "$PWD/.codex/worktrees/verify" --label herdr.tab=<workers tab> -- \
-     codex -m gpt-6.2-sol -c model_reasoning_effort=high -s workspace-write -c sandbox_workspace_write.network_access=true \
-       -c "sandbox_workspace_write.writable_roots=[\"$PWD/.work\"]" "Read $B and do what it says."
+     <Codex verifier command> "Read $B and do what it says."
    hc run --bg --name verify --cwd "$PWD/.claude/worktrees/verify" --label herdr.tab=<workers tab> -- \
-     env CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=60000 \
-     claude --model opus --effort high --permission-mode acceptEdits --add-dir "$PWD/.work" "Read $B and do what it says."
+     env CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=60000 <Claude verifier command> "Read $B and do what it says."
    ```
    Without Herdr, one shot, run in the verify checkout: the same `codex` command as `codex exec`, or `claude -p` with the same flags.
 5. **If it can't answer** (the quota patterns in SKILL.md, or it exits before answering): remove it and start the fallback once with the same brief, its family lines switched (SKILL.md, quota fallback). Don't wait for a limit to reset. If the fallback fails too, tell the user both reasons.

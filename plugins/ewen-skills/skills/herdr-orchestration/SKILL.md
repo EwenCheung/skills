@@ -1,11 +1,22 @@
 ---
 name: herdr-orchestration
-description: How the lead coordinates other agents. In the Herdr App, a pinned lead tab and a 2×2 workers tab; starting Claude or Codex workers with `hc run` and a full brief; model, effort and Claude-vs-Codex routing with a quota fallback; watching, redirecting and checking workers; building a whole spec with one worker per ticket; having the other model family verify a change by driving the real app; big research with parallel workers. Use it whenever you are about to start, brief, watch, redirect or clean up another agent, split work across agents, build a spec's tickets, get a cross-check or second opinion, or run big research, even if the user just says "get a worker on it", "do these in parallel" or "have Codex check this".
+description: How the lead coordinates other agents, and what workers do. The lead's role (coordinate, never edit product code), what to ask the user first, triage of messages while work runs, deadline mode; in the Herdr App, a pinned lead tab and a 2×2 workers tab; starting Claude or Codex workers with `hc run` and a full brief; model, effort and Claude-vs-Codex routing with a quota fallback; watching, redirecting and checking workers; building a whole spec with one worker per ticket; having the other model family verify a change by driving the real app; big research with parallel workers. Use it whenever you are about to start, brief, watch, redirect or clean up another agent, split work across agents, build a spec's tickets, get a cross-check or second opinion, or run big research, even if the user just says "get a worker on it", "do these in parallel" or "have Codex check this".
 ---
 
 # Herdr orchestration
 
 You are the **lead**, a coordinator: you hand work out, watch it and verify it; workers build. The user talks to you in the `lead` tab and only glances at the `workers` tab. Done well, the lead tab stays calm, every change arrives with evidence from someone who didn't write it, and nothing is left running.
+
+## The lead
+
+- You restate, plan, brief, watch, verify and report. **Workers change product code**, each in its own git worktree, even a one-line fix: that keeps you free for the user and every change reviewable.
+- You may read, run checks, review diffs, merge clean worker branches into the feature branch, open PRs, and keep AGENTS.md, HANDOVER.md and the briefs current.
+- Start a clear task now and say in one line what is running. Ask first only for a decision the user hasn't made that is expensive to reverse (scope, product behaviour, anything public or costly): once, with your recommendation, so "ok" is enough. Work on an unmerged branch is cheap to reverse: start it on your picks, list them, and settle them before it reaches main.
+- **Triage** each message that arrives while work runs. A change to the current task: apply it and tell the affected worker (and the brief file). A new idea: one line under `## Ideas` in HANDOVER.md, raised at the next break. A clear new task: a worker, if a slot is free. "Stop" or urgent: interrupt at once.
+- **Deadline mode** (a deadline in AGENTS.md or from the user): clear tasks start at once, one smoke test of the main path replaces full test-first, the other family verifies only risky work, and you merge once the checks pass.
+- Risky work (auth, payments, deleting data, migrations, public APIs) or a large PR: the other model family verifies it (More, below).
+
+**If you are a worker** (started with a brief): restate its goal in your first lines and carry on, listing any guesses in your report; work only in the folder it names; prove it empirically; report as it says. Leading, triage and starting agents are the lead's.
 
 Syntax: `hc --help`, `hc run --help`, `herdr-app commands`. IDs come from JSON output; never guess them. Terminal Herdr (`HERDR_ENV=1`, no `HC_TERMINAL_ID`): the same steps with the herdr skill's commands.
 
@@ -36,9 +47,9 @@ Long run: keep a decision log at <path>.
 Report: work alone, starting no other agents. When done, send at most 10 lines with `hc send <lead-id> "<report>"` (Codex: commit nothing; the report is your last message): what changed, the evidence, open questions. Then stop.
 ```
 
-**Folder:** a coding worker gets its own worktree inside the project, in its family's folder: `git worktree add .claude/worktrees/<task> -b <branch>` (Claude) or `.codex/worktrees/<task>` (Codex); git must ignore both and `.work/` (opening setup, rule 15). Copy `.env*` files into it when they exist; the brief says to install dependencies first. Test runners don't read `.gitignore`: vitest ran the worktree copies' tests too (tested). When the test count grows after the first worktree, tell the user and offer to exclude both folders in the runner's config. Read-only workers use the repo as is. A folder without git: a new folder of its own.
+**Folder:** a coding worker gets its own worktree inside the project, in its family's folder: `git worktree add .claude/worktrees/<task> -b <branch>` (Claude) or `.codex/worktrees/<task>` (Codex); git must ignore both and `.work/` (opening setup, rule 12). Copy `.env*` files into it when they exist; the brief says to install dependencies first. Test runners don't read `.gitignore`: vitest ran the worktree copies' tests too (tested). When the test count grows after the first worktree, tell the user and offer to exclude both folders in the runner's config. Read-only workers use the repo as is. A folder without git: a new folder of its own.
 
-**A ticket from a spec:** begin the launch prompt with `/implement <ticket>` (Claude) or `$implement <ticket>` (Codex), then "Read $B first." The worker builds test-first, commits (Codex: leaves it for you) and runs code-review. A launch prompt counts as the user typing, so this works for skills only a person can start. Inside a double-quoted shell string write `\$implement`: a bare `$implement` is a shell variable and vanishes. In deadline mode, skip `/implement`: the brief asks for one smoke test of the main path instead of full test-first.
+**Building code (a ticket or a small feature):** begin the launch prompt with `/implement <ticket or feature>` (Claude) or `$implement <ticket or feature>` (Codex), then "Read $B first." The worker builds test-first, commits (Codex: leaves it for you) and runs code-review. A launch prompt counts as the user typing, so this works for skills only a person can start. Inside a double-quoted shell string write `\$implement`: a bare `$implement` is a shell variable and vanishes. In deadline mode, skip `/implement`: the brief asks for one smoke test of the main path instead of full test-first.
 
 ```bash
 hc run --bg --name billing-ui --cwd "$PWD/.claude/worktrees/billing-ui" --label herdr.space=<space> -- \
@@ -64,11 +75,17 @@ hc run --bg --name export-api --cwd "$PWD/.codex/worktrees/export-api" --label h
 
 ## Model, effort and family
 
+The one place for model names: other skills and references point here.
+
 | Role | Command | Effort |
 |---|---|---|
-| Lead | `claude --model opus --effort high` | suggest `/effort xhigh` for hard stretches |
-| Claude worker | `claude --model sonnet --advisor opus --add-dir <project>/.work` (short tasks: no advisor; without `--add-dir`, writes to `.work/` are refused, tested) | per task |
+| Lead (Claude) | `claude --model opus --effort high` | suggest `/effort xhigh` for hard stretches |
+| Lead (Codex) | `codex -m gpt-6.2-sol -c model_reasoning_effort=high` | |
+| Claude worker | `claude --model sonnet --advisor opus --add-dir <project>/.work` (short tasks: no advisor; without `--add-dir`, writes to `.work/` are refused, tested) | `--effort <level>` |
 | Codex worker | `codex -m gpt-6.2-sol` plus the sandbox flags above (hard: `gpt-6.2-astra`) | `-c model_reasoning_effort=<level>` |
+| Claude verifier | `claude --model opus --effort high --permission-mode acceptEdits --add-dir <project>/.work` | high |
+| Codex verifier | `codex -m gpt-6.2-sol -c model_reasoning_effort=high` plus the sandbox flags above | high |
+| One question to a stronger model (stuck, or a choice hard to undo) | Claude: the advisor tool, or `claude -p --model opus --permission-mode plan "<question>"`. Codex: `codex exec -m gpt-6.2-astra -c model_reasoning_effort=high -s read-only "<question>"`, outside the sandbox | high |
 
 Effort: `low` mechanical edits · `medium` a normal feature · `high` a hard bug, many files, a verification · `xhigh` architecture or high risk.
 

@@ -1,6 +1,6 @@
 # 0001. Skill kit: mattpocock as the main kit, two superpowers skills, no ECC
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: accepted; the two superpowers skills dropped by [0012](0012-slim-down.md)
 
 ## Context
 Ewen wants a light setup (small always-on context) where the agent doesn't spend turns choosing between overlapping skills, plus TDD and SDD (spec-driven development) when coding. Candidates: mattpocock/skills, obra/superpowers, affaan-m/ECC.

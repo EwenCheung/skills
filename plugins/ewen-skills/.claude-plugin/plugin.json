@@ -1,7 +1,7 @@
 {
   "name": "ewen-skills",
-  "version": "0.3.1",
-  "description": "The whole agent setup in one plugin: the working rules injected at session start, our skills (check-full-setup, setup-a-project, herdr-orchestration, ui-design, browser-tools), the Context7 and Playwright MCP servers, and every ewen-skills plugin as a dependency. Claude Code installs the others with it; in Codex, check-full-setup installs them.",
+  "version": "0.4.0",
+  "description": "The whole agent setup in one plugin: the working rules injected at session start, our skills (check-full-setup, setup-a-project, herdr-orchestration, ui-design, browser-tools), the Context7 MCP server, and every ewen-skills plugin as a dependency. Claude Code installs the others with it; in Codex, check-full-setup installs them.",
   "author": {
     "name": "EwenCheung"
   },
@@ -9,14 +9,12 @@
   "license": "MIT",
   "dependencies": [
     "mattpocock-skills",
-    "superpowers-picks",
     "herdr",
     "ponytail",
     "frontend-design",
     "playwright-cli",
     "socratic-tutor",
     "pstack-verify",
-    "codex",
-    "skill-creator"
+    "codex"
   ]
 }

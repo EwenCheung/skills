@@ -13,18 +13,21 @@ This repo is a plugin marketplace that gives Claude Code and Codex the same setu
 
 - **One catalog for both tools:** `.claude-plugin/marketplace.json` (marketplace `ewen-skills`).
 - **One plugin of ours, `ewen-skills`** (`plugins/ewen-skills/`), the only thing users install (ADR 0008):
-  - `core.md`, injected at every session start by `hooks/session-start.sh`: Ewen's principles and the "which skill when" map;
-  - our skills in `skills/`; `.mcp.json` (Context7, Playwright MCP);
+  - `core.md`, injected at every session start by `hooks/session-start.sh`: the principles and the table of skills only a person can start (about 1.4k tokens: every line costs every session);
+  - our skills in `skills/`; `.mcp.json` (Context7);
   - `dependencies` on every third-party plugin, so one Claude line installs all. Codex ignores `dependencies`; there the doctor (`check-full-setup`) installs the rest.
 - **Third-party plugins** are catalog entries whose `source` is an object (`url` or `git-subdir`) pinned to a full `sha`. We never copy or edit their files. `strict: false` plus a `skills` list picks which of their skills ship.
+- **Two kinds of skills (Ewen, 2026-12-18).** Both serve one goal, building with the user:
+  - **Workflow** skills lead the project: core.md, Matt Pocock's chain, `setup-a-project`, `herdr-orchestration`, `check-full-setup`. They are **fixed**: change them only when Ewen specifies how. A grader or a reviewer finding a gap is a proposal for Ewen, not a licence to edit.
+  - **Add-on** skills add a capability: design, browser, knowledge, animation, coding practice, teaching. They **keep growing**. A new request defaults to an add-on.
 - **Layers, so it grows without sprawl:**
-  1. `core.md`: principles plus a map of moments to entry skills. A line per moment, no how-to.
-  2. Entry skills: Matt Pocock's main chain (grill → to-spec → to-tickets → implement → pr), ours, and pinned third-party ones.
+  1. `core.md`: principles, plus the skills only a person can start (the agent finds the rest by their descriptions). No how-to.
+  2. Entry skills: Matt Pocock's main chain (grill → to-spec → to-tickets → implement → pr), ours, and pinned third-party ones. A skill's description is how the agent finds it: make it say when to use it.
   3. Domain routers (`ui-design` now; `backend-design` next): one front door per domain that routes each step to the right skill and sets the order.
-  4. Depth: a router's `references/`, one file per topic, listed in the router with when to read it.
-  
-  New detail goes in the lowest layer that fits. `tests/policy.py` fails on a skill nothing reaches (core.md, or a reachable router, must name it).
-- **Both tools, always.** Approved Claude-only exceptions: `codex` (for `/codex:transfer`) and `skill-creator` (Codex has its own). Anything else one-sided: stop and ask Ewen.
+  4. Depth: a skill's `references/`, one file per topic, listed in the skill with when to read it. The lead's how-to lives in `herdr-orchestration`, not in core.md.
+
+  New detail goes in the lowest layer that fits. Model names live only in `herdr-orchestration`'s model table, and every `/skill` command we name must exist at its pin: `tests/policy.py` checks both.
+- **Both tools, always.** Approved Claude-only exception: `codex` (for `/codex:transfer`). Anything else one-sided: stop and ask Ewen.
 - **Trust is shown, not claimed:** SECURITY.md says what each part runs, reads, writes and sends; CI runs shellcheck, `claude plugin validate .`, `tests/policy.py`, the hook and doctor tests, and gitleaks on every PR; a pin moves only after a review in `docs/security/third-party-review.md`.
 - **Where things stand:** `HANDOVER.md` (read it first). Decisions: `docs/adr/`. Designs: `docs/specs/`. **The files are the truth:** if a path here no longer exists, find where it moved and fix this skill in the same PR.
 - **Ewen's latest message is the rule.** ADRs and older messages are reference; mark an overturned ADR superseded.
@@ -45,7 +48,7 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 |---|---|
 | An outside skill (listed or not) already covers it | **Tell Ewen first** and let Ewen compare; don't build ours on top |
 | Ours, close to the need | Edit it (2A). Two of ours overlapping: propose merging them |
-| In a listed third-party plugin, shipped | Route to it: a core.md row or a router line. Never edit their copy |
+| In a listed third-party plugin, shipped | Nothing to add when its description covers the moment; a router line, or a core.md row if only a person can start it. Never edit their copy |
 | In a listed plugin, filtered out by our `skills` list | Add it to the list, review it (2B) |
 | A third-party skill that needs changing | Don't fork or copy. Options for Ewen: ask upstream, or write ours and drop theirs |
 | In someone else's repo, not listed | A pinned catalog entry (2B) |
@@ -59,9 +62,9 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 `references/where-things-live.md` maps every file and when it changes. In short:
 
 **A. Edit one of our skills or core.md**
-1. Use the **skill-creator** skill, always (Ewen's rule): edit, update `evals/`, run them against the old version, review. Keep the workspace at the repo root as `<name>-workspace/` (git-ignored): the session scratchpad is wiped after a few days.
+1. Use the **skill-creator** skill, always (Ewen's rule): edit, update `evals/`, run them against the old version, review. It is a maintainer tool, not part of the user install: get it from Anthropic's `claude-plugins-official` marketplace. Keep the workspace at the repo root as `<name>-workspace/` (git-ignored): the session scratchpad is wiped after a few days.
 2. Raise `version` in `plugins/ewen-skills/.claude-plugin/plugin.json`: Claude ignores a changed plugin with the same version. CI checks it.
-3. Purpose or trigger changed: the core.md row (or the router's line) and the README tables.
+3. Purpose or trigger changed: its description, the router's line, and `docs/guide.md`'s tables.
 4. What runs changed (a script, a command, a file it writes): its SECURITY.md row.
 5. core.md or a hook changed: tell Ewen Codex asks to approve the hook again after the update.
 
@@ -71,13 +74,13 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 3. Review at that commit (method in `docs/security/third-party-review.md`): read every hook, script and command line by line; skim each SKILL.md for network calls, writes outside the project, or requests for secrets.
 4. Record: a pins row and a section in the review record; a row in SECURITY.md's third-party table. CI fails without both.
 5. Bundle and doctor: add it to `ewen-skills`' `dependencies`, and to `ALL` in `check.sh` (`CLAUDE_ONLY` only for an approved exception). Policy fails if they disagree with the catalog.
-6. README plugin table (and "typical day" if users should know it); a core.md row or router line if the agent should reach for it.
+6. `docs/guide.md`'s plugin table (and "typical day" if users should know it); the README only if it changes installing or a command users type. A core.md row only if a person must start it.
 7. Prove it in both tools through the catalog (Step 3). Running the skill directly proves nothing about installing it.
 
 **C. Create a skill or a router of ours**
 1. skill-creator, in `plugins/ewen-skills/skills/<name>/`, with `evals/`.
-2. Make it reachable: a core.md row, or a line in a router core.md names.
-3. A SECURITY.md row (every skill of ours has one), the README tables, the plugin version.
+2. Make it reachable: a description that says when to use it (a user-only skill: a core.md row too).
+3. A SECURITY.md row (every skill of ours has one), `docs/guide.md`'s tables, the plugin version.
 4. A router: a route table (the ask → the steps, naming existing skills), a few cross-cutting rules, and a `## Deeper guidance` list of `references/` files. It routes; it doesn't repeat what the routed skills say.
 
 **D. Remove a skill or plugin**

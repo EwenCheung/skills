@@ -9,7 +9,6 @@ A pin changes only in a pull request that also updates this file. The CI policy 
 | Plugin | Pinned commit | Upstream version | Runs code by itself? | Reviewed |
 |---|---|---|---|---|
 | mattpocock-skills | `c31e1691f9d22911b0819d8bf8e4624fdf190a9f` | 1.3.2 | No: skills only | 2026-12-07 |
-| superpowers-picks | `22f0b463e7a5e579904dd6211a520321035526f7` | n/a (2 skills) | No: skills only | 2026-12-07 |
 | herdr | `fc0f99a5c54e40e60270c4f91c20ebaef03bb924` | n/a (1 skill) | No: skill only | 2026-12-07 |
 | ponytail | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` | 5.3.3 | **Yes: 3 hooks + a Claude Code band** | 2026-12-07 |
 | frontend-design | `669039194fe272fe458c3c112cb6441b6dcc25a2` | 1.1.1 | No: skill only | 2026-12-07 |
@@ -17,7 +16,8 @@ A pin changes only in a pull request that also updates this file. The CI policy 
 | socratic-tutor | `45a7e47ad18b692e0df94df5619bc38b482f3d51` | n/a (1 skill) | No: skill only | 2026-12-07 |
 | codex | `db52e28f4d9ded852ab3942cea316258ae4ef346` | 1.0.6 | **Yes: 3 hooks** (Claude Code only) | 2026-12-07 |
 | pstack-verify | `ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` | 0.15.51 (2 of its skills) | No: skills only | 2026-12-08 |
-| skill-creator | `c089d18a459b7dbe7f9bef0b72051eff412c5f80` | n/a (1 skill) | No hooks. Its scripts run only when you run its tests (Claude Code only) | 2026-12-08 |
+
+Removed on 2026-12-18 (ADR 0012): superpowers-picks (2 skills that Matt's skills and core rules already cover) and skill-creator (a maintainer tool, not a user one). The doctor reports either one, still installed, as a leftover.
 
 ## How we review
 
@@ -25,10 +25,9 @@ For each pinned commit we read the plugin manifest (`plugin.json`: hooks, MCP se
 
 ## What each plugin does
 
-### Skills only: mattpocock-skills, superpowers-picks, herdr, frontend-design, playwright-cli, socratic-tutor
+### Skills only: mattpocock-skills, herdr, frontend-design, playwright-cli, socratic-tutor
 
 - **mattpocock-skills**: 27 skills (tdd, to-spec, to-tickets, implement-spec, diagnosing-bugs, research, grill-me, …). No hooks, no MCP servers. Two skills carry template scripts (`diagnosing-bugs/scripts/hitl-loop.template.sh`, `wizard/template.sh`) that the agent copies or runs only while doing that task.
-- **superpowers-picks**: only `verification-before-completion` and `receiving-code-review` from obra/superpowers (Markdown only).
 - **herdr**: only the `herdr` skill from herdrdev/herdr (Markdown only).
 - **frontend-design**: one skill (Markdown only), from Anthropic's official plugin repo.
 
@@ -68,14 +67,6 @@ The plugin's commands (`/codex:review`, `/codex:adversarial-review`, `/codex:tra
 ### pstack-verify (cursor/plugins, `pstack/skills`, MIT, by Lauren Tan)
 
 We ship two of pstack's ~50 skills, `create-verification-skill` and `maintain-verification-skill`, both text only (no scripts, hooks or MCP servers in those folders; the plugin's other skills and its two agents aren't listed, so they don't load). Both are user-invoked: a person types them, or the lead starts a worker with one as its first message. They tell the agent to write a project-local verify skill, launch the app, drive it and keep evidence files; `maintain-verification-skill` may open one PR that changes only that verify skill. We pin the `pstack/skills` folder, not a plugin folder: tested 2026-12-09, a folder with pstack's `plugin.json` makes Claude report conflicting manifests, and makes Codex either refuse the name or load all ~60 skills (including its own `tdd` and `teach`). The `harness/pstack/claude-code` copies differ only by a line pointing to a Cursor-to-Claude name table; core.md carries the one mapping that matters (`.cursor/skills/` → `.agents/skills/`). Tested in Codex 2026-12-08 on a sample CLI: it generated the skill and drove 14 actions with evidence; Codex's sandbox protects `.agents/`, so saving the generated skill there needs one approval.
-
-### skill-creator (anthropics/claude-plugins-official, Apache-2.0; Claude Code only)
-
-One skill, no hooks, no MCP server. Codex doesn't get it: Codex ships its own built-in `skill-creator` (a writing guide, a scaffold script and a validator, without the test loop). Its Python scripts (about 2,400 lines, read at the pin) run only when you run a skill test with it:
-- `scripts/run_eval.py`, `run_loop.py`, `improve_description.py`: start `claude -p` as a subprocess, with your Claude Code login (plan usage, no API key). `run_eval.py` writes a temporary command file into the project's `.claude/commands/` and deletes it afterwards.
-- `eval-viewer/generate_review.py`: a review page served on `127.0.0.1` only, opened in your browser. **Before it starts, it stops whatever process is listening on that port** (default 3117, via `lsof` and SIGTERM). Pick a free port with `--port` if 3117 is in use.
-- `aggregate_benchmark.py`, `package_skill.py`, `quick_validate.py`: read and write files in the test workspace only.
-No other network calls.
 
 ## Updating a pin
 

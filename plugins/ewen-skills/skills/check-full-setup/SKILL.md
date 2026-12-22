@@ -1,6 +1,6 @@
 ---
 name: check-full-setup
-description: Doctor and installer for the whole ewen-skills setup in Claude Code and Codex. Checks every ewen-skills plugin in both tools (and installs the rest in Codex, which can't install them by itself), the Context7 and Playwright MCP servers and the Context7 login, the Playwright CLI and browser, git and GitHub login, Codex hook approval, Herdr, duplicate skills, leftovers, clashes with your own setup, tokens left in plain text and newer versions; shows a ✔/✘ table; then fixes each problem only after the user says yes. On a machine with an existing setup it asks once whether to keep it or start fresh (with a backup). Use it whenever the user runs /check-full-setup or says "run check-full-setup", sets up a new computer, has just installed ewen-skills, asks to install or update their skills, plugins or MCP servers, or says a skill, plugin, hook or MCP server is missing or "not working", even if they don't name this skill.
+description: Doctor and installer for the whole ewen-skills setup in Claude Code and Codex. Checks every ewen-skills plugin in both tools (and installs the rest in Codex, which can't install them by itself), the Context7 MCP server and its login, the Playwright CLI and browser, git and GitHub login, Codex hook approval, Herdr, duplicate skills, leftovers, clashes with your own setup, tokens left in plain text and newer versions; shows a ✔/✘ table; then fixes each problem only after the user says yes. On a machine with an existing setup, the user's own parts win. Use it whenever the user runs /check-full-setup or says "run check-full-setup", sets up a new computer, has just installed ewen-skills, asks to install or update their skills, plugins or MCP servers, or says a skill, plugin, hook or MCP server is missing or "not working", even if they don't name this skill.
 ---
 
 # Check full setup
@@ -25,16 +25,9 @@ Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (m
 - don't print environment variables;
 - don't run `claude mcp list` or `codex mcp list` raw: they print server arguments, and an old setup may have a token there.
 
-## 2. Keep or start fresh (first run on a machine with an existing setup)
+## 2. The user's setup wins
 
-If the check shows a setup that isn't ours (personal skills, the user's own MCP servers, other marketplaces), ask once, before the first fix. If the user came about one problem ("Context7 is weird in Codex"), fix that first and ask after.
-
-| Choice | What happens |
-|---|---|
-| **Keep my setup** (default) | We add only our parts. On a clash, **theirs wins**: a duplicate skill keeps their copy; for their own Context7 or Playwright server, switch ours off (fixes.md, "clashes"). One exception: a Context7 token in plain text is a leak, so that server goes and ours (browser login) takes over |
-| **Start fresh** | Show the dry run first: `bash <this-skill-dir>/scripts/reset-agents.sh`. On yes, run it with `--apply`. It moves everything into `~/agent-setup-backup-<date-time>/` (nothing is deleted) and writes a `restore.sh` there. Then carry on as on a new machine |
-
-A new machine has nothing to keep: skip the question.
+On a machine with a setup of its own (personal skills, their own MCP servers, other marketplaces), add only our parts. On a clash, **theirs wins**: a duplicate skill keeps their copy; with their own Context7 server, switch ours off (fixes.md, "clash"). One exception: a Context7 token in plain text is a leak, so that server goes and ours (browser login) takes over. If the user came about one problem ("Context7 is weird in Codex"), fix that first.
 
 ## 3. Show one table
 
@@ -54,7 +47,7 @@ Go through the ✘ rows, then the ⚠ rows, in table order. For each one:
 2. Show the exact command(s) from `references/fixes.md` (read it now: it has the command for every ID) and what they will change.
 3. Ask yes / no. On yes, run it, then re-run the check (`--quick` is enough unless it was a login or MCP fix) and confirm it's ✔. On no, move on.
 
-Batch what belongs together, so a new machine isn't 20 questions. For example, "install the 9 missing Codex plugins" is one question.
+Batch what belongs together, so a new machine isn't 20 questions. For example, "install the missing Codex plugins" is one question.
 
 **Order on a new machine:**
 1. Tools: git, gh, the Playwright CLI and browser.

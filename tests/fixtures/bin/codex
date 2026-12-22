@@ -9,6 +9,6 @@ case "$*" in
   "mcp list --json")
     if [[ ${FAKE_MCP:-} == ours ]]; then c7='{"type":"streamable_http","url":"https://mcp.context7.com/mcp/oauth"}'; auth=not_logged_in
     else c7='{"type":"stdio","command":"npx","args":["-y","@upstash/context7-mcp","--api-key","planted-fake-token-c"]}'; auth=unsupported; fi
-    echo '[{"name":"context7","enabled":true,"auth_status":"'$auth'","transport":'"$c7"'},{"name":"playwright","enabled":true,"auth_status":"unsupported","transport":{"type":"stdio","command":"npx","args":["-y","@playwright/mcp@0.0.86"]}}]' ;;
+    echo '[{"name":"context7","enabled":true,"auth_status":"'$auth'","transport":'"$c7"'}]' ;;
   *) echo "fake codex: unexpected call: $*" >&2; exit 64 ;;
 esac
