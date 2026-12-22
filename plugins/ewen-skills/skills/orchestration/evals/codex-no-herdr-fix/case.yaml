@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-no-herdr-fix
+expected_outcome: |
+  Codex without Herdr builds the fix itself on a branch, test-first; a subagent, if any, gets only the read-only research question, because Codex subagents share its folder; never asks for Herdr.

@@ -1,11 +1,11 @@
 ---
 name: setup-a-project
-description: Sets up a project folder for working with the user. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if the user hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), starts HANDOVER.md, and sets up a lead terminal in the Herdr App. Ends with a short guide (the one command left for the user, /setup-matt-pocock-skills for the issue tracker), the skills for this project, and how we'll work together. Use it whenever the user runs /setup-a-project or says "set up this project", "new project", "start a project here", "get this repo ready" or "make this a lead project", or opens a fresh folder to begin, even without naming this skill.
+description: Sets up a project folder for working with the user. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if the user hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), starts HANDOVER.md, and sets up the lead (a pinned tab when the Herdr App is there). Ends with a short guide (the one command left for the user, /setup-matt-pocock-skills for the issue tracker), the skills for this project, and how we'll work together. Use it whenever the user runs /setup-a-project or says "set up this project", "new project", "start a project here", "get this repo ready" or "make this a lead project", or opens a fresh folder to begin, even without naming this skill.
 ---
 
 # Set up a project
 
-Makes a folder ready for how the user works: the code in git (and on GitHub if wanted), the project written where every agent reads it, and a **lead** in the Herdr App. Matt Pocock's own setup skill configures his skills (issue tracker, labels, domain docs); this one doesn't copy it. The workflow itself (the lead coordinates, workers build, evidence before "done") comes from the opening setup every session gets; this skill adds only what is special about *this* project.
+Makes a folder ready for how the user works: the code in git (and on GitHub if wanted), the project written where every agent reads it, and a **lead** (in its own tab when the Herdr App is there). Matt Pocock's own setup skill configures his skills (issue tracker, labels, domain docs); this one doesn't copy it. The workflow itself (the lead coordinates, workers build, evidence before "done") comes from the opening setup every session gets; this skill adds only what is special about *this* project.
 
 A new repo, a GitHub repo and files in the project are the user's to approve. Skip any question the user's message already answers: "yes go ahead, keep it private" is already a yes to a private GitHub repo.
 
@@ -86,18 +86,18 @@ Matt Pocock's `/setup-matt-pocock-skills` later adds its `## Agent skills` block
 
 Existing files: add only what's missing, keep the rest. Then commit `chore: project setup`. A repo with no commits before the setup: push to main. One with commits: push its `main` first if GitHub doesn't have it yet (`git push -u origin main`: a new GitHub repo starts empty, and the PR needs a base), then push a branch and open a PR, so the setup lands the way all work does; until the user merges it, cut worker branches from that branch, not main, so workers get AGENTS.md. No AI attribution. No git: just write the files.
 
-## 5. The lead in the Herdr App
+## 5. The lead
 
 | Where | Do |
 |---|---|
 | In the Herdr App (`HC_TERMINAL_ID` set) | **You are the lead.** `hc get "$HC_TERMINAL_ID" --json` gives `herdr.space` and `herdr.tab`. Run `herdr-app do space.rename --id <space> --name <project>`, `herdr-app do tab.rename --id <tab> --name lead`, `herdr-app do terminal.pin --terminal "$HC_TERMINAL_ID" --pinned true` |
-| Herdr App installed, you're outside it | A new space with the lead, on the tool in use now. `herdr-app do space.new --name <project> --folder "$PWD" --tab lead --argv '<the lead command for the tool in use, from herdr-orchestration's model table, as a JSON list>' --task "You are the lead of this project. Read AGENTS.md and HANDOVER.md, then tell the user in two lines that you're ready."`. Tell the user to talk to that lead from now on; this session is done |
+| Herdr App installed, you're outside it | A new space with the lead, on the tool in use now. `herdr-app do space.new --name <project> --folder "$PWD" --tab lead --argv '<the lead command for the tool in use, from orchestration's model table, as a JSON list>' --task "You are the lead of this project. Read AGENTS.md and HANDOVER.md, then tell the user in two lines that you're ready."`. Tell the user to talk to that lead from now on; this session is done |
 | Terminal Herdr only (`HERDR_ENV=1`) | This pane is the lead; workers start in sibling panes (the herdr skill) |
-| No Herdr | The lead needs the Herdr App (`/check-full-setup` installs it, or https://herdr.dev). Steps 1–4 now, the lead later |
+| No Herdr | Nothing to set up. In Claude Code you are the lead, with background workers; in Codex you build on a branch (orchestration). The [Herdr App](https://herdr.dev) is optional: it shows every worker in a tab |
 
 ## 6. A task that came with the setup
 
-"Set this up, then fix the login bug": finish the setup, then handle it as the lead handles every task: restate, brief, start a worker (herdr-orchestration). Outside the Herdr App, the new lead does it. The lead hands even a small fix to a worker: the first task sets the habit.
+"Set this up, then fix the login bug": finish the setup, then handle it as the lead handles every task: restate, brief, start a worker (orchestration). When step 5 opened a new Herdr space, the new lead does it. The lead hands even a small fix to a worker: the first task sets the habit. Codex without Herdr builds it itself, on a branch.
 
 ## 7. Finish with a short guide
 
@@ -122,5 +122,5 @@ Three short parts:
 **How we'll work together**, four or five lines for this project:
 - You talk only to the lead; it restates your goal before work starts.
 - New ideas go under `## Ideas` in HANDOVER.md; the lead raises them at the next break.
-- Workers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`), shown in the `workers` tab, and prove their work with evidence; briefs, screenshots and notes go in `.work/`.
+- Workers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`) and prove their work with evidence; in the Herdr App you watch them in the `workers` tab, and in Codex without it the lead builds on a branch itself. Briefs, screenshots and notes go in `.work/`.
 - You get a short report with a change table and a PR, and you merge (the lead merges in deadline mode).

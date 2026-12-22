@@ -1,6 +1,6 @@
 # 0012. Slim down: a short core.md, fewer parts
 
-Date: 2026-12-18 · Status: accepted
+Date: 2026-12-18 · Status: accepted; the README part replaced by [0013](0013-herdr-optional.md)
 
 ## Context
 Ewen wants the setup as light and simple as it can be. A review of the whole framework (2026-12-18) found weight that buys little:
@@ -18,7 +18,7 @@ Ewen wants the setup as light and simple as it can be. A review of the whole fra
 - **Ideas** go under `## Ideas` in HANDOVER.md. **HANDOVER.md is the standing handover**; the `/handoff` row is gone (the skill still works when typed, writing to `.work/`, next to a rewritten HANDOVER.md).
 - **Removed:** the Playwright MCP server, superpowers-picks, skill-creator (from the user install; maintainers get it from `claude-plugins-official`), reset-agents.sh and the "keep or start fresh" question: the user's own setup simply wins on a clash. The doctor reports a removed plugin still installed as a leftover.
 - **Model names** live only in herdr-orchestration's model table. **setup-a-project** hands Matt's configuration to `/setup-matt-pocock-skills`, which the user types; its CLAUDE.md edit lands in AGENTS.md through core rule 10.
-- **README** is one screen; the rest is in `docs/guide.md`.
+- **README** is one screen; the rest is in `docs/guide.md`. (Replaced by [0013](0013-herdr-optional.md): README.md teaches everything.)
 - **CI** (tests/policy.py): rule 13, model names in one place; rule 14, every `/skill` command we name exists in our skills or at a third-party plugin's pinned commit (a shallow, file-less git fetch per pin; skipped offline). Rule 11 now counts a skill reachable by its description.
 
 ## Alternatives

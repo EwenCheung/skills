@@ -16,9 +16,12 @@ tree=$(git -C "$root" write-tree)
 commit=$(git -C "$root" commit-tree "$tree" -p HEAD -m "e2e snapshot")
 unset GIT_INDEX_FILE
 git init -q --bare "$tmp/srv/skills.git"
-git -C "$root" push -q "$tmp/srv/skills.git" "$commit:refs/heads/test-branch" "refs/remotes/origin/main:refs/heads/main"
+# "main" is the last release that still had superpowers-picks, skill-creator and the Playwright server
+# (PR #2), so the update scenario has leftovers to find.
+old_release=452047091252f0f20e3d720fdcb898e0e68007f3
+git -C "$root" push -q "$tmp/srv/skills.git" "$commit:refs/heads/test-branch" "$old_release:refs/heads/main"
 git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
-echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and main"
+echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 
 docker build -q -t ewen-skills-e2e "$root/tests/e2e" >/dev/null
 docker run --rm -v "$tmp/srv:/srv:ro" -v "$root/tests/e2e:/e2e:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"

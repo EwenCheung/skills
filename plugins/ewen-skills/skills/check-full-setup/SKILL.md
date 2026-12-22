@@ -1,6 +1,6 @@
 ---
 name: check-full-setup
-description: Doctor and installer for the whole ewen-skills setup in Claude Code and Codex. Checks every ewen-skills plugin in both tools (and installs the rest in Codex, which can't install them by itself), the Context7 MCP server and its login, the Playwright CLI and browser, git and GitHub login, Codex hook approval, Herdr, duplicate skills, leftovers, clashes with your own setup, tokens left in plain text and newer versions; shows a ✔/✘ table; then fixes each problem only after the user says yes. On a machine with an existing setup, the user's own parts win. Use it whenever the user runs /check-full-setup or says "run check-full-setup", sets up a new computer, has just installed ewen-skills, asks to install or update their skills, plugins or MCP servers, or says a skill, plugin, hook or MCP server is missing or "not working", even if they don't name this skill.
+description: Doctor and installer for the whole ewen-skills setup in Claude Code and Codex. Checks every ewen-skills plugin in both tools (and installs the rest in Codex, which can't install them by itself), the Context7 MCP server and its login, the Playwright CLI and browser, git and GitHub login, Codex hook approval, Herdr (optional), duplicate skills, leftovers, clashes with your own setup, tokens left in plain text and newer versions; shows a ✔/✘ table; then fixes each problem only after the user says yes. On a machine with an existing setup, the user's own parts win. Use it whenever the user runs /check-full-setup or says "run check-full-setup", sets up a new computer, has just installed ewen-skills, asks to install or update their skills, plugins or MCP servers, or says a skill, plugin, hook or MCP server is missing or "not working", even if they don't name this skill.
 ---
 
 # Check full setup
@@ -54,7 +54,7 @@ Batch what belongs together, so a new machine isn't 20 questions. For example, "
 2. Claude plugins.
 3. Codex plugins. Codex ignores `ewen-skills`'s companions, so this is where they get installed.
 4. Context7 login: once per tool, in the browser.
-5. Herdr.
+5. Herdr, only when the user has it: it's optional.
 6. Codex hook approval, last, because it needs the plugins installed first.
 
 **If the user has only one of the two tools,** check that one. Offer to set up the other only if it's installed.

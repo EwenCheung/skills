@@ -81,7 +81,7 @@ s_codex() {
   # Skills the model can pick by itself. User-only skills (disable-model-invocation, e.g. grill-me) are left out of
   # this list by design; they are checked as files below.
   local s seen=0 miss=""
-  for s in setup-a-project ui-design browser-tools herdr-orchestration check-full-setup grilling tdd playwright-cli socratic-tutor frontend-design; do
+  for s in setup-a-project ui-design browser-tools orchestration check-full-setup grilling tdd playwright-cli socratic-tutor frontend-design; do
     if grep -q -- "$s" "$HOME/prompt.out"; then seen=$((seen+1)); else miss+=" $s"; fi
   done
   if [[ -z $miss ]]; then ok "the Codex model sees all $seen sample skills (ours and third-party)"; else bad "the Codex model is missing skills:$miss"; fi

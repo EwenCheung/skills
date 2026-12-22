@@ -16,7 +16,7 @@
     test cases in its evals/ folder.
 12. Every SKILL.md of ours has valid frontmatter: a name and a description, and no unquoted value with ": " or " #"
     (strict YAML parsers, like the skills CLI, drop the whole skill; Claude Code and Codex are lenient and hide it).
-13. Model names live in one place: herdr-orchestration's model table. Everything else we ship points there.
+13. Model names live in one place: orchestration's model table. Everything else we ship points there.
 14. Every skill command we name (`/name` or `$name` in core.md, our skills, README, manual setup) exists: in our skills,
     in a third-party plugin's skills at its pinned commit, or in the short list of built-in commands. Needs the network
     (a shallow, file-less git fetch per pin); skipped offline.
@@ -165,7 +165,7 @@ for skill in sorted(root.glob("plugins/*/skills/*/SKILL.md")) + sorted(root.glob
             errors.append(f"{rel}: unquoted {key} contains ': ' or ' #': invalid YAML, so strict parsers drop the skill")
 
 # 13. Model names in one place.
-MODEL_HOME = root / "plugins/ewen-skills/skills/herdr-orchestration/SKILL.md"
+MODEL_HOME = root / "plugins/ewen-skills/skills/orchestration/SKILL.md"
 model = re.compile(r"\bgpt-\d|--model\s+(opus|sonnet|haiku|fable)\b|\bclaude-(opus|sonnet|haiku|fable)-\d|--advisor\s+\w")
 shipped = [f for f in root.glob("plugins/ewen-skills/**/*") if f.is_file() and "evals" not in f.parts and f.suffix in (".md", ".sh", ".json")]
 for f in sorted(shipped):
@@ -173,7 +173,7 @@ for f in sorted(shipped):
         continue
     for n, line in enumerate(f.read_text().splitlines(), 1):
         if model.search(line):
-            errors.append(f"{f.relative_to(root)}:{n}: names a model; model names live only in herdr-orchestration's model table")
+            errors.append(f"{f.relative_to(root)}:{n}: names a model; model names live only in orchestration's model table")
 
 # 14. Every skill command we name exists.
 BUILT_IN = {"name", "mcp", "hooks", "effort", "codex:transfer", "codex:setup"}  # placeholders and the tools' own commands
@@ -206,7 +206,7 @@ for p in catalog["plugins"]:
 if offline:
     print("skip rule 14 (skill commands exist): a pinned plugin could not be fetched (offline?)")
 else:
-    texts = [root / "plugins/ewen-skills/core.md", root / "README.md", root / "docs/manual-setup.md",
+    texts = [root / "plugins/ewen-skills/core.md", root / "README.md",
              *root.glob("plugins/*/skills/*/SKILL.md"), *root.glob("plugins/*/skills/*/references/*.md")]
     for f in sorted(texts):
         for n, line in enumerate(f.read_text().splitlines(), 1):

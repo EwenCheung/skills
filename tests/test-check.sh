@@ -68,6 +68,7 @@ for want in ["fix\tsecrets\tclaude:context7\t", "fix\tsecrets\tcodex:context7\t"
 assert "secrets\tclaude:context7-key" not in text, "flagged a key read from the environment (${CONTEXT7_API_KEY}) as plain text"
 assert "codex:context7-login" not in text, "asked to log in to the user's own context7 as if it were ours"
 assert "\tmcp\tclaude:playwright" not in text, "reported the user's own Playwright server: ewen-skills ships none any more"
+assert "\therdr\t" in text and not re.search(r"^(fix|warn)\therdr\t", text, re.M), "Herdr is optional: without it, nothing to fix"
 areas = [l.split("\t")[1] for l in lines]
 blocks = [a for i, a in enumerate(areas) if i == 0 or a != areas[i - 1]]
 assert len(blocks) == len(set(blocks)), "rows not grouped by area: " + " ".join(blocks)
