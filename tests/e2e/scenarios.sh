@@ -169,6 +169,49 @@ s_update() {
   kill "$srv" 2>/dev/null
 }
 
+s_migrate() {
+  fresh "Codex pinned to the pre-bundle branch follows the README migration"
+  local old=feat/project-1-marketplace u=http://127.0.0.1:8767/skills.git srv p missing
+  mkdir -p "$HOME/.codex" "$HOME/srv"
+  git clone -q --bare /srv/skills.git "$HOME/srv/skills.git"
+  git -C "$HOME/srv/skills.git" update-ref refs/heads/main "refs/heads/$BR"
+  python3 -I /e2e/git-http.py "$HOME/srv" 8767 & srv=$!
+  for _ in $(seq 20); do git ls-remote "$u" >/dev/null 2>&1 && break; sleep 0.5; done
+  {
+    codex plugin marketplace add "$u" --ref "$old" &&
+    codex plugin add working-with-agent@ewen-skills &&
+    codex plugin add check-full-setup@ewen-skills &&
+    codex plugin marketplace upgrade ewen-skills
+  } > old.out 2>&1 || { bad "old installation"; show old.out; kill "$srv"; return; }
+  local repo="$HOME/.codex/.tmp/marketplaces/ewen-skills"
+  if [[ $(git -C "$repo" branch --show-current) == "$old" ]]; then ok "upgrade kept the configured branch"
+  else bad "expected the old branch after upgrade"; fi
+  git clone -q -b "$BR" "$URL" "$HOME/current"
+  bash "$HOME/current/plugins/ewen-skills/skills/check-full-setup/scripts/check.sh" --codex --quick > check.out
+  has_line "new doctor directs old users to migration" check.out "^fix${T}codex${T}legacy-branch"
+  # Run the documented block inside this disposable container, substituting only the Git server.
+  sed -n '/^codex plugin marketplace remove ewen-skills/,/^codex plugin add ewen-skills@ewen-skills/p' /README.md |
+    sed "s|EwenCheung/skills|$u|g" > migrate.sh
+  if [[ ! -s migrate.sh ]] || ! bash -e migrate.sh > migrate.out 2>&1; then
+    bad "README migration absent or failed"; [[ ! -e migrate.out ]] || show migrate.out; kill "$srv"; return
+  fi
+  if [[ $(git -C "$repo" branch --show-current) == main ]]; then ok "README switches to main"
+  else bad "migration did not reach main"; fi
+  # A retired standalone doctor can still be cached. Use the one in the new bundle.
+  local script
+  script=$(find "$HOME/.codex/plugins/cache/ewen-skills/ewen-skills" -path '*/check-full-setup/scripts/check.sh' -print -quit)
+  bash "$script" --codex --quick > check.out
+  has_line "old opening rules reported" check.out "^warn${T}codex${T}leftover:working-with-agent"
+  missing=$(awk -F'\t' '$3=="plugins-missing" {print $4}' check.out)
+  for p in $missing; do codex plugin add "$p@ewen-skills" >> migrate.out 2>&1; done
+  for p in working-with-agent check-full-setup; do codex plugin remove "$p@ewen-skills" >> migrate.out 2>&1; done
+  bash "$script" --codex --quick > check.out
+  if [[ $(grep -c "^ok${T}codex${T}plugin:" check.out) == 8 ]]; then ok "all eight Codex plugins enabled"
+  else bad "incomplete migrated install"; show check.out; fi
+  no_line "no retired rules or missing plugins" check.out "leftover:|plugins-missing|plugin-list"
+  kill "$srv"
+}
+
 s_browser() {
   fresh "Playwright CLI: the doctor's fix installs the matching version and a browser"
   git clone -q -b "$BR" "$URL" "$HOME/repo"
@@ -178,7 +221,7 @@ s_browser() {
   has_line "doctor: a browser for it is installed" "$HOME/check.out" "^ok${T}tools${T}playwright-browser"
 }
 
-for s in "${@:-claude codex skills keep update browser}"; do
+for s in "${@:-claude codex skills keep update migrate browser}"; do
   for one in $s; do "s_$one"; done
 done
 echo; echo "$pass passed, $failed failed"

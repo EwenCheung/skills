@@ -144,6 +144,7 @@ fi
 
 # ---------- Codex ----------
 CODEX_TOML="${CODEX_HOME:-$HOME/.codex}/config.toml"
+codex_plugins=""
 if has codex; then
   bins=$(which -a codex 2>/dev/null | while read -r p; do python3 -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p"; done | sort -u)
   n=$(printf '%s\n' "$bins" | grep -c .)
@@ -151,21 +152,25 @@ if has codex; then
   else out warn codex binary "$n different codex installs on PATH: ${bins//$'\n'/ }"; fi
   out ok codex version "$(codex --version 2>/dev/null | head -1)"
   [[ -z $PYTOML ]] && out fix tools python3-toml "python3 $(python3 -I -c 'import sys; print("%d.%d" % sys.version_info[:2])') cannot read Codex's config (needs 3.11+): Codex config checks skipped"
-  mjson=$(codex plugin marketplace list --json 2>/dev/null)
+  mjson=$(tmo 8 codex plugin marketplace list --json 2>/dev/null) || mjson=""
   printf '%s' "$mjson" | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
-names = [m["name"] for m in (d if isinstance(d, list) else d.get("marketplaces", []))]
+names = [m["name"] for m in (d if isinstance(d, list) else d["marketplaces"])]
 print("ok\tcodex\tmarketplace\t%s added" % sys.argv[1] if sys.argv[1] in names
-      else "fix\tcodex\tmarketplace\t%s not added" % sys.argv[1])' "$MP" 2>/dev/null
+      else "fix\tcodex\tmarketplace\t%s not added" % sys.argv[1])' "$MP" 2>/dev/null || out warn codex marketplace-list "could not check marketplace registration"
   clone=$(printf '%s' "$mjson" | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
 print(next((m.get("root", "") for m in d.get("marketplaces", []) if m.get("name") == sys.argv[1]), ""))' "$MP" 2>/dev/null)
-  codex plugin list --json 2>/dev/null | python3 -I -c '
+  # Other marketplaces can stall. Reuse one bounded inventory for all three checks.
+  if codex_plugins=$(tmo 8 codex plugin list --marketplace "$MP" --json 2>/dev/null) &&
+    rows=$(printf '%s' "$codex_plugins" | python3 -I -c '
 import json, os, sys
 mp, want, retired = sys.argv[1], sys.argv[2].split(), sys.argv[3].split()
-inst = {p["pluginId"]: p for p in json.load(sys.stdin).get("installed", [])}
+plugins = json.load(sys.stdin)["installed"]
+if not isinstance(plugins, list): sys.exit(1)
+inst = {p["pluginId"]: p for p in plugins}
 missing = []
 for name in want:
     p = inst.get(f"{name}@{mp}")
@@ -181,9 +186,18 @@ for name in retired:
     pid = f"{name}@{mp}"
     if pid in inst or "[plugins.%s]" % json.dumps(pid) in cfg or os.path.isdir(os.path.join(home, "plugins", "cache", mp, name)):
         print(f"warn\tcodex\tleftover:{name}\tno longer part of ewen-skills, but Codex still loads its skills")
-' "$MP" "$CODEX_WANT" "$RETIRED" "$CODEX_TOML"
-  codex plugin list --json 2>/dev/null | grep -q "\"ewen-skills@$MP\"" && X_SETUP=1
-  catalog_fresh codex "$clone" "codex plugin marketplace upgrade $MP"
+' "$MP" "$CODEX_WANT" "$RETIRED" "$CODEX_TOML" 2>/dev/null); then
+    printf '%s\n' "$rows"
+    [[ $rows == *$'ok\tcodex\tplugin:ewen-skills\t'* ]] && X_SETUP=1
+  else
+    codex_plugins=""
+    out warn codex plugin-list "inventory unavailable or timed out. Plugin, duplicate and plugin MCP checks incomplete"
+  fi
+  if [[ -d $clone/.git && $(git -C "$clone" branch --show-current 2>/dev/null) == feat/project-1-marketplace ]]; then
+    out fix codex legacy-branch "upgrade stays on feat/project-1-marketplace. Follow README > Existing Codex install before fixing plugins"
+  else
+    catalog_fresh codex "$clone" "codex plugin marketplace upgrade $MP"
+  fi
 elif [[ $ONLY == codex ]]; then
   out fix codex installed "codex not found"
 fi
@@ -209,7 +223,9 @@ else out warn always-on setup-marker "setup not finished yet: the opening setup 
 claude_paths=$(has claude && claude plugin list --json 2>/dev/null | python3 -I -c '
 import json, sys
 print("\n".join(p.get("installPath", "") for p in json.load(sys.stdin) if p.get("scope") == "user" and p.get("enabled", True)))')
-codex_paths=$(has codex && codex plugin list --json 2>/dev/null | python3 -I -c '
+coverage=complete
+if has codex && [[ -z $codex_plugins ]]; then coverage=partial; fi
+codex_paths=$([[ -n $codex_plugins ]] && printf '%s' "$codex_plugins" | python3 -I -c '
 import json, os, sys
 cache = os.path.join(os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex"), "plugins", "cache")
 for p in json.load(sys.stdin).get("installed", []):
@@ -250,7 +266,7 @@ for d, skip in personal_dirs:
             if n not in skip and os.path.exists(os.path.join(d, n, "SKILL.md")): personal.setdefault(n, []).append(d.replace(home, "~"))
 dups = sorted(n for n in personal if n in plugin_skills)
 if dups: print("warn\tduplicates\tskills\t" + ", ".join(f"{n} ({personal[n][0]})" for n in dups) + " also come from a plugin")
-else: print("ok\tduplicates\tskills\tno skill installed twice")' "$ONLY" "$CODEX_TOML"
+elif sys.argv[3] == "complete": print("ok\tduplicates\tskills\tno personal skill duplicates found in checked plugins")' "$ONLY" "$CODEX_TOML" "$coverage"
 
 # ---------- MCP server (Context7 comes with ewen-skills) ----------
 # A server of your own that does the same job wins: ours is switched off (Claude: deniedMcpServers; Codex: the plugin's mcp_servers.<name>.enabled = false).
@@ -311,7 +327,8 @@ elif "context7" in servers: print("ok\tmcp\tcodex:context7-yours\tyour own conte
 elif mine and off: print(f"ok\tmcp\tcodex:context7-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
 elif mine: print(f"warn\tmcp\tcodex:context7-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
 ' "$CODEX_TOML" "$X_SETUP"
-  (( X_SETUP )) && codex mcp list --json 2>/dev/null | python3 -I -c '
+  if (( X_SETUP )); then
+    tmo 8 codex mcp list --json 2>/dev/null | python3 -I -c '
 import json, sys
 url = sys.argv[1]
 d = json.load(sys.stdin)
@@ -321,7 +338,8 @@ if s is None or url not in json.dumps(s.get("transport")): pass
 elif not s.get("enabled", True): print("ok\tmcp\tcodex:context7\tswitched off")
 elif s.get("auth_status") == "not_logged_in": print("fix\tmcp\tcodex:context7-login\tlog in once in the browser")
 else: print("ok\tmcp\tcodex:context7\tadded" + (" and logged in" if s.get("auth_status") not in (None, "unsupported") else ""))
-' "$OUR_C7_URL" 2>/dev/null
+' "$OUR_C7_URL" 2>/dev/null || out warn mcp codex:inventory "could not check Context7 status"
+  fi
 fi
 
 # ---------- billing ----------

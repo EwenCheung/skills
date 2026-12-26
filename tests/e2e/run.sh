@@ -3,7 +3,7 @@
 # The working tree (committed or not) is served inside the container as a git repo, like GitHub would be.
 # Needs Docker and the network (the third-party plugins come from GitHub). Not part of CI.
 #   bash tests/e2e/run.sh                 every scenario
-#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update browser
+#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update migrate browser
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -20,6 +20,7 @@ git init -q --bare "$tmp/srv/skills.git"
 # (PR #2), so the update scenario has leftovers to find.
 old_release=452047091252f0f20e3d720fdcb898e0e68007f3
 git -C "$root" push -q "$tmp/srv/skills.git" "$commit:refs/heads/test-branch" "$old_release:refs/heads/main"
+git -C "$tmp/srv/skills.git" update-ref refs/heads/feat/project-1-marketplace d23f69db8cfa983984f5e32e9ec1951e20b638a2
 git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
 echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 

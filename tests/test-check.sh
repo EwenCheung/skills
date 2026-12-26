@@ -101,6 +101,22 @@ done
 unset only
 echo "ok   one tool only, optional dependencies do not block setup"
 
+git init -q -b feat/project-1-marketplace "$tmp/legacy"
+only=codex run "" FAKE_ROOT="$tmp/legacy"
+grep -q $'^fix\tcodex\tlegacy-branch\t' "$tmp/out" || fail "no migration guidance for pinned branch"
+git -C "$tmp/legacy" symbolic-ref HEAD refs/heads/main
+only=codex run "" FAKE_ROOT="$tmp/legacy"
+if grep -q 'legacy-branch' "$tmp/out"; then fail "proposed migration on main"; fi
+echo "ok   migration applies only to the legacy branch"
+
+for fault in timeout invalid; do
+  only=codex run "" FAKE_PLUGINS="$fault"
+  grep -q $'^warn\tcodex\tplugin-list\t' "$tmp/out" || fail "no warning when plugin inventory is $fault"
+  grep -q $'^fix\tsecrets\tcodex:context7\t' "$tmp/out" || fail "lost independent checks"
+  if grep -Eq 'plugins-missing|^ok[[:space:]]+duplicates|Traceback' "$tmp/out" "$tmp/err"; then fail "incorrect result on $fault"; fi
+done
+echo "ok   partial Codex checks keep independent findings without guessing installed plugins"
+
 run "" FAKE_MCP=ours
 grep -q $'^fix\tmcp\tcodex:context7-login\t' "$tmp/out" || fail "no codex:context7-login when our Context7 isn't logged in"
 echo "ok   Codex: asks for the login of our Context7 only"
@@ -117,4 +133,4 @@ echo "ok   without Python 3.11+: says Codex checks were skipped, no crash"
 
 found_markers=$(find "$tmp/markers" -name 'MARKER-*')
 [[ -z $found_markers ]] || fail "check.sh imported Python code from the current folder: $found_markers"
-echo "ok   never imported the trap json.py / tomllib.py from the current folder (5 runs)"
+echo "ok   never imported the trap json.py / tomllib.py from the current folder"

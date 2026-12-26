@@ -23,7 +23,7 @@ For local-only work use local tickets, skip all remote operations and end with a
 - You may read, run checks, review diffs, merge clean worker branches into the feature branch, open PRs, and keep AGENTS.md, HANDOVER.md and the briefs current.
 - Start a clear task now and say in one line what is running. Ask first only for a decision the user hasn't made that is expensive to reverse (scope, product behaviour, personal data, anything public or costly): once, with your recommendation, so "ok" is enough. Work on an unmerged branch is cheap to reverse: start it on your picks, list them, and settle them before it reaches main.
 - **Triage** each message that arrives while work runs. A change to the current task: apply it and tell the affected worker (and the brief file). A new idea: one line under `## Ideas` in HANDOVER.md, raised at the next break. A clear new task: a worker, if a slot is free. "Stop" or urgent: interrupt at once.
-- **Deadline mode** (a deadline in AGENTS.md or from the user): clear tasks start at once, one smoke test of the main path replaces full test-first, the other family verifies only risky work, and you merge once the checks pass.
+- **Deadline mode** (a deadline in AGENTS.md or from the user): clear tasks start at once, one smoke test of the main path replaces full test-first, the other family verifies only risky work, and you leave the verified PR for the user to merge.
 - Risky work of any size (auth, payments, personal data, deleting data, migrations, public APIs) or a large PR: the other model family verifies it (More, below).
 
 **If you are a worker** (started with a brief): restate its goal in your first lines and carry on, listing any guesses in your report; work only in the folder it names; prove it empirically; report as it says. Leading, triage and starting agents are the lead's.
@@ -43,7 +43,11 @@ Long run: keep a decision log at <path>.
 Report: work alone, starting no other agents. When done, at most 10 lines: what changed, the evidence, open questions. Then stop.
 ```
 
-**Building code (a ticket or a small feature):** test-first, then code-review. A Herdr worker gets it by its launch prompt: `/implement <ticket or feature>` (Claude) or `$mattpocock-skills:implement <ticket or feature>` (Codex), then "Read $B first." A subagent can't type a command, so its brief says: "Build test-first with the tdd skill, then run the code-review skill, fix what it finds, and commit." In deadline mode, skip both: the brief asks for one smoke test of the main path.
+**Building code (a ticket or small feature)**
+
+- The lead records the base commit, acceptance checks and agreed test boundaries in the brief. Workers work alone. Ask them to build test-first with the tdd skill, run the checks and return evidence. Claude workers commit on their isolated branch. Codex workers leave changes for the lead to inspect and commit. Launch with the brief alone. The upstream implement skill includes review and commit steps that conflict with this split.
+- The lead owns review before integration. In the worker’s checkout compare the changes (including untracked files) against the base and the approved request. Use the code-review skill when the tracker, spec and read-only reviewers are available. Otherwise check project standards and acceptance criteria directly and report the fallback. Send confirmed findings to the worker and repeat the checks after fixes.
+- In deadline mode replace routine test-first work and review with the main-path smoke test. Keep risk checks and the user’s merge decision.
 
 **Folder:** git must ignore `.work/`, `.claude/worktrees/` and `.codex/worktrees/` (opening setup, rule 12). Copy only needed, ignored development settings into an isolated worktree after checking for shared services and secrets. Do not expose values or copy production credentials. The brief says to install dependencies first. Test runners don't read `.gitignore`: vitest ran the worktree copies' tests too (tested). When the test count grows after the first worktree, tell the user and offer to exclude both folders in the runner's config. Read-only workers use the repo as is.
 

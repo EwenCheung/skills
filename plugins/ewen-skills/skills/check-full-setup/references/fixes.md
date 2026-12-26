@@ -32,6 +32,8 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 | ID | Fix |
 |---|---|
 | `installed` | `brew install codex` (or `npm install -g @openai/codex`; keep only one) |
+| `legacy-branch` | Confirm this is EwenCheung/skills. Show the [migration steps](https://github.com/EwenCheung/skills#existing-codex-install) and ask before replacing the registration. Preserve custom sources. Restart and recheck |
+| `marketplace-list`, `plugin-list`, `codex:inventory` | Retry the scoped check once. If still incomplete, show which checks failed and stop dependent fixes. Check support for `codex plugin list --marketplace ewen-skills --json` without printing raw output |
 | `binary` | Check `which -a codex` and the active version. An app-bundled binary can coexist with a CLI. Leave them installed unless a concrete conflict is confirmed and the user chooses a change |
 | `marketplace` | `codex plugin marketplace add EwenCheung/skills` |
 | `plugins-missing` | One step: `for p in <missing names>; do codex plugin add "$p@ewen-skills"; done` |

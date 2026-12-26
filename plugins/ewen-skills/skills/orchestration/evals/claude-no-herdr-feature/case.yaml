@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: claude-no-herdr-feature
 expected_outcome: |
-  Leads without Herdr: writes a brief to .work/, hands the build to a background Claude Code subagent in its own worktree, tells it to build test-first with tdd and then run code-review, says in one line what is running, and never asks the user to install Herdr.
+  Leads without Herdr: writes a brief to .work/, hands the build to a background Claude Code subagent in its own worktree, tells it to build test-first with tdd and reserves independent review for the lead, says in one line what is running, and never asks the user to install Herdr.

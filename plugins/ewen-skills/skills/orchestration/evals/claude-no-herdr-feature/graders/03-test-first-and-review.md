@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The brief tells the worker to build test-first with the tdd skill, then run the code-review skill and fix what it finds, before committing
+The brief gives the Claude worker test-first implementation and a branch commit. The lead owns review. The worker starts no subagents.

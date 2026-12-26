@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: build-spec-with-workers
 expected_outcome: |
-  Builds the spec itself with Herdr workers (no request for the user to type /implement-spec): an integration branch, only the frontier tickets (01 and 03) first, each in its own worktree from the integration branch started with /implement or $mattpocock-skills:implement, merged into the integration branch after the lead re-runs its check, then the unblocked tickets, then a review by the other family and a PR with the pr skill.
+  Builds the spec itself with Herdr workers (no request for the user to type /implement-spec): an integration branch, only the frontier tickets (01 and 03) first, each in its own worktree from the integration branch started with a test-first brief, merged into the integration branch after the lead reviews the work and re-runs its check, then the unblocked tickets, then a review by the other family and a PR with the pr skill.
