@@ -2,13 +2,16 @@
 
 [![checks](https://github.com/EwenCheung/skills/actions/workflows/checks.yml/badge.svg)](https://github.com/EwenCheung/skills/actions/workflows/checks.yml) · [Security](SECURITY.md)
 
-One plugin that gives **Claude Code and Codex the same setup**: working rules for every session, a doctor that installs and checks everything, and hand-picked skills from Matt Pocock, Anthropic, Microsoft, Jane Street, Lauren Tan (poteto) and others.
+Build a project with Claude Code or Codex, or bring one skill into work you already do. Install once. Choose what you want to do each time you open a project.
 
-Agents are fast, but they guess what you want, claim things work without checking, and leave a mess. This setup makes them restate your goal, prove every "works" with evidence, and keep everything they make inside your project, where you can see it.
+| Start here | What you get |
+|---|---|
+| [Build a project](#build-a-project) | Go from an empty folder or an existing repo to a tested change. Stay local or use GitHub. |
+| [Explore capabilities](#explore-capabilities) | Try design, architecture, testing or tutoring with a single request. Keep your current workflow. |
 
 ## Install
 
-You need Claude Code or Codex, logged in, and Node 20+.
+Choose **one** signed-in CLI. Have Git and Node 20+ available. The setup check uses Python 3 (3.11+ for Codex configuration). GitHub, browser testing and the Herdr App are optional.
 
 ### 1. Get the plugin
 
@@ -42,13 +45,58 @@ Copies our own skills: no working rules, no MCP server, no third-party plugins.
 
 </details>
 
-### 2. Run `/check-full-setup`
+### 2. Check your setup
 
-Start a new session and type `/check-full-setup` (Codex: "run check-full-setup"). It shows a ✔/✘ table of both tools and fixes what's missing, one item at a time, after you say yes. Context7 asks for a browser login once; there's no token to copy.
+Start a fresh session. In Codex, review the session hook when prompted or open `/hooks`. Only you can approve it. Then run the command for your tool.
 
-### 3. Done
+| Claude Code | Codex |
+|---|---|
+| `/check-full-setup` | `$ewen-skills:check-full-setup` |
 
-Check it: ask *"What does rule 3 of your opening setup say?"* The answer is "Be empirical".
+The check shows what is missing and asks before making changes. Claude Code installs the bundle in one step. Codex needs your OK to install seven companion plugins. For Context7 library docs, sign in through the browser when prompted. Never paste a key. Restart after changes, approve any new hooks you trust and repeat the check. You can leave GitHub and Playwright for later.
+
+### 3. Try one task
+
+In a fresh session ask *“Summarize the working rules that loaded and suggest a first task for this folder. Don’t change files yet.”* Expect the **Working with the user** rules and a next step. If the rules are missing, see [Troubleshooting](#troubleshooting). To prove the setup can deliver something, try the short project below.
+
+## Build a project
+
+Open an empty folder for this example. In an existing project, name the change you want and tell the agent what to preserve.
+
+1. Run `/setup-a-project` in Claude Code or `$ewen-skills:setup-a-project` in Codex. Add this request to the same message.
+
+   > Make a shopping list for me. Keep it local with Git. I want to add an item, check it off and still see it checked after refreshing. Use a single HTML page with no login. Set up the project files, then build and test it.
+
+2. Review the proposed setup. Expect `AGENTS.md` with the goal, `CLAUDE.md` pointing to it and `HANDOVER.md` with progress. Local Git needs no GitHub account or pull request.
+3. Open the page at the address the agent gives you. Add *Milk*, check it off, refresh and confirm the checkmark stays. Ask the agent for its own test evidence.
+4. Start a new session in that folder and ask *“Read the handover. What works and what should I do next?”*
+
+### For larger features
+
+Configure tracking once per project. Choose local Markdown for solo work or GitHub Issues for a shared GitHub repo. Use the full Codex names when typing or pasting.
+
+| Step | Claude Code | Codex | Result |
+|---|---|---|---|
+| Choose a tracker | `/setup-matt-pocock-skills` | `$mattpocock-skills:setup-matt-pocock-skills` | A place to keep specs and tickets |
+| Clarify the idea | `/grill-with-docs` | `$mattpocock-skills:grill-with-docs` | Decisions and open questions |
+| Agree on scope | `/to-spec` | `$mattpocock-skills:to-spec` | A written spec |
+| Plan delivery | `/to-tickets` | `$mattpocock-skills:to-tickets` | Small testable tasks and dependencies |
+| Build | Say “Build the approved tickets” | Same request | Tested changes and either a local handover or a PR |
+
+## Explore capabilities
+
+Try these in your current project. You can skip project setup. The bundle installs the skills together. Pick what to use by asking for a result.
+
+| When | Try this | Look for |
+|---|---|---|
+| UI design | “Show me two ways to lay out this form on a phone before changing it.” | Comparable prototypes and screenshots |
+| Architecture | “Which boundary would make this module easier to test? Show me one example.” | An example using your code and its trade-offs |
+| Test-driven development | “Add blank-item validation test-first.” | A failing test, the fix and a passing run |
+| Browser verification | “Add Milk, check it off and reload. Show me what survived.” | A browser check and evidence. Install Playwright when needed |
+| Debugging | “Find out why the list disappears on refresh.” | A reproduction and a regression test |
+| Learning | “Teach me how browser storage works by asking me questions.” | A diagnostic question and practice at your level |
+
+For a reusable project check, run `/create-verification-skill` or `$pstack-verify:create-verification-skill` in Codex. For a tutoring session, use `/socratic-tutor` or `$socratic-tutor:socratic-tutor` in Codex.
 
 ## How it works
 
@@ -59,7 +107,7 @@ Check it: ask *"What does rule 3 of your opening setup say?"* The answer is "Be 
 - the process fits the job: a question gets an answer, a deadline switches on a faster mode;
 - it reports summary first, keeps `HANDOVER.md` current, and cleans up before it says done.
 
-**You talk to one agent, the lead.** For code in a git repo, it plans, briefs workers, checks their evidence and opens the pull request; workers write the code, each in its own copy of the repo (a git worktree). Risky work (auth, payments, data, migrations) is checked by the other model family, Claude ↔ Codex, by driving the real app.
+**You talk to one agent, the lead.** For code in a git repo, it plans and checks the work. When workers can use separate copies of the repo (Git worktrees), each builds in its own copy. Risky work (auth, payments, data, migrations) is checked by the other model family, Claude ↔ Codex, by driving the real app. If the second tool is unavailable, a fresh session checks the work and reports the fallback.
 
 | Where you work | Workers |
 |---|---|
@@ -75,26 +123,6 @@ Check it: ask *"What does rule 3 of your opening setup say?"* The answer is "Be 
 | `.claude/worktrees/`, `.codex/worktrees/` | The workers' copies of the repo, each on its own branch |
 | `.agents/skills/` | Skills for this project only, such as its verify skill |
 | `AGENTS.md`, `HANDOVER.md` | What the project is; where the work stands now |
-
-**Calling a skill:** Claude Code: type `/` and the name. Codex: type `$` and the name, or just say what you want. Most skills start by themselves when the task fits (*auto* below). A few only you can start; the agent tells you the exact command when it's time.
-
-## A typical day
-
-Matt Pocock's skills are the main chain: idea → spec → tickets → build → PR.
-
-| You want to | Use |
-|---|---|
-| Start a project | `/setup-a-project`: asks about git and GitHub, writes what the project is into AGENTS.md, starts HANDOVER.md. Then `/setup-matt-pocock-skills` picks where tickets live |
-| Sharpen an idea | `/grill-me` (`/grill-with-docs` in a code repo) |
-| Plan a feature | `/to-spec` → `/to-tickets`; the lead builds it, one worker per ticket (Codex: `$implement-spec`) |
-| Build it test-first | `tdd`, then `code-review` *(auto)* |
-| Fix a hard bug | `diagnosing-bugs` *(auto)* |
-| Prove the app works | the project's verify skill drives the app like a user and keeps evidence. Make it once with `/create-verification-skill` |
-| Design a UI | `ui-design` *(auto)*: picks `prototype`, `frontend-design` or `browser-tools` and shows screenshots |
-| Run work in parallel, or get a cross-check | `orchestration` *(auto)* |
-| Hand a Claude session to Codex | `/codex:transfer` (Claude only) |
-| Learn something properly | `/socratic-tutor`: "teach me…" |
-| Something seems broken | `/check-full-setup` |
 
 ## What's inside
 
@@ -118,11 +146,11 @@ Every plugin works in both tools except `codex`. Third-party plugins come at a p
 
 ## Already have a setup?
 
-We only add our parts. On a clash (a skill with the same name, your own Context7 server) **yours wins**: the doctor switches ours off. One exception: a Context7 token in plain text in a config file is a leak, so the doctor offers the browser login instead.
+We only add our parts. Duplicate skills stay installed. The check lists conflicts so you can choose, with your personal skill preferred. If you have your own Context7 server, the doctor offers to switch ours off. One exception: a Context7 token in plain text in a config file is a leak, so the doctor offers the browser login instead.
 
 ## Update
 
-`/check-full-setup` tells you when a newer version exists.
+The [setup check](#2-check-your-setup) reports available updates.
 
 ```bash
 # Claude Code
@@ -151,7 +179,7 @@ Restart afterwards. In Codex, approve the hook again: Codex asks after every upd
 
 What the install line and `/check-full-setup` do, as commands. The doctor runs the same ones, after you say yes ([fixes.md](plugins/ewen-skills/skills/check-full-setup/references/fixes.md)).
 
-1. **Tools:** git, GitHub CLI, Node 20+, Python 3 (`brew install git gh node python`, or `apt-get install git gh nodejs npm python3`); `gh auth login`; `npm install -g @playwright/cli@0.1.25`; `playwright-cli install-browser chromium`.
+1. **Tools:** Git, Node 20+ and Python 3.11+. For GitHub, install gh and run `gh auth login`. For browser checks run `npm install -g @playwright/cli@0.1.25` and `playwright-cli install-browser chromium`.
 2. **Claude Code:**
    ```bash
    claude plugin marketplace add EwenCheung/skills

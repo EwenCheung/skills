@@ -52,7 +52,7 @@ s_claude() {
   has_line "doctor: asks for the Context7 browser login" "$HOME/check.out" "^fix${T}mcp${T}claude:context7-login"
   no_line "doctor: no Playwright MCP server any more" "$HOME/check.out" "claude:playwright"
   has_line "doctor: the catalog is current" "$HOME/check.out" "^ok${T}updates${T}claude:catalog"
-  has_line "doctor: offers the Playwright CLI" "$HOME/check.out" "^fix${T}tools${T}playwright-cli"
+  has_line "doctor: offers the Playwright CLI" "$HOME/check.out" "^warn${T}tools${T}playwright-cli"
   has_line "doctor: setup not finished yet" "$HOME/check.out" "^warn${T}always-on${T}setup-marker"
   no_line "doctor: no Python error" "$HOME/check.out" "Traceback"
   local hook; hook=$(find_in claude /hooks/session-start.sh ewen-skills)
@@ -79,16 +79,19 @@ s_codex() {
   has_line "doctor: asks you to approve the hook in Codex" "$HOME/check.out" "^fix${T}always-on${T}codex-hook-trust"
   (cd "$HOME" && codex debug prompt-input hi > "$HOME/prompt.out" 2>&1)
   # Skills the model can pick by itself. User-only skills (disable-model-invocation, e.g. grill-me) are left out of
-  # this list by design; they are checked as files below.
+  # this list by design; test their actual prompt expansion below.
   local s seen=0 miss=""
   for s in setup-a-project ui-design browser-tools orchestration check-full-setup grilling tdd playwright-cli socratic-tutor frontend-design; do
     if grep -q -- "$s" "$HOME/prompt.out"; then seen=$((seen+1)); else miss+=" $s"; fi
   done
   if [[ -z $miss ]]; then ok "the Codex model sees all $seen sample skills (ours and third-party)"; else bad "the Codex model is missing skills:$miss"; fi
-  miss=""
-  for s in grill-me to-spec to-tickets implement-spec handoff create-verification-skill maintain-verification-skill; do
-    [[ -n $(find "$HOME/.codex/plugins" -path "*/$s/SKILL.md" 2>/dev/null) ]] || miss+=" $s"; done
-  if [[ -z $miss ]]; then ok "user-only skills (grill-me, to-spec, create-verification-skill…) are installed for \$name"; else bad "user-only skills missing:$miss"; fi
+  if python3 -I /e2e/codex-commands.py /README.md; then ok "README commands load their skills in Codex"
+  else bad "Codex command expansion"; fi
+  mkdir -p "$HOME/.agents/skills/grill-me"
+  touch "$HOME/.agents/skills/grill-me/SKILL.md"
+  doctor codex --codex --quick
+  has_line "Codex sees the personal and plugin copies" "$HOME/check.out" "^warn${T}duplicates${T}skills${T}.*grill-me"
+  no_line "Codex-only check skips Claude" "$HOME/check.out" "^fix${T}claude${T}"
   codex mcp list --json > "$HOME/mcp.json" 2>&1
   has_line "Codex loads ewen-skills' Context7 server, waiting for its login" "$HOME/mcp.json" '"context7"'
   no_line "Codex has no Playwright server from ewen-skills" "$HOME/mcp.json" '"playwright"'
@@ -108,6 +111,11 @@ s_keep() {
   printf -- '---\nname: grill-me\ndescription: my own grilling\n---\nAsk hard questions.\n' > "$HOME/.claude/skills/grill-me/SKILL.md"
   claude mcp add -s user --transport http context7 https://mcp.context7.com/mcp > /dev/null 2>&1
   claude plugin install ewen-skills --marketplace "$URL#$BR" > "$HOME/install.out" 2>&1
+  if ! grep -q '^mattpocock-skills ok$' < <(claude_plugins); then
+    bad "Claude dependency installation failed before the duplicate check"
+    show "$HOME/install.out"
+    return
+  fi
   doctor claude --quick
   has_line "doctor: sees their Context7 next to ours" "$HOME/check.out" "^warn${T}mcp${T}claude:context7-twice"
   has_line "doctor: sees grill-me twice" "$HOME/check.out" "^warn${T}duplicates${T}skills${T}.*grill-me"

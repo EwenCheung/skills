@@ -196,6 +196,7 @@ def pinned_skills(p):
                 errors.append(f"{p['name']}: lists skill {s}, which is not at the pinned commit")
     return {d.rsplit("/", 1)[-1] for d in dirs}
 known, offline = set(skills) | BUILT_IN, False
+qualified = {"ewen-skills:" + name for name in skills}
 for p in catalog["plugins"]:
     if isinstance(p["source"], str):
         continue
@@ -203,6 +204,8 @@ for p in catalog["plugins"]:
     if found is None:
         offline = True; break
     known |= found
+    if p["name"] not in APPROVED_CLAUDE_ONLY:
+        qualified.update(p["name"] + ":" + name for name in found)
 if offline:
     print("skip rule 14 (skill commands exist): a pinned plugin could not be fetched (offline?)")
 else:
@@ -210,8 +213,8 @@ else:
              *root.glob("plugins/*/skills/*/SKILL.md"), *root.glob("plugins/*/skills/*/references/*.md")]
     for f in sorted(texts):
         for n, line in enumerate(f.read_text().splitlines(), 1):
-            for cmd in re.findall(r"`\\?[/$]([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?=[` ])", line):
-                if cmd not in known:
+            for prefix, cmd in re.findall(r"`\\?([/$])([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?=[` ])", line):
+                if cmd not in (qualified if prefix == "$" else known):
                     errors.append(f"{f.relative_to(root)}:{n}: names the skill command {cmd}, which no plugin ships at its pin")
 
 if errors:

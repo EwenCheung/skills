@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-local-spec
+expected_outcome: |
+  Builds sequentially on one branch, completing A and B before C, without delegating edits or asking for implement-spec. Tests and records each ticket, drives the result, and leaves local evidence and handover without pushing, requesting extra permissions or opening a PR.

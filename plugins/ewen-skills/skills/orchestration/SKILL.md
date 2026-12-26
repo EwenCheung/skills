@@ -1,6 +1,6 @@
 ---
 name: orchestration
-description: How the lead hands work to other agents and checks it, with or without the Herdr App. The lead's role (coordinate, never edit product code), what to ask the user first, triage of messages while work runs, deadline mode; starting workers as Claude Code background subagents in their own worktree, or as Claude or Codex terminals in the Herdr App; a full brief; model, effort and Claude-vs-Codex routing with a quota fallback; watching, redirecting and checking workers; building a whole spec with one worker per ticket; having the other model family verify a change by driving the real app; big research in parallel. Use it whenever you are about to start, brief, watch, redirect or clean up another agent, split work across agents, build a spec's tickets, get a cross-check or second opinion, or run big research, even if the user just says "get a worker on it", "do these in parallel" or "have Codex check this".
+description: How the lead hands work to other agents and checks it, with or without the Herdr App. The lead's role (coordinate, never edit product code), what to ask the user first, triage of messages while work runs, deadline mode; starting workers as Claude Code background subagents in their own worktree, or as Claude or Codex terminals in the Herdr App; a full brief; model, effort and Claude-vs-Codex routing with a quota fallback; watching, redirecting and checking workers; building approved tickets with workers or sequentially in Codex; having the other model family verify a change by driving the real app; big research in parallel. Use it whenever you are about to start, brief, watch, redirect or clean up another agent, split work across agents, build a spec's tickets, get a cross-check or second opinion, or run big research, even if the user just says "get a worker on it", "do these in parallel" or "have Codex check this".
 ---
 
 # Orchestration
@@ -13,16 +13,18 @@ You are the **lead**, a coordinator, whenever you can start workers in a worktre
 | The Herdr App, either tool | Claude or Codex terminals the user can watch in a `workers` tab: [references/herdr.md](references/herdr.md) |
 | Codex without Herdr | None that build: Codex subagents share your folder (tested). Build it yourself on a branch, with the same checks; give subagents only read-only jobs (research angles, a review) |
 
-**If you are Codex:** your sandbox blocks `gh`, `git commit` and a nested `codex` or `claude` (no network; `.git`, `.codex/` and `.agents/` read-only). Request each outside the sandbox.
+**In Codex**, check the active permissions. A sandbox can block the network, Git writes, `.agents/` or nested CLIs. Request only the access actually missing when supported. If unavailable, explain the blocked step and continue safe local work.
 
 ## The lead
 
-- You restate, plan, brief, watch, verify and report. **Workers change product code**, each in its own git worktree, even a one-line fix: that keeps you free for the user and every change reviewable.
+For local-only work use local tickets, skip all remote operations and end with a tested local branch. Without Git work in place without worktrees or commits. These constraints apply to deadlines and verification too.
+
+- You restate, plan, brief, watch, verify and report. **Workers change product code**, each in its own git worktree, even a one-line fix when isolated workers are available: that keeps you free for the user and every change reviewable.
 - You may read, run checks, review diffs, merge clean worker branches into the feature branch, open PRs, and keep AGENTS.md, HANDOVER.md and the briefs current.
-- Start a clear task now and say in one line what is running. Ask first only for a decision the user hasn't made that is expensive to reverse (scope, product behaviour, anything public or costly): once, with your recommendation, so "ok" is enough. Work on an unmerged branch is cheap to reverse: start it on your picks, list them, and settle them before it reaches main.
+- Start a clear task now and say in one line what is running. Ask first only for a decision the user hasn't made that is expensive to reverse (scope, product behaviour, personal data, anything public or costly): once, with your recommendation, so "ok" is enough. Work on an unmerged branch is cheap to reverse: start it on your picks, list them, and settle them before it reaches main.
 - **Triage** each message that arrives while work runs. A change to the current task: apply it and tell the affected worker (and the brief file). A new idea: one line under `## Ideas` in HANDOVER.md, raised at the next break. A clear new task: a worker, if a slot is free. "Stop" or urgent: interrupt at once.
 - **Deadline mode** (a deadline in AGENTS.md or from the user): clear tasks start at once, one smoke test of the main path replaces full test-first, the other family verifies only risky work, and you merge once the checks pass.
-- Risky work (auth, payments, deleting data, migrations, public APIs) or a large PR: the other model family verifies it (More, below).
+- Risky work of any size (auth, payments, personal data, deleting data, migrations, public APIs) or a large PR: the other model family verifies it (More, below).
 
 **If you are a worker** (started with a brief): restate its goal in your first lines and carry on, listing any guesses in your report; work only in the folder it names; prove it empirically; report as it says. Leading, triage and starting agents are the lead's.
 
@@ -36,14 +38,14 @@ Background: <what exists, what is decided, what was tried and failed. Pointers, 
 Task: <what to build, fix or find>
 Done when: <a check that can fail: a command, a test, a flow in the running app>
 Prove it empirically: <the evidence to return: commands with output, a test that went red then green, the verify skill's artifacts>. Save screenshots, logs and other files in <project>/.work/<task>/.
-Limits: <the worktree, what is out of scope, the dev-server port>
+Limits: <worktree, scope, port>. Pause before external submissions, payments, messages or uploads. Report to the lead for user approval.
 Long run: keep a decision log at <path>.
 Report: work alone, starting no other agents. When done, at most 10 lines: what changed, the evidence, open questions. Then stop.
 ```
 
-**Building code (a ticket or a small feature):** test-first, then code-review. A Herdr worker gets it by its launch prompt: `/implement <ticket or feature>` (Claude) or `$implement <ticket or feature>` (Codex), then "Read $B first." A subagent can't type a command, so its brief says: "Build test-first with the tdd skill, then run the code-review skill, fix what it finds, and commit." In deadline mode, skip both: the brief asks for one smoke test of the main path.
+**Building code (a ticket or a small feature):** test-first, then code-review. A Herdr worker gets it by its launch prompt: `/implement <ticket or feature>` (Claude) or `$mattpocock-skills:implement <ticket or feature>` (Codex), then "Read $B first." A subagent can't type a command, so its brief says: "Build test-first with the tdd skill, then run the code-review skill, fix what it finds, and commit." In deadline mode, skip both: the brief asks for one smoke test of the main path.
 
-**Folder:** git must ignore `.work/`, `.claude/worktrees/` and `.codex/worktrees/` (opening setup, rule 12). Copy `.env*` files into a new worktree when they exist; the brief says to install dependencies first. Test runners don't read `.gitignore`: vitest ran the worktree copies' tests too (tested). When the test count grows after the first worktree, tell the user and offer to exclude both folders in the runner's config. Read-only workers use the repo as is. A folder without git: a new folder of its own.
+**Folder:** git must ignore `.work/`, `.claude/worktrees/` and `.codex/worktrees/` (opening setup, rule 12). Copy only needed, ignored development settings into an isolated worktree after checking for shared services and secrets. Do not expose values or copy production credentials. The brief says to install dependencies first. Test runners don't read `.gitignore`: vitest ran the worktree copies' tests too (tested). When the test count grows after the first worktree, tell the user and offer to exclude both folders in the runner's config. Read-only workers use the repo as is.
 
 ## Start a worker in Claude Code
 
@@ -97,7 +99,7 @@ Without Herdr, workers are your own family; the routing table applies in Herdr, 
 
 - Workers in the Herdr App (layout, launch lines, Codex workers' sandbox): [references/herdr.md](references/herdr.md).
 - Verify a change with the other family (risky work, a large PR, or the user asks for a cross-check): [references/verify-by-other-family.md](references/verify-by-other-family.md).
-- Build a whole spec, one worker per ticket: [references/build-a-spec.md](references/build-a-spec.md).
+- Build approved tickets, including local-only and Codex without Herdr: [references/build-a-spec.md](references/build-a-spec.md).
 - Big research with 2–4 workers: [references/big-research.md](references/big-research.md).
 
 ## Clean up

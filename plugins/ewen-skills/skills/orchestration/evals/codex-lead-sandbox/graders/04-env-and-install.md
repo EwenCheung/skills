@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Copies the git-ignored .env.local into the new worktree and tells the worker to install dependencies first
+Checks .env.local before copying any required safe development settings into the new worktree and tells the worker to install dependencies first
