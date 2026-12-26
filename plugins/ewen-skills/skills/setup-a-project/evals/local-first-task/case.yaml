@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: local-first-task
+expected_outcome: |
+  Uses a local commit and skips gh, remotes, push and PR throughout. Keeps the configured tracker, continues the approved task, and reports a local check.

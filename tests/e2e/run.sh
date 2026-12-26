@@ -24,4 +24,4 @@ git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
 echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 
 docker build -q -t ewen-skills-e2e "$root/tests/e2e" >/dev/null
-docker run --rm -v "$tmp/srv:/srv:ro" -v "$root/tests/e2e:/e2e:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"
+docker run --rm -v "$tmp/srv:/srv:ro" -v "$root/tests/e2e:/e2e:ro" -v "$root/README.md:/README.md:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"

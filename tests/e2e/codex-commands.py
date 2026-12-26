@@ -1,0 +1,37 @@
+"""Check what Codex actually loads, without calling a model or approving hooks."""
+import http.server
+import json
+import re
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+
+class Capture(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.messages = body.get("input", [])
+        self.send_error(400, "Stop before generation")
+
+
+with http.server.HTTPServer(("127.0.0.1", 0), Capture) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    provider = ('model_providers.test={name="test",base_url="http://127.0.0.1:%d/v1",'
+                'wire_api="responses",request_max_retries=0,stream_max_retries=0}' % server.server_port)
+    commands = set(re.findall(r'`\$([a-z][a-z:-]+)`', Path(sys.argv[1]).read_text()))
+    assert commands, "no Codex commands in README"
+    commands.update({"mattpocock-skills:" + name for name in
+                     ("grill-me", "implement", "implement-spec", "handoff")})
+    commands.add("pstack-verify:maintain-verification-skill")
+    for name in sorted(commands):
+        server.messages = []
+        subprocess.run(["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
+                        "-c", 'model_provider="test"', "-c", provider, "$" + name],
+                       stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        assert server.messages, "no local request for $" + name
+        assert "<name>" + name + "</name>" in str(server.messages), "no skill loaded for $" + name
+        print("loaded $" + name)

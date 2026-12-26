@@ -7,9 +7,9 @@ Each section matches an `ID` printed by `scripts/check.sh`. Show the user the co
 
 | ID | Fix |
 |---|---|
-| `git`, `gh`, `node`, `npx`, `python3` | macOS: `brew install git gh node python` (Homebrew: https://brew.sh). Linux (Debian/Ubuntu): `sudo apt-get install -y git gh nodejs npm python3` |
+| `git`, `gh`, `node`, `npx`, `python3` | Install only missing packages for the task. macOS uses `brew install` with git, node or python. Debian/Ubuntu uses `sudo apt-get install` with git, nodejs, npm or python3. Add gh only for GitHub |
 | `node-version` | Node 20 or newer: `brew upgrade node`, or `nvm install 22` |
-| `git-identity` | User runs: `git config --global user.name "Their Name"` and `git config --global user.email "their@email"` |
+| `git-identity` | User runs: `git config user.name "Their Name"` and `git config user.email "their@email"` |
 | `gh-auth` | User runs: `gh auth login` (GitHub.com, HTTPS, browser login) |
 | `python3-toml` | `brew install python` (Python 3.13+; macOS's own Python 3.9 can't read TOML). Open a new terminal and check again |
 | `playwright-cli` | `npm install -g @playwright/cli@0.1.25` (this exact version: it matches the playwright-cli skill we ship) |
@@ -32,7 +32,7 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 | ID | Fix |
 |---|---|
 | `installed` | `brew install codex` (or `npm install -g @openai/codex`; keep only one) |
-| `binary` | Several codex installs on PATH: keep the Homebrew one. For an npm copy: `npm uninstall -g @openai/codex` (with the Node version that owns it). Re-check with `which -a codex` |
+| `binary` | Check `which -a codex` and the active version. An app-bundled binary can coexist with a CLI. Leave them installed unless a concrete conflict is confirmed and the user chooses a change |
 | `marketplace` | `codex plugin marketplace add EwenCheung/skills` |
 | `plugins-missing` | One step: `for p in <missing names>; do codex plugin add "$p@ewen-skills"; done` |
 | `plugin:<name>` turned off | `codex plugin add <name>@ewen-skills` again |
@@ -58,7 +58,7 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 
 | ID | Fix |
 |---|---|
-| `skills` | Theirs wins: leave it; theirs and ours both load, and the user picks. To keep only ours, move their copy away: `mv ~/.claude/skills/<name> ~/agent-setup-backup-manual/` (or `~/.codex/skills/<name>`, `~/.agents/skills/<name>`) |
+| `skills` | Keep both copies and prefer the personal one. Show the plugin-qualified name if the user wants that copy. Never move or delete a personal skill during setup |
 
 ## MCP server (Context7 comes with ewen-skills)
 

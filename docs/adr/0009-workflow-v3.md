@@ -1,6 +1,6 @@
 # 0009. Workflow v3: Matt Pocock's chain, sized process, empirical verification
 
-Date: 2026-12-08 · Status: accepted · Partly supersedes [0007](0007-lead-workflow-is-always-on.md) (the lead for every task in every folder) and [0002](0002-claude-vs-codex-routing.md) (cross-check by review)
+Date: 2026-12-08 · Status: partially superseded by [0014](0014-first-project.md) for project tracking and local delivery · Partly supersedes [0007](0007-lead-workflow-is-always-on.md) (the lead for every task in every folder) and [0002](0002-claude-vs-codex-routing.md) (cross-check by review)
 
 ## Context
 An audit of all skills (14 issues) and Ewen's answers, plus ideas from Lauren Tan (poteto, pstack): restate the goal before working, be empirical, fix root causes, verification over adversarial review ("I saw a problem here", not "I think this is bad"). The old setup made the lead hand even a photo-renaming script to a worker, and reviewed work by reading diffs.

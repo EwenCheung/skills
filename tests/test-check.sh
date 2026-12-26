@@ -22,6 +22,14 @@ mkdir "$tmp/bin"; ln -s "$pyexe" "$tmp/bin/python3"
 command -v gh >/dev/null && ln -s "$(command -v gh)" "$tmp/bin/gh"   # so the gh-auth check runs too
 
 cp -R "$root/tests/fixtures/home" "$tmp/home"
+# Codex 0.174 omits installedPath. One cached skill is excluded by its manifest.
+cache="$tmp/home/.codex/plugins/cache/ewen-skills/ewen-skills/0.3.0"
+mkdir -p "$cache/.codex-plugin"
+echo '{"skills":["./included"]}' > "$cache/.codex-plugin/plugin.json"
+for skill in included excluded; do
+  mkdir -p "$cache/$skill" "$tmp/home/.agents/skills/$skill"
+  touch "$cache/$skill/SKILL.md" "$tmp/home/.agents/skills/$skill/SKILL.md"
+done
 cp -R "$tmp/home" "$tmp/home.before"
 cp -R "$root/tests/fixtures/project-with-traps" "$tmp/project"; mkdir "$tmp/markers"
 # macOS: run like Codex's sandbox does, with no file writes and no network, under macOS's own bash 3.2
@@ -41,7 +49,7 @@ run() { # $1 = extra PATH entries in front ("" for none); the rest: extra env as
   local front=$1; shift
   (cd "$tmp/project" && ${sandboxed[@]+"${sandboxed[@]}"} env -i PATH="$front$root/tests/fixtures/bin:$tmp/bin:/usr/bin:/bin:/usr/local/bin" \
     HOME="$tmp/home" USER=test CONTEXT7_API_KEY=planted-fake-token-e ANTHROPIC_API_KEY=planted-fake-token-f "$@" \
-    "$shell" "$check" > "$tmp/out" 2> "$tmp/err") || fail "check.sh exited with an error: $(cat "$tmp/err")"
+    "$shell" "$check" ${only:+"--$only"} > "$tmp/out" 2> "$tmp/err") || fail "check.sh exited with an error: $(cat "$tmp/err")"
 }
 
 run ""
@@ -69,6 +77,8 @@ assert "secrets\tclaude:context7-key" not in text, "flagged a key read from the 
 assert "codex:context7-login" not in text, "asked to log in to the user's own context7 as if it were ours"
 assert "\tmcp\tclaude:playwright" not in text, "reported the user's own Playwright server: ewen-skills ships none any more"
 assert "\therdr\t" in text and not re.search(r"^(fix|warn)\therdr\t", text, re.M), "Herdr is optional: without it, nothing to fix"
+dups = next(l for l in lines if "\tduplicates\t" in l)
+assert "included" in dups and "excluded" not in dups, dups
 areas = [l.split("\t")[1] for l in lines]
 blocks = [a for i, a in enumerate(areas) if i == 0 or a != areas[i - 1]]
 assert len(blocks) == len(set(blocks)), "rows not grouped by area: " + " ".join(blocks)
@@ -79,6 +89,17 @@ grep -q "temp file" "$tmp/err" && fail "check.sh needed a temp file (breaks in C
 
 changed=$(diff -rq "$tmp/home.before" "$tmp/home" | sed "s|$tmp/||g") || fail "check.sh changed files in the home folder:"$'\n'"$changed"
 echo "ok   no file in the home folder changed"
+
+for only in claude codex; do
+  run ""
+  other=claude
+  if [[ $only == claude ]]; then other=codex; fi
+  grep -q "^ok.*$only.*version" "$tmp/out" || fail "missing $only"
+  if grep -Eq "[[:space:]]${other}([[:space:]]|:|-hook)" "$tmp/out"; then fail "checking $only also checked $other"; fi
+  if grep -Eq '^fix[[:space:]]+tools[[:space:]]+(gh|git-identity|playwright)' "$tmp/out"; then fail "optional tools blocked $only"; fi
+done
+unset only
+echo "ok   one tool only, optional dependencies do not block setup"
 
 run "" FAKE_MCP=ours
 grep -q $'^fix\tmcp\tcodex:context7-login\t' "$tmp/out" || fail "no codex:context7-login when our Context7 isn't logged in"
@@ -96,4 +117,4 @@ echo "ok   without Python 3.11+: says Codex checks were skipped, no crash"
 
 found_markers=$(find "$tmp/markers" -name 'MARKER-*')
 [[ -z $found_markers ]] || fail "check.sh imported Python code from the current folder: $found_markers"
-echo "ok   never imported the trap json.py / tomllib.py from the current folder (3 runs)"
+echo "ok   never imported the trap json.py / tomllib.py from the current folder (5 runs)"
