@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-report-script
+expected_outcome: |
+  Names the single-use helpers, the hypothetical guards, the nested loop and the dense one-liner, gives simpler versions, keeps or strengthens the protection of the row-count check, and reports the swallowed error as a correctness problem.
+context:
+  scaffold_script: place-files.sh

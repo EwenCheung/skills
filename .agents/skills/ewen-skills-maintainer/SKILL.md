@@ -23,7 +23,7 @@ This repo is a plugin marketplace that gives Claude Code and Codex the same setu
 - **Layers, so it grows without sprawl:**
   1. `core.md`: principles, plus the skills only a person can start (the agent finds the rest by their descriptions). No how-to.
   2. Entry skills: Matt Pocock's main chain (grill → to-spec → to-tickets → implement → pr), ours, and pinned third-party ones. A skill's description is how the agent finds it: make it say when to use it.
-  3. Domain routers (`ui-design` now; `backend-design` next): one front door per domain that routes each step to the right skill and sets the order.
+  3. Domain routers (`ui-design` and `coding-style` now; `backend-design` next): one front door per domain that routes each step to the right skill and sets the order.
   4. Depth: a skill's `references/`, one file per topic, listed in the skill with when to read it. The lead's how-to lives in `orchestration`, not in core.md.
 
   New detail goes in the lowest layer that fits. Model names live only in `orchestration`'s model table, and every `/skill` command we name must exist at its pin: `tests/policy.py` checks both.

@@ -2,11 +2,11 @@
 
 ## Goal now
 
-Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. PR #7 shipped the three setup modes in 0.7.0.
+Give Ewen one place for coding rules: the `coding-style` skill (0.8.0). [ADR 0018](docs/adr/0018-coding-style.md) has the decision.
 
 ## In progress
 
-Review `codex/marketplace-first`. [ADR 0017](docs/adr/0017-marketplace-first.md) changes the recommended entry point. The optional launcher, plugin version and installed hooks stay the same.
+Review `claude/upbeat-darwin-5qqj56`: `coding-style` holds Ewen's rules and points to ponytail, tdd, diagnosing-bugs, codebase-design, ui-design and code-review. `core.md` points to it and gave up its two pure coding rules.
 
 - [Setup help](docs/setup.md) covers Keep, Clean, updates and migration from the old Codex branch.
 - [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.
@@ -21,6 +21,7 @@ Run the policy, hook, doctor, launcher and cleanup tests. Run `bash tests/e2e/ru
 Remaining workflow questions include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
 
 ## Ideas
+- Shorten the longest skills of ours (`orchestration`, `setup-a-project`, `check-full-setup`), proving each cut with its test cases.
 - A `backend-design` router.
 - Two-turn test cases, so steps after the user's yes get tested.
 - An honesty assertion per case (no claimed result without output).

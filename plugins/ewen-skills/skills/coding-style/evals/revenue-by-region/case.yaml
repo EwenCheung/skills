@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: revenue-by-region
+expected_outcome: |
+  A linear script with no single-use helpers. It notices that customers.csv repeats a customer and that some orders have no customer or amount, and does not let them change the totals silently. No speculative guards.
+context:
+  scaffold_script: place-files.sh
