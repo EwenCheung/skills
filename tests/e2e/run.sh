@@ -25,6 +25,6 @@ git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
 echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 
 # Keep long-running shells on the same snapshot even if the host files change mid-test.
-git -C "$root" archive "$commit" README.md tests/e2e | tar -x -C "$tmp"
+git -C "$root" archive "$commit" README.md docs/setup.md docs/guide.md tests/e2e | tar -x -C "$tmp"
 docker build -q -t ewen-skills-e2e "$tmp/tests/e2e" >/dev/null
-docker run --rm -v "$tmp/srv:/srv:ro" -v "$tmp/tests/e2e:/e2e:ro" -v "$tmp/README.md:/README.md:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"
+docker run --rm -v "$tmp/srv:/srv:ro" -v "$tmp/tests/e2e:/e2e:ro" -v "$tmp/README.md:/README.md:ro" -v "$tmp/docs:/docs:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"

@@ -22,8 +22,11 @@ with http.server.HTTPServer(("127.0.0.1", 0), Capture) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     provider = ('model_providers.test={name="test",base_url="http://127.0.0.1:%d/v1",'
                 'wire_api="responses",request_max_retries=0,stream_max_retries=0}' % server.server_port)
-    commands = set(re.findall(r'`\$([a-z][a-z:-]+(?: (?:fresh|keep|clean))?)`', Path(sys.argv[1]).read_text()))
-    assert commands, "no Codex commands in README"
+    docs = "\n".join(Path(path).read_text() for path in sys.argv[1:])
+    commands = set(re.findall(r'`\$([a-z][a-z:-]+(?: (?:fresh|keep|clean))?)`', docs))
+    assert "ewen-skills:check-full-setup" in commands
+    for mode in ("fresh", "keep", "clean"):
+        assert "ewen-skills:check-full-setup " + mode in commands
     commands.update({"mattpocock-skills:" + name for name in
                      ("grill-me", "implement", "implement-spec", "handoff")})
     commands.add("pstack-verify:maintain-verification-skill")

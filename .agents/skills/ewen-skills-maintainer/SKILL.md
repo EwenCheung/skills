@@ -64,7 +64,7 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 **A. Edit one of our skills or core.md**
 1. Use the **skill-creator** skill, always (Ewen's rule): edit, update `evals/`, run them against the old version, review. It is a maintainer tool, not part of the user install: get it from Anthropic's `claude-plugins-official` marketplace. Keep the workspace at the repo root as `<name>-workspace/` (git-ignored): the session scratchpad is wiped after a few days.
 2. Raise `version` in `plugins/ewen-skills/.claude-plugin/plugin.json`: Claude ignores a changed plugin with the same version. CI checks it.
-3. Purpose or trigger changed: its description, the router's line, and README.md's tables.
+3. Purpose or trigger changed: its description, the router's line, and the examples in docs/guide.md.
 4. What runs changed (a script, a command, a file it writes): its SECURITY.md row.
 5. core.md or a hook changed: tell Ewen Codex asks to approve the hook again after the update.
 
@@ -74,13 +74,13 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 3. Review at that commit (method in `docs/security/third-party-review.md`): read every hook, script and command line by line; skim each SKILL.md for network calls, writes outside the project, or requests for secrets.
 4. Record: a pins row and a section in the review record; a row in SECURITY.md's third-party table. CI fails without both.
 5. Bundle and doctor: add it to `ewen-skills`' `dependencies`, and to `ALL` in `check.sh` (`CLAUDE_ONLY` only for an approved exception). Policy fails if they disagree with the catalog.
-6. README.md's plugin table (and "A typical day" if users should know it). A core.md row only if a person must start it.
+6. The plugin table in docs/guide.md and totals in README.md and docs/setup.md. A core.md row only if a person must start it.
 7. Prove it in both tools through the catalog (Step 3). Running the skill directly proves nothing about installing it.
 
 **C. Create a skill or a router of ours**
 1. skill-creator, in `plugins/ewen-skills/skills/<name>/`, with `evals/`.
 2. Make it reachable: a description that says when to use it (a user-only skill: a core.md row too).
-3. A SECURITY.md row (every skill of ours has one), README.md's tables, the plugin version.
+3. A SECURITY.md row (every skill of ours has one), the examples in docs/guide.md, the plugin version.
 4. A router: a route table (the ask → the steps, naming existing skills), a few cross-cutting rules, and a `## Deeper guidance` list of `references/` files. It routes; it doesn't repeat what the routed skills say.
 
 **D. Remove a skill or plugin**

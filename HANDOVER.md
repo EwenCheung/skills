@@ -2,32 +2,23 @@
 
 ## Goal now
 
-Release ewen-skills 0.7.0. Users should reach their first working chat through [one guided path](README.md#install), including from an old Codex install.
-
-## Done
-
-- PR #6 merged. The scoped doctor and branch migration remain available.
-- [ADR 0016](docs/adr/0016-setup-modes.md) defines Fresh, Keep and Clean. The guide asks once, the chat takes over and the user chooses any removals.
-- Clean previews user-level plugin overlap and retired rules. Backups are private and scoped to selected IDs. Keep protects shared Context7 URLs.
-
-## Verification
-
-- Run `python3 -I tests/test-setup.py` and `python3 -I tests/test-clean.py` with the hook, doctor and policy checks.
-- Docker scenarios `guide` and `migrate` exercise the launcher and recovery in disposable homes. CLI prompt capture stops before model generation.
-- Live approval of hooks, OAuth and the full conversational setup remain interactive checks.
+Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. PR #7 shipped the three setup modes in 0.7.0.
 
 ## In progress
 
-Review `codex/setup-modes` against main. No user installations were modified during development.
+Review `codex/marketplace-first`. [ADR 0017](docs/adr/0017-marketplace-first.md) changes the recommended entry point. The optional launcher, plugin version and installed hooks stay the same.
+
+- [Setup help](docs/setup.md) covers Keep, Clean, updates and migration from the old Codex branch.
+- [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.
+- [Contributor notes](CONTRIBUTING.md) cover repository maintenance.
+
+## Verification
+
+Run the policy, hook, doctor, launcher and cleanup tests. Run `bash tests/e2e/run.sh claude codex migrate` for disposable installs and migration. CLI prompt checks stop before generation. A person still needs to review hooks, complete browser sign-in and try the first project in a live chat.
 
 ## Next
 
-1. After merge, test from the README in a new Terminal. For an existing setup confirm that the user can decline every cleanup action.
-2. Remaining workflow questions include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
-
-## Open decisions
-
-None for this release.
+Remaining workflow questions include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
 
 ## Ideas
 - A `backend-design` router.
