@@ -189,6 +189,10 @@ s_migrate() {
   git clone -q -b "$BR" "$URL" "$HOME/current"
   bash "$HOME/current/plugins/ewen-skills/skills/check-full-setup/scripts/check.sh" --codex --quick > check.out
   has_line "new doctor directs old users to migration" check.out "^fix${T}codex${T}legacy-branch"
+  # Route the guide to the disposable git server instead of the public repository.
+  sed -i "s|^REPO = .*|REPO = '$u'|" "$HOME/current/setup.py"
+  printf '2\n3\nn\n' | python3 -I "$HOME/current/setup.py" > preview.out
+  has_line "guide identifies the pinned branch before consent" preview.out "Switch the old Codex registration"
   # Run the documented block inside this disposable container, substituting only the Git server.
   sed -n '/^codex plugin marketplace remove ewen-skills/,/^codex plugin add ewen-skills@ewen-skills/p' /README.md |
     sed "s|EwenCheung/skills|$u|g" > migrate.sh
@@ -202,6 +206,13 @@ s_migrate() {
   script=$(find "$HOME/.codex/plugins/cache/ewen-skills/ewen-skills" -path '*/check-full-setup/scripts/check.sh' -print -quit)
   bash "$script" --codex --quick > check.out
   has_line "old opening rules reported" check.out "^warn${T}codex${T}leftover:working-with-agent"
+  local clean backup
+  clean="$(dirname "$script")/cleanup.py"
+  python3 -I "$clean" codex > preview.out
+  has_line "Clean previews the old hook" preview.out "review.*working-with-agent@ewen-skills"
+  backup=$(python3 -I "$clean" codex --backup working-with-agent@ewen-skills check-full-setup@ewen-skills)
+  if [[ -f $backup/plugins.json && -d $backup/cache/ewen-skills/working-with-agent ]]; then ok "selected plugins backed up"
+  else bad "incomplete backup"; kill "$srv"; return; fi
   missing=$(awk -F'\t' '$3=="plugins-missing" {print $4}' check.out)
   for p in $missing; do codex plugin add "$p@ewen-skills" >> migrate.out 2>&1; done
   for p in working-with-agent check-full-setup; do codex plugin remove "$p@ewen-skills" >> migrate.out 2>&1; done
@@ -209,6 +220,46 @@ s_migrate() {
   if [[ $(grep -c "^ok${T}codex${T}plugin:" check.out) == 8 ]]; then ok "all eight Codex plugins enabled"
   else bad "incomplete migrated install"; show check.out; fi
   no_line "no retired rules or missing plugins" check.out "leftover:|plugins-missing|plugin-list"
+  printf '2\n2\nn\n' | python3 -I "$HOME/current/setup.py" > resume.out
+  has_line "guide resumes without reinstalling" resume.out 'Already installed'
+  has_line "guide passes Keep into chat" resume.out 'check-full-setup keep'
+  # Simulate a user requesting restoration of exactly one retired plugin.
+  cp -R "$backup/cache/ewen-skills/working-with-agent" "$HOME/.codex/plugins/cache/ewen-skills/"
+  python3 -I -c '
+import json, sys
+pid = "working-with-agent@ewen-skills"
+record = json.load(open(sys.argv[1]))["plugins"][pid]
+assert record["enabled"] is True
+print("\n[plugins." + json.dumps(pid) + "]\nenabled = true")
+' "$backup/plugins.json" >> "$HOME/.codex/config.toml"
+  python3 -I "$clean" codex > restored.out
+  has_line "backup restores selected retired registration and code" restored.out "review.*working-with-agent@ewen-skills"
+  no_line "unselected retired plugin stays removed" restored.out "check-full-setup@ewen-skills"
+  kill "$srv"
+}
+
+s_guide() {
+  fresh "Guide installs both CLIs and migrates the old Codex branch"
+  local u=http://127.0.0.1:8768/skills.git srv
+  mkdir -p "$HOME/srv" "$HOME/.codex"
+  git clone -q --bare /srv/skills.git "$HOME/srv/skills.git"
+  git -C "$HOME/srv/skills.git" update-ref refs/heads/main "refs/heads/$BR"
+  python3 -I /e2e/git-http.py "$HOME/srv" 8768 & srv=$!
+  for _ in $(seq 20); do git ls-remote "$u" >/dev/null 2>&1 && break; sleep 0.5; done
+  git clone -q --depth 1 "$u" guide
+  sed -i "s|^REPO = .*|REPO = '$u'|" guide/setup.py
+  printf '1\n1\ny\nn\n' | python3 -I guide/setup.py > start.out 2>&1
+  has_line "Claude guide reaches Fresh chat" start.out "/check-full-setup fresh"
+  printf '2\n1\ny\nn\n' | python3 -I guide/setup.py > start.out 2>&1
+  has_line "Codex guide reaches Fresh chat" start.out "ewen-skills:check-full-setup fresh"
+  fresh "Old Codex marketplace in another disposable home"
+  mkdir -p "$HOME/.codex"
+  git clone -q --depth 1 "$u" guide
+  sed -i "s|^REPO = .*|REPO = '$u'|" guide/setup.py
+  codex plugin marketplace add "$u" --ref feat/project-1-marketplace > old.out 2>&1 || bad "guide migration fixture"
+  printf '2\n3\ny\nn\n' | python3 -I guide/setup.py > clean.out 2>&1
+  has_line "Codex guide migrates before Clean preview" clean.out "ewen-skills:check-full-setup clean"
+  has_line "Codex guide explains migration" clean.out "Switch the old Codex registration"
   kill "$srv"
 }
 
@@ -221,7 +272,7 @@ s_browser() {
   has_line "doctor: a browser for it is installed" "$HOME/check.out" "^ok${T}tools${T}playwright-browser"
 }
 
-for s in "${@:-claude codex skills keep update migrate browser}"; do
+for s in "${@:-claude codex skills keep update migrate guide browser}"; do
   for one in $s; do "s_$one"; done
 done
 echo; echo "$pass passed, $failed failed"

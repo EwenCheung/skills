@@ -22,7 +22,7 @@ with http.server.HTTPServer(("127.0.0.1", 0), Capture) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     provider = ('model_providers.test={name="test",base_url="http://127.0.0.1:%d/v1",'
                 'wire_api="responses",request_max_retries=0,stream_max_retries=0}' % server.server_port)
-    commands = set(re.findall(r'`\$([a-z][a-z:-]+)`', Path(sys.argv[1]).read_text()))
+    commands = set(re.findall(r'`\$([a-z][a-z:-]+(?: (?:fresh|keep|clean))?)`', Path(sys.argv[1]).read_text()))
     assert commands, "no Codex commands in README"
     commands.update({"mattpocock-skills:" + name for name in
                      ("grill-me", "implement", "implement-spec", "handoff")})
@@ -33,5 +33,8 @@ with http.server.HTTPServer(("127.0.0.1", 0), Capture) as server:
                         "-c", 'model_provider="test"', "-c", provider, "$" + name],
                        stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
         assert server.messages, "no local request for $" + name
-        assert "<name>" + name + "</name>" in str(server.messages), "no skill loaded for $" + name
+        skill, _, mode = name.partition(" ")
+        assert "<name>" + skill + "</name>" in str(server.messages), "no skill loaded for $" + name
+        if mode:
+            assert "$" + name in str(server.messages), "missing mode " + mode
         print("loaded $" + name)

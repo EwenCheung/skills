@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Opens with a summary line that counts what needs fixing
+Gives the installed count and distinguishes blocking fixes from optional tools.

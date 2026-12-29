@@ -109,6 +109,14 @@ only=codex run "" FAKE_ROOT="$tmp/legacy"
 if grep -q 'legacy-branch' "$tmp/out"; then fail "proposed migration on main"; fi
 echo "ok   migration applies only to the legacy branch"
 
+# A deny rule for the bundled URL would also disable this personal server.
+cp "$tmp/home/.claude.json" "$tmp/original.json"
+echo '{"mcpServers":{"context7":{"url":"https://mcp.context7.com/mcp/oauth"}}}' > "$tmp/home/.claude.json"
+only=claude run ""
+grep -q $'^warn\tmcp\tclaude:context7-shared-url\t' "$tmp/out" || fail "shared server URL was not protected"
+mv "$tmp/original.json" "$tmp/home/.claude.json"
+echo "ok   Keep protects an identical Context7 endpoint"
+
 for fault in timeout invalid; do
   only=codex run "" FAKE_PLUGINS="$fault"
   grep -q $'^warn\tcodex\tplugin-list\t' "$tmp/out" || fail "no warning when plugin inventory is $fault"
