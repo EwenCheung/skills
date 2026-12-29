@@ -88,14 +88,25 @@ for n in (everyone | claude_only) - set(names):
 for n in claude_only - APPROVED_CLAUDE_ONLY:
     errors.append(f"{n}: Claude-only, but not an approved exception (ask Ewen, then add it to APPROVED_CLAUDE_ONLY)")
 
-# 8. One install line gets everything.
+# 8. Check the native installs, documented totals and bundle dependencies.
 setup = json.loads((root / "plugins/ewen-skills/.claude-plugin/plugin.json").read_text())
 # Keep the first-run success criteria in sync with the bundle users actually install.
-readme = (root / "README.md").read_text()
-ready = next((line for line in readme.splitlines() if line.startswith("**Ready to build**")), "")
+user_docs = [root / "README.md", root / "docs/setup.md", root / "docs/guide.md"]
+readme = user_docs[0].read_text()
+quick_start = readme.split("## Check your setup")[0]
+for commands in (
+    "claude plugin install ewen-skills --marketplace EwenCheung/skills",
+    "codex plugin marketplace add EwenCheung/skills &&\ncodex plugin add ewen-skills@ewen-skills",
+):
+    if f"```bash\n{commands}\n```" not in quick_start:
+        errors.append(f"README.md: missing {commands.split()[0]} Marketplace quick start")
+ready = next((line for line in user_docs[1].read_text().splitlines() if line.startswith("**Ready to build**")), "")
+for count in (len(names), len(everyone)):
+    if f"**{count}/{count}**" not in readme:
+        errors.append(f"README.md: update the expected plugin total {count}/{count}")
 for expected in (f"Claude Code ({len(names)})", f"Codex ({len(everyone)})", f"`{setup['version']}`"):
     if expected not in ready:
-        errors.append(f"README.md: update the Ready to build check for {expected}")
+        errors.append(f"docs/setup.md: update the Ready to build check for {expected}")
 deps = set(setup.get("dependencies", []))
 for n in set(names) - {"ewen-skills"} - deps:
     errors.append(f"{n}: not in ewen-skills's dependencies, so 'claude plugin install ewen-skills' would skip it")
@@ -215,7 +226,7 @@ for p in catalog["plugins"]:
 if offline:
     print("skip rule 14 (skill commands exist): a pinned plugin could not be fetched (offline?)")
 else:
-    texts = [root / "plugins/ewen-skills/core.md", root / "README.md",
+    texts = [root / "plugins/ewen-skills/core.md", *user_docs,
              *root.glob("plugins/*/skills/*/SKILL.md"), *root.glob("plugins/*/skills/*/references/*.md")]
     for f in sorted(texts):
         for n, line in enumerate(f.read_text().splitlines(), 1):

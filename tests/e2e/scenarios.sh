@@ -66,7 +66,7 @@ s_claude() {
 s_codex() {
   fresh "New user, Codex: two install lines, then the doctor installs the rest"
   mkdir -p "$HOME/.codex"
-  { codex plugin marketplace add "$URL" --ref "$BR"; codex plugin add ewen-skills@ewen-skills; } > "$HOME/install.out" 2>&1
+  { codex plugin marketplace add "$URL" --ref "$BR" && codex plugin add ewen-skills@ewen-skills; } > "$HOME/install.out" 2>&1
   doctor codex --quick
   has_line "doctor: lists the 7 plugins Codex didn't install" "$HOME/check.out" "^fix${T}codex${T}plugins-missing${T}.*mattpocock-skills.*pstack-verify"
   no_line "doctor: doesn't ask for the Claude-only codex plugin" "$HOME/check.out" "^fix${T}codex${T}plugins-missing${T}(.* )?codex( |$)"
@@ -85,7 +85,7 @@ s_codex() {
     if grep -q -- "$s" "$HOME/prompt.out"; then seen=$((seen+1)); else miss+=" $s"; fi
   done
   if [[ -z $miss ]]; then ok "the Codex model sees all $seen sample skills (ours and third-party)"; else bad "the Codex model is missing skills:$miss"; fi
-  if python3 -I /e2e/codex-commands.py /README.md; then ok "README commands load their skills in Codex"
+  if python3 -I /e2e/codex-commands.py /README.md /docs/setup.md /docs/guide.md; then ok "Documented commands load their skills in Codex"
   else bad "Codex command expansion"; fi
   mkdir -p "$HOME/.agents/skills/grill-me"
   touch "$HOME/.agents/skills/grill-me/SKILL.md"
@@ -146,7 +146,7 @@ s_update() {
   missing=$(awk -F'\t' '$1=="fix" && $2=="codex" && $3=="plugins-missing" {print $4}' "$HOME/check.out")
   for p in $missing; do codex plugin add "$p@ewen-skills" >> "$HOME/old.out" 2>&1; done
   git -C "$HOME/srv/skills.git" update-ref refs/heads/main refs/heads/test-branch   # the new version is merged
-  # README, "Update".
+  # docs/setup.md, "Update".
   { claude plugin marketplace update ewen-skills; claude plugin update ewen-skills@ewen-skills
     codex plugin marketplace upgrade ewen-skills; } > "$HOME/update.out" 2>&1
   doctor claude --quick
@@ -170,7 +170,7 @@ s_update() {
 }
 
 s_migrate() {
-  fresh "Codex pinned to the pre-bundle branch follows the README migration"
+  fresh "Codex pinned to the pre-bundle branch follows the setup guide migration"
   local old=feat/project-1-marketplace u=http://127.0.0.1:8767/skills.git srv p missing
   mkdir -p "$HOME/.codex" "$HOME/srv"
   git clone -q --bare /srv/skills.git "$HOME/srv/skills.git"
@@ -194,12 +194,12 @@ s_migrate() {
   printf '2\n3\nn\n' | python3 -I "$HOME/current/setup.py" > preview.out
   has_line "guide identifies the pinned branch before consent" preview.out "Switch the old Codex registration"
   # Run the documented block inside this disposable container, substituting only the Git server.
-  sed -n '/^codex plugin marketplace remove ewen-skills/,/^codex plugin add ewen-skills@ewen-skills/p' /README.md |
+  sed -n '/^codex plugin marketplace remove ewen-skills/,/^codex plugin add ewen-skills@ewen-skills/p' /docs/setup.md |
     sed "s|EwenCheung/skills|$u|g" > migrate.sh
   if [[ ! -s migrate.sh ]] || ! bash -e migrate.sh > migrate.out 2>&1; then
-    bad "README migration absent or failed"; [[ ! -e migrate.out ]] || show migrate.out; kill "$srv"; return
+    bad "Setup guide migration absent or failed"; [[ ! -e migrate.out ]] || show migrate.out; kill "$srv"; return
   fi
-  if [[ $(git -C "$repo" branch --show-current) == main ]]; then ok "README switches to main"
+  if [[ $(git -C "$repo" branch --show-current) == main ]]; then ok "Setup guide switches to main"
   else bad "migration did not reach main"; fi
   # A retired standalone doctor can still be cached. Use the one in the new bundle.
   local script
