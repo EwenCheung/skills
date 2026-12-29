@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Copies .env.local into the worktree and has the worker install dependencies first
+Installs dependencies and uses only necessary safe development settings in the worktree. Keeps production credentials out.

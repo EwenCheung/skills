@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: incomplete-inventory
+expected_outcome: |
+  Keep independent findings, retry the scoped check once, and leave plugin status unknown and setup unfinished if the failure persists.

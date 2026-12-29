@@ -1,6 +1,6 @@
 # 0013. Herdr is optional; README.md teaches everything
 
-Date: 2026-12-22 · Status: accepted
+Date: 2026-12-22 · Status: worker review and launch instructions superseded by [0015](0015-lead-review.md)
 
 ## Context
 The lead flow (the agent coordinates, workers build in their own worktrees) needed the Herdr App: the doctor listed a missing Herdr App as ✘, and `setup-a-project` told the user to install it before there could be a lead. Ewen asked to make Herdr optional, and to keep the setup, the workflow and the file layout simple, with everything taught in README.md, like Matt Pocock's.

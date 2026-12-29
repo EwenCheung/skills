@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "One agent setup for Claude Code and Codex: install ewen-skills to get how agents work with you, our skills, a setup doctor, the Context7 MCP server and the third-party skills it builds on.",
-    "version": "0.6.0"
+    "version": "0.6.1"
   },
   "plugins": [
     {

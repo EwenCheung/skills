@@ -13,6 +13,10 @@ Build a project with Claude Code or Codex, or bring one skill into work you alre
 
 Choose **one** signed-in CLI. Have Git and Node 20+ available. The setup check uses Python 3 (3.11+ for Codex configuration). GitHub, browser testing and the Herdr App are optional.
 
+**Where to type** — Run the shell blocks in Terminal. Enter slash commands, plugin-qualified names starting with `$` and example requests in your agent's chat. Pick just one tool below.
+
+**Already used ewen-skills in Codex?** [Check your installation first](#existing-codex-install). This includes older installs named `working-with-agent` or `check-full-setup`. If you already use the Claude bundle, go to [Update](#update).
+
 ### 1. Get the plugin
 
 <details open>
@@ -47,13 +51,15 @@ Copies our own skills: no working rules, no MCP server, no third-party plugins.
 
 ### 2. Check your setup
 
-Start a fresh session. In Codex, review the session hook when prompted or open `/hooks`. Only you can approve it. Then run the command for your tool.
+Open a fresh **agent chat** (run `claude` or `codex` in Terminal). In Codex, review the session hook when prompted or open `/hooks`. Only you can approve it. Then run the command for your tool.
 
 | Claude Code | Codex |
 |---|---|
 | `/check-full-setup` | `$ewen-skills:check-full-setup` |
 
-The check shows what is missing and asks before making changes. Claude Code installs the bundle in one step. Codex needs your OK to install seven companion plugins. For Context7 library docs, sign in through the browser when prompted. Never paste a key. Restart after changes, approve any new hooks you trust and repeat the check. You can leave GitHub and Playwright for later.
+The check (the “doctor”) shows what is missing and asks before making changes. Claude Code installs the bundle in one step. A new Codex install needs your OK to add seven companion plugins. An upgrade may need fewer. For Context7 library docs, sign in through the browser when prompted. Never paste a key. Restart after changes, approve any new hooks you trust and repeat the check. You can leave GitHub and Playwright for later.
+
+**Ready to build** — Ask the check to show the enabled plugins. Check the total for this marketplace in your tool, **Claude Code (9)** or **Codex (8)**. The list should include `ewen-skills` version `0.6.1`. Resolve missing plugins, incomplete checks and old opening rules before continuing. A pending Context7 login affects library docs.
 
 ### 3. Try one task
 
@@ -61,7 +67,7 @@ In a fresh session ask *“Summarize the working rules that loaded and suggest a
 
 ## Build a project
 
-Open an empty folder for this example. In an existing project, name the change you want and tell the agent what to preserve.
+Open an empty folder in Terminal and start `claude` or `codex` there. Use the **agent chat** for the steps below. In an existing project, name the change you want and tell the agent what to preserve.
 
 1. Run `/setup-a-project` in Claude Code or `$ewen-skills:setup-a-project` in Codex. Add this request to the same message.
 
@@ -104,7 +110,7 @@ For a reusable project check, run `/create-verification-skill` or `$pstack-verif
 - you are the product owner; the agent leads the technical side;
 - it restates your goal before real work, and proves every "works" or "fixed" with evidence: a command and its output, a test that went red then green, a screenshot;
 - it fixes the root cause, not a patch the next agent would copy;
-- the process fits the job: a question gets an answer, a deadline switches on a faster mode;
+- when you give a deadline, the agent runs a main-path smoke test in place of full test-first development and routine review. Risky changes still need independent verification. You decide when to merge the PR, even under a deadline.
 - it reports summary first, keeps `HANDOVER.md` current, and cleans up before it says done.
 
 **You talk to one agent, the lead.** For code in a git repo, it plans and checks the work. When workers can use separate copies of the repo (Git worktrees), each builds in its own copy. Risky work (auth, payments, data, migrations) is checked by the other model family, Claude ↔ Codex, by driving the real app. If the second tool is unavailable, a fresh session checks the work and reports the fallback.
@@ -146,28 +152,64 @@ Every plugin works in both tools except `codex`. Third-party plugins come at a p
 
 ## Already have a setup?
 
-We only add our parts. Duplicate skills stay installed. The check lists conflicts so you can choose, with your personal skill preferred. If you have your own Context7 server, the doctor offers to switch ours off. One exception: a Context7 token in plain text in a config file is a leak, so the doctor offers the browser login instead.
+We only add our parts. Duplicate skills stay installed. In Codex the check compares your personal skills with this marketplace only. The check lists conflicts so you can choose, with your personal skill preferred. If you have your own Context7 server, the doctor offers to switch ours off. One exception: a Context7 token in plain text in a config file is a leak, so the doctor offers the browser login instead.
+
+### Existing Codex install
+
+In **Terminal**, check which marketplace you have.
+
+```bash
+codex plugin marketplace list
+```
+
+- No `ewen-skills` row? Use the [two Codex install lines](#1-get-the-plugin).
+- If you use a fork or a custom checkout, keep it and follow its maintainer’s instructions.
+- For the standard GitHub install, check the branch in **Terminal**. If your row shows a different folder, use that folder after `-C`.
+
+```bash
+git -C "${CODEX_HOME:-$HOME/.codex}/.tmp/marketplaces/ewen-skills" branch --show-current
+```
+
+**On `main`** — Go to [Update](#update). If you only registered the marketplace, also run `codex plugin add ewen-skills@ewen-skills` after the update.
+
+**On `feat/project-1-marketplace`** — A regular upgrade stays on that old branch. For this repository only, run the block below in **Terminal** to replace the marketplace registration with the default branch. Installed plugins stay in place. If the download fails after removal, retry the two install lines in step 1. For any other branch or an empty result, confirm the source before changing it.
+
+```bash
+codex plugin marketplace remove ewen-skills &&
+codex plugin marketplace add EwenCheung/skills &&
+codex plugin add ewen-skills@ewen-skills
+```
+
+Run the branch check again. Expect `main`. Continue to [step 2](#2-check-your-setup). Review removal of `working-with-agent`, the standalone `check-full-setup` and `superpowers-picks` if listed. Old hooks can keep loading until you remove their plugins and restart. Keep any personal skills.
 
 ## Update
 
-The [setup check](#2-check-your-setup) reports available updates.
+The [setup check](#2-check-your-setup) reports available updates. If you installed from an older Codex branch, [check the branch first](#existing-codex-install). For a regular update, run only your tool’s block in **Terminal**.
+
+**Claude Code**
 
 ```bash
-# Claude Code
 claude plugin marketplace update ewen-skills
-claude plugin update <plugin>@ewen-skills   # each plugin the doctor lists
+claude plugin update ewen-skills@ewen-skills
+```
 
-# Codex
+Repeat the second command with each companion name the check lists in place of the first `ewen-skills`.
+
+**Codex**
+
+```bash
 codex plugin marketplace upgrade ewen-skills
 ```
 
-Restart afterwards. In Codex, approve the hook again: Codex asks after every update. A plugin we dropped stays installed until you remove it; the doctor lists it and gives the command.
+Restart and [repeat the setup check](#2-check-your-setup). In Codex, approve the hook again. Codex asks after every update. A plugin we dropped stays installed until you remove it; the doctor lists it and gives the command.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `Plugin "<x>" not found` | Update the marketplace (above), then try again |
+| Codex reports a different source or cannot find `ewen-skills` | [Check the installed branch](#existing-codex-install) before retrying. Upgrading a pinned branch keeps the pin |
+| Plugin inventory unavailable or timed out | Ask the agent to repeat the check. If it still fails, check `codex plugin list --marketplace ewen-skills` in Terminal. An incomplete check cannot tell which plugins are missing |
+| Claude cannot find a plugin | [Update the marketplace](#update) and retry |
 | Codex ignores the working rules | The hook isn't approved yet: run `codex` and approve it, or type `/hooks` |
 | Context7 asks to log in | Claude: `/mcp` → `plugin:ewen-skills:context7` → Authenticate. Codex: `codex mcp login context7` |
 | No browser for Playwright | `/check-full-setup` installs it, or `playwright-cli install-browser chromium` |

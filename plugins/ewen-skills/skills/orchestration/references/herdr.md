@@ -16,16 +16,16 @@ Syntax: `hc --help`, `hc run --help`, `herdr-app commands`. IDs come from JSON o
 
 ## Start a worker
 
-A coding worker gets its own worktree inside the project, in its family's folder: `git worktree add .claude/worktrees/<task> -b <branch>` (Claude) or `.codex/worktrees/<task>` (Codex). Its brief ends the report with `hc send <lead-id> "<report>"` (a Codex worker: commit nothing; the report is its last message). A coding worker's prompt starts with `/implement` or `$mattpocock-skills:implement` (SKILL.md); a launch prompt counts as the user typing, so it works for skills only a person can start. Inside a double-quoted shell string write `\$mattpocock-skills:implement`: otherwise the shell expands the first part as a variable. A read-only worker's prompt is "Read $B and do what it says."
+A coding worker gets its own worktree inside the project, in its family's folder: `git worktree add .claude/worktrees/<task> -b <branch> <base-commit>` (Claude) or the same command under `.codex/worktrees/<task>` (Codex). Use the recorded integration tip for a spec ticket. Its brief ends the report with `hc send <lead-id> "<report>"` (a Codex worker: commit nothing; the report is its last message). Start each worker with the brief alone. The lead handles review.
 
 ```bash
 hc run --bg --name billing-ui --cwd "$PWD/.claude/worktrees/billing-ui" --label herdr.space=<space> -- \
   env CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=60000 \
-  <Claude worker command, from the model table> --effort medium "/implement the billing settings page. Read $B first."
+  <Claude worker command, from the model table> --effort medium "Read $B and do what it says."
 hc run --bg --name export-api --cwd "$PWD/.codex/worktrees/export-api" --label herdr.tab=<workers tab> -- \
   <Codex worker command, from the model table> -c model_reasoning_effort=medium \
     -s workspace-write -c sandbox_workspace_write.network_access=true \
-    -c "sandbox_workspace_write.writable_roots=[\"$PWD/.work\"]" "\$mattpocock-skills:implement the export API. Read $B first."
+    -c "sandbox_workspace_write.writable_roots=[\"$PWD/.work\"]" "Read $B and do what it says."
 ```
 
 `hc run` has no `--env` flag: use `-- env VAR=value <command>`.

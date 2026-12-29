@@ -3,8 +3,14 @@
 # ewen-skills is installed but its companions are not (Codex doesn't install them), and Context7 waits for its login.
 case "$*" in
   "--version") echo "codex-cli 0.0.0-test" ;;
-  "plugin marketplace list --json") echo '{"marketplaces":[{"name":"ewen-skills"}]}' ;;
-  "plugin list --json") echo '{"installed":[{"pluginId":"ewen-skills@ewen-skills","enabled":true,"version":"0.3.0","name":"ewen-skills","marketplaceName":"ewen-skills"},{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""}]}' ;;
+  "plugin marketplace list --json")
+    printf '{"marketplaces":[{"name":"ewen-skills","root":"%s"}]}\n' "${FAKE_ROOT:-}" ;;
+  "plugin list --marketplace ewen-skills --json")
+    case ${FAKE_PLUGINS:-} in
+      timeout) exec python3 -I -c 'import time; time.sleep(12); print("{\"installed\":[]}")' ;;
+      invalid) echo '{"installed":null}'; exit 0 ;;
+    esac
+    echo '{"installed":[{"pluginId":"ewen-skills@ewen-skills","enabled":true,"version":"0.3.0","name":"ewen-skills","marketplaceName":"ewen-skills"},{"pluginId":"working-with-agent@ewen-skills","enabled":true,"version":"0.2.0","installedPath":""}]}' ;;
   # Like the real one: a server of the user's with the same name as ours replaces ours. FAKE_MCP=ours: only ours.
   "mcp list --json")
     if [[ ${FAKE_MCP:-} == ours ]]; then c7='{"type":"streamable_http","url":"https://mcp.context7.com/mcp/oauth"}'; auth=not_logged_in

@@ -38,11 +38,13 @@ Summary line first: `N to fix, M warnings, K ok`. Then one table, in the script'
 | ✘ | Codex | plugins-missing | playwright-cli socratic-tutor |
 | ✔ | Tools | gh-auth | logged in to GitHub |
 
-✔ = ok, ✘ = fix, ⚠ = warn. On a healthy machine, collapse the ✔ rows into one line per area ("Tools: 9/9 ✔"), so the problems stand out.
+✔ = ok, ✘ = fix, ⚠ = warn. For a healthy install show the main plugin version and enabled count from this marketplace (9 in Claude Code, 8 in Codex). For Codex, personal skill comparisons cover ewen-skills only. On a healthy machine, collapse the ✔ rows into one line per area ("Tools: 9/9 ✔"), so the problems stand out.
 
 For a read-only check, stop after the report and recommendations. Do not apply fixes, start logins or write the setup marker.
 
 ## 4. Offer fixes one at a time
+
+Handle `legacy-branch` before plugin changes. Recheck after migration before offering to remove retired rules. For `marketplace-list`, `plugin-list` or `codex:inventory`, report the incomplete checks and keep independent findings. Do not infer missing plugins, offer a reinstall or write the setup marker from an incomplete result.
 
 Fix blockers in the order below. Group optional tools in one short note and offer only those needed for the chosen task. Git identity is needed for commits, gh for GitHub and Playwright for browser work. Multiple Codex binaries alone need no action. For each one:
 1. Say in one line what's wrong and why it matters.
@@ -74,7 +76,7 @@ Give them the exact line to run in their own terminal and wait. Never ask for a 
 ## 6. Finish
 
 - A short "before → after" table of what changed, and anything still ✘ with the reason (skipped by the user, needs a restart, failed with the error).
-- After an approved setup, when no ✘ is left in the plugin, MCP and always-on areas, mark the setup as done, so the opening setup stops reminding: `mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok`.
+- After an approved setup, when the inventory is complete and no ✘ is left in the plugin, MCP and always-on areas, mark the setup as done, so the opening setup stops reminding: `mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok`.
 - If plugins, hooks or MCP servers changed: tell the user to restart the affected tool, then run `/check-full-setup` (Codex `$ewen-skills:check-full-setup`) again to confirm required checks pass.
 
 Offer one first task. For a new project suggest `/setup-a-project` (Codex `$ewen-skills:setup-a-project`). For a single capability, ask for the task directly.

@@ -2,34 +2,33 @@
 
 ## Goal now
 
-Release ewen-skills 0.6.0. A new user can start a project or try a capability from one README. Local projects finish locally. See [ADR 0014](docs/adr/0014-first-project.md).
+Validate ewen-skills 0.6.1 using only the [README](README.md#install). Keep the owner’s existing Codex installation available for a migration test after merge.
 
 ## Done
 
-- PR #4 merged. [Herdr is optional](docs/adr/0013-herdr-optional.md).
-- The setup check defaults to the active CLI, offers optional tools when needed and detects duplicates in the Codex 0.174 cache. Explicitly read-only checks skip the setup marker.
-- Codex commands include plugin names. The lead builds approved tickets in order without Herdr. Local setup preserves existing tracking and skips GitHub. First publication includes a history review.
-- Risk takes precedence over change size. Use isolated test data and pause before outward actions.
+- PR #5 merged. Both the local project workflow and standalone capabilities are in [0.6.0](docs/adr/0014-first-project.md).
+- The README distinguishes new installs, regular updates and the old Codex branch. Plugin counts and the release version are checked against the catalog.
+- The Codex doctor reuses one scoped plugin list, bounds slow calls and reports incomplete checks. Existing personal skills stay in place.
+- [ADR 0015](docs/adr/0015-lead-review.md) assigns review to the lead and leaves the PR merge with the user even under a deadline.
 
 ## Verification
 
-- The previous doctor missed a duplicate Codex skill. Regression tests cover a selected skill, a filtered-out one and checks scoped to each CLI.
-- A loopback endpoint checked skill content in actual Codex requests before model generation. All eight README commands loaded on macOS and Linux.
-- A fresh local shopping list project completed three tickets on one branch. Chrome via Playwright at 390 and 1280 pixels passed adding, checking, reloading, unchecking and reloading. A fresh session recovered the handover and moved into tutoring.
-- Interactive hook approval, OAuth and real GitHub publication of the sample project were outside the test. No sample data belongs in this repository.
+- A plain marketplace upgrade stayed on the old branch. The README migration in a disposable Codex home reached main and enabled all eight plugins after cleanup. New installations in both tools reported 0.6.1.
+- The doctor detected the old branch in a read-only run. Tests cover slow and malformed plugin responses, secret redaction and continuation of independent checks.
+- Compared four simulated scenarios against the previous instructions. No live Herdr session, interactive hook approval or OAuth login was performed.
 
 ## In progress
 
-Review branch `codex/first-project` against main. Keep it until merged.
+Review `codex/onboarding-fixes` against main.
 
 ## Next
 
-1. Review the setup, local delivery and verification changes. After merge, update the marketplace and plugin as described in [README](README.md#update). Codex users review the updated hook.
-2. Remaining workflow questions from PR #4 include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
+1. After merge, use [Existing Codex install](README.md#existing-codex-install) if applicable, approve trusted hooks and check the shopping list from a fresh session.
+2. Remaining workflow questions include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
 
 ## Open decisions
 
-None required for the first-project changes.
+None for this patch.
 
 ## Ideas
 - A `backend-design` router.

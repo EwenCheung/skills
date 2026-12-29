@@ -90,6 +90,12 @@ for n in claude_only - APPROVED_CLAUDE_ONLY:
 
 # 8. One install line gets everything.
 setup = json.loads((root / "plugins/ewen-skills/.claude-plugin/plugin.json").read_text())
+# Keep the first-run success criteria in sync with the bundle users actually install.
+readme = (root / "README.md").read_text()
+ready = next((line for line in readme.splitlines() if line.startswith("**Ready to build**")), "")
+for expected in (f"Claude Code ({len(names)})", f"Codex ({len(everyone)})", f"`{setup['version']}`"):
+    if expected not in ready:
+        errors.append(f"README.md: update the Ready to build check for {expected}")
 deps = set(setup.get("dependencies", []))
 for n in set(names) - {"ewen-skills"} - deps:
     errors.append(f"{n}: not in ewen-skills's dependencies, so 'claude plugin install ewen-skills' would skip it")

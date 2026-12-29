@@ -132,4 +132,4 @@ Tailor the guide to the chosen route.
 - You talk only to the lead; it restates your goal before work starts.
 - New ideas go under `## Ideas` in HANDOVER.md; the lead raises them at the next break.
 - With Git, workers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`) and prove their work with evidence; in the Herdr App you watch them in the `workers` tab, and in Codex without it the lead builds on a branch itself. Briefs, screenshots and notes go in `.work/`.
-- Show the result, evidence and one next action. Local projects get a local handover. For GitHub include the PR and change table, and the user merges (the lead in deadline mode).
+- Show the result, evidence and one next action. Local projects get a local handover. For GitHub include the PR and change table, and the user merges, even in deadline mode.
