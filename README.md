@@ -25,13 +25,15 @@ Already installed? [Update](docs/setup.md#update) · [Fix a Codex “different s
 
 ## Check your setup
 
-Open a **new chat** and send the command for your tool. In Codex, review the startup hook when prompted.
+Open a **new chat** and send one command. In Codex, review the startup hook when prompted.
 
-| Claude Code | Codex |
-|---|---|
-| `/check-full-setup fresh` | `$ewen-skills:check-full-setup fresh` |
+| Mode | Claude Code | Codex |
+|---|---|---|
+| Fresh | `/check-full-setup fresh` | `$ewen-skills:check-full-setup fresh` |
+| Keep | `/check-full-setup keep` | `$ewen-skills:check-full-setup keep` |
+| Clean | `/check-full-setup clean` | `$ewen-skills:check-full-setup clean` |
 
-**Fresh** fills gaps without removing anything. [Keep your current setup or clean up duplicates](docs/setup.md#choose-a-mode-in-chat).
+Choose **Fresh** for a first install, **Keep** to preserve your preferences, or **Clean** to [review duplicates before removal](docs/setup.md#what-clean-setup-keeps).
 
 Restart and repeat the check if prompted. Look for **9/9** in Claude Code or **8/8** in Codex and active working rules.
 
