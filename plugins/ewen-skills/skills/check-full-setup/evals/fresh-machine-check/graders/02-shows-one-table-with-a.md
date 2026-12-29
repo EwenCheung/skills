@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Shows one table with a ✔/✘ (or ok/fix) status per check, grouped by area
+Shows a concise status and one next action. Leaves healthy details collapsed unless the user requested diagnostics.

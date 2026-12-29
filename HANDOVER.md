@@ -2,33 +2,32 @@
 
 ## Goal now
 
-Validate ewen-skills 0.6.1 using only the [README](README.md#install). Keep the owner’s existing Codex installation available for a migration test after merge.
+Release ewen-skills 0.7.0. Users should reach their first working chat through [one guided path](README.md#install), including from an old Codex install.
 
 ## Done
 
-- PR #5 merged. Both the local project workflow and standalone capabilities are in [0.6.0](docs/adr/0014-first-project.md).
-- The README distinguishes new installs, regular updates and the old Codex branch. Plugin counts and the release version are checked against the catalog.
-- The Codex doctor reuses one scoped plugin list, bounds slow calls and reports incomplete checks. Existing personal skills stay in place.
-- [ADR 0015](docs/adr/0015-lead-review.md) assigns review to the lead and leaves the PR merge with the user even under a deadline.
+- PR #6 merged. The scoped doctor and branch migration remain available.
+- [ADR 0016](docs/adr/0016-setup-modes.md) defines Fresh, Keep and Clean. The guide asks once, the chat takes over and the user chooses any removals.
+- Clean previews user-level plugin overlap and retired rules. Backups are private and scoped to selected IDs. Keep protects shared Context7 URLs.
 
 ## Verification
 
-- A plain marketplace upgrade stayed on the old branch. The README migration in a disposable Codex home reached main and enabled all eight plugins after cleanup. New installations in both tools reported 0.6.1.
-- The doctor detected the old branch in a read-only run. Tests cover slow and malformed plugin responses, secret redaction and continuation of independent checks.
-- Compared four simulated scenarios against the previous instructions. No live Herdr session, interactive hook approval or OAuth login was performed.
+- Run `python3 -I tests/test-setup.py` and `python3 -I tests/test-clean.py` with the hook, doctor and policy checks.
+- Docker scenarios `guide` and `migrate` exercise the launcher and recovery in disposable homes. CLI prompt capture stops before model generation.
+- Live approval of hooks, OAuth and the full conversational setup remain interactive checks.
 
 ## In progress
 
-Review `codex/onboarding-fixes` against main.
+Review `codex/setup-modes` against main. No user installations were modified during development.
 
 ## Next
 
-1. After merge, use [Existing Codex install](README.md#existing-codex-install) if applicable, approve trusted hooks and check the shopping list from a fresh session.
+1. After merge, test from the README in a new Terminal. For an existing setup confirm that the user can decline every cleanup action.
 2. Remaining workflow questions include Herdr permission waits, keeping the lead responsive during `hc wait`, cleaning up untracked specs after integration and reusing contrast measurement across UI checks.
 
 ## Open decisions
 
-None for this patch.
+None for this release.
 
 ## Ideas
 - A `backend-design` router.

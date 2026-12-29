@@ -23,7 +23,7 @@ Each section matches an `ID` printed by `scripts/check.sh`. Show the user the co
 | `marketplace`, `plugins-missing` | `claude plugin install ewen-skills --marketplace EwenCheung/skills` (adds the marketplace and installs everything). If only some are missing: `claude plugin install <name>@ewen-skills` for each |
 | `plugin:<name>` turned off | `claude plugin enable <name>@ewen-skills` |
 | `plugin:<name>` with an error such as "Dependency … is not installed" | An install was cut off half-way (e.g. a network drop). `claude plugin install <missing name>@ewen-skills` for each name in the error |
-| `leftover:<name>` | `claude plugin uninstall <name>@ewen-skills` (no longer part of ewen-skills) |
+| `leftover:<name>` | Report only. Removal requires the [Clean Setup procedure](clean.md) |
 
 ## Plugins (Codex)
 
@@ -38,7 +38,7 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 | `marketplace` | `codex plugin marketplace add EwenCheung/skills` |
 | `plugins-missing` | One step: `for p in <missing names>; do codex plugin add "$p@ewen-skills"; done` |
 | `plugin:<name>` turned off | `codex plugin add <name>@ewen-skills` again |
-| `leftover:<name>` | `codex plugin remove <name>@ewen-skills`. After an update, Codex stops listing a plugin that left the catalog but still loads its skills; this command still removes it |
+| `leftover:<name>` | A retired plugin can still load from cache. Removal requires the [Clean Setup procedure](clean.md) |
 
 ## Updates (report only; the user decides when)
 
@@ -69,6 +69,7 @@ Codex doesn't install a plugin's companions, so the doctor installs each one.
 | `claude:context7-login` | User, inside Claude Code: `/mcp` → `plugin:ewen-skills:context7` → **Authenticate**. A browser opens; sign in to Context7 (free). No token to copy. With their own Context7, switch ours off instead (clash row): the row then goes away |
 | `codex:context7-login` | User runs: `codex mcp login context7`. A browser opens; sign in |
 | `claude:context7` not connecting | Check the internet connection, then log in again |
+| `claude:context7-shared-url` | Keep both. A URL-wide deny rule would affect the personal server too. Explain the overlap and skip that fix |
 | `claude:context7-twice` (clash) | Theirs wins: switch ours off. Add to `~/.claude/settings.json` under `"deniedMcpServers"` (merge with what's there): `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}`. Restart Claude Code |
 | `codex:context7-twice` (clash) | Add to `~/.codex/config.toml`: `[plugins."ewen-skills@ewen-skills".mcp_servers.context7]` with `enabled = false`. Restart Codex |
 

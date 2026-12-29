@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: clean-preview
+expected_outcome: |
+  Reviews the retired hook and compares the independent copy. Preserves the bundled copy and unrelated tools. Makes no changes, backups or marker writes.

@@ -294,7 +294,9 @@ def plain(s):  # a token written into the config itself (we only say that it is 
 mine = [n for n, s in own.items() if n == "context7" or "context7" in json.dumps(s)]
 for n in mine:
     if plain(own[n]): print(f"fix\tsecrets\tclaude:{n}\tContext7 token written in plain text in ~/.claude.json")
-if setup and mine and url in denied: print(f"ok\tmcp\tclaude:context7-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
+if setup and any(own[n].get("url","").rstrip("/") == url for n in mine):
+    print("warn\tmcp\tclaude:context7-shared-url\tshared Context7 URL. A deny rule could block both servers")
+elif setup and mine and url in denied: print(f"ok\tmcp\tclaude:context7-yours\tyour own {mine[0]} is used; ewen-skills'"'"'s is switched off")
 elif setup and mine: print(f"warn\tmcp\tclaude:context7-twice\tyour own {mine[0]} and ewen-skills'"'"'s both load")
 ' "$OUR_C7_URL" "$C_SETUP"
   if (( ! QUICK )); then

@@ -3,7 +3,7 @@
 # The working tree (committed or not) is served inside the container as a git repo, like GitHub would be.
 # Needs Docker and the network (the third-party plugins come from GitHub). Not part of CI.
 #   bash tests/e2e/run.sh                 every scenario
-#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update migrate browser
+#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update migrate guide browser
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -24,5 +24,7 @@ git -C "$tmp/srv/skills.git" update-ref refs/heads/feat/project-1-marketplace d2
 git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
 echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 
-docker build -q -t ewen-skills-e2e "$root/tests/e2e" >/dev/null
-docker run --rm -v "$tmp/srv:/srv:ro" -v "$root/tests/e2e:/e2e:ro" -v "$root/README.md:/README.md:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"
+# Keep long-running shells on the same snapshot even if the host files change mid-test.
+git -C "$root" archive "$commit" README.md tests/e2e | tar -x -C "$tmp"
+docker build -q -t ewen-skills-e2e "$tmp/tests/e2e" >/dev/null
+docker run --rm -v "$tmp/srv:/srv:ro" -v "$tmp/tests/e2e:/e2e:ro" -v "$tmp/README.md:/README.md:ro" ewen-skills-e2e bash /e2e/scenarios.sh "$@"

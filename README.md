@@ -11,55 +11,43 @@ Build a project with Claude Code or Codex, or bring one skill into work you alre
 
 ## Install
 
-Choose **one** signed-in CLI. Have Git and Node 20+ available. The setup check uses Python 3 (3.11+ for Codex configuration). GitHub, browser testing and the Herdr App are optional.
+**One starting point for a new machine or an existing setup.** Use a signed-in Claude Code or Codex CLI on macOS or Linux, with Git, Node 20+ and Python 3 (3.11+ for the Codex configuration checks). GitHub login, browser tests and Herdr can wait.
 
-**Where to type** — Run the shell blocks in Terminal. Enter slash commands, plugin-qualified names starting with `$` and example requests in your agent's chat. Pick just one tool below.
+### 1. Start in Terminal
 
-**Already used ewen-skills in Codex?** [Check your installation first](#existing-codex-install). This includes older installs named `working-with-agent` or `check-full-setup`. If you already use the Claude bundle, go to [Update](#update).
-
-### 1. Get the plugin
-
-<details open>
-<summary><strong>Claude Code</strong>: one line</summary>
+Open Terminal in your project or an empty folder. Copy this whole block once. It downloads this repository into a temporary folder and runs the [setup guide](setup.py). It checks your installation before asking to change anything.
 
 ```bash
-claude plugin install ewen-skills --marketplace EwenCheung/skills
+setup_dir=$(mktemp -d) &&
+git clone -q --depth 1 https://github.com/EwenCheung/skills.git "$setup_dir" &&
+python3 -I "$setup_dir/setup.py"
 ```
 
-</details>
+Pick **Claude Code** or **Codex**, then choose what you want to keep. If you already installed this release, [go straight to chat](#2-check-your-setup). Prefer the native CLI commands? [Install manually](#manual-installation).
 
-<details>
-<summary><strong>Codex</strong>: two lines (the doctor installs the rest)</summary>
+| Choose | Best for | What happens |
+|---|---|---|
+| **1 · Fresh Setup** | My first installation | Adds missing essentials. Existing files stay in place. |
+| **2 · Keep Existing Setup** | I like my current tools | Fills gaps and keeps your preferred skills and servers. Choose this if unsure. |
+| **3 · Clean Setup** | I want one working setup | Compares existing plugins with the bundle. You review what would change before anything is removed. |
 
-```bash
-codex plugin marketplace add EwenCheung/skills
-codex plugin add ewen-skills@ewen-skills
-```
-
-</details>
-
-<details>
-<summary><strong>Any other agent</strong>: our skills only</summary>
-
-```bash
-npx skills add EwenCheung/skills -g
-```
-
-Copies our own skills: no working rules, no MCP server, no third-party plugins.
-
-</details>
+The guide handles the marketplace connection, including the old Codex branch. Review the proposed action. Choose **y** to proceed and **y** to open your agent. The guide sends your choice to the new chat. You can close Terminal and run the same block later to resume.
 
 ### 2. Check your setup
 
-Open a fresh **agent chat** (run `claude` or `codex` in Terminal). In Codex, review the session hook when prompted or open `/hooks`. Only you can approve it. Then run the command for your tool.
+**Already in the guided chat?** Just answer the next question. In Codex, review the ewen-skills startup hook if prompted. Only you can approve it. If you opened the agent yourself, send **one** of these messages in **chat**, not Terminal.
 
-| Claude Code | Codex |
-|---|---|
-| `/check-full-setup` | `$ewen-skills:check-full-setup` |
+| Mode | Claude Code | Codex |
+|---|---|---|
+| Fresh | `/check-full-setup fresh` | `$ewen-skills:check-full-setup fresh` |
+| Keep | `/check-full-setup keep` | `$ewen-skills:check-full-setup keep` |
+| Clean | `/check-full-setup clean` | `$ewen-skills:check-full-setup clean` |
 
-The check (the “doctor”) shows what is missing and asks before making changes. Claude Code installs the bundle in one step. A new Codex install needs your OK to add seven companion plugins. An upgrade may need fewer. For Context7 library docs, sign in through the browser when prompted. Never paste a key. Restart after changes, approve any new hooks you trust and repeat the check. You can leave GitHub and Playwright for later.
+You can also run `/check-full-setup` or `$ewen-skills:check-full-setup` to get help choosing. Ask for “check only” to see the status without making changes.
 
-**Ready to build** — Ask the check to show the enabled plugins. Check the total for this marketplace in your tool, **Claude Code (9)** or **Codex (8)**. The list should include `ewen-skills` version `0.6.1`. Resolve missing plugins, incomplete checks and old opening rules before continuing. A pending Context7 login affects library docs.
+**What to expect** — Claude Code installs the bundle together. On a new Codex install the agent asks once to add seven companion plugins. Clean shows a [preview and recovery plan](#what-clean-setup-keeps) before removal. For Context7 library docs, use browser sign-in. Never paste a key. After changes, restart if prompted and repeat the check. In Codex, use `/hooks` to review new hooks.
+
+**Ready to build** — Look for `ewen-skills` version `0.7.0`, the enabled total for your tool, **Claude Code (9)** or **Codex (8)**, and active working rules. The agent explains anything still blocking you.
 
 ### 3. Try one task
 
@@ -152,7 +140,13 @@ Every plugin works in both tools except `codex`. Third-party plugins come at a p
 
 ## Already have a setup?
 
-We only add our parts. Duplicate skills stay installed. In Codex the check compares your personal skills with this marketplace only. The check lists conflicts so you can choose, with your personal skill preferred. If you have your own Context7 server, the doctor offers to switch ours off. One exception: a Context7 token in plain text in a config file is a leak, so the doctor offers the browser login instead.
+### What Clean Setup keeps
+
+Your current ewen-skills bundle, personal skills, project plugins, platform tools and unrelated software stay in place. For example, `mattpocock-skills@ewen-skills` belongs to the bundle. A separate Matt Pocock install appears for comparison. You can keep it if it provides something extra.
+
+**Preview → choose → back up → remove → verify.** Choosing Clean starts a review. You can decline every removal. Approved plugins are backed up locally under `~/.config/ewen-skills/backups/` before removal. Keep that private folder. To undo a removal, tell the agent “Restore the plugins from this Clean Setup backup” and give the folder path. Removing an unused marketplace takes a separate decision.
+
+If you have your own Context7 server, the agent offers to turn off the duplicate. A token stored in plain text gets a separate warning and a browser sign-in option.
 
 ### Existing Codex install
 
@@ -162,7 +156,7 @@ In **Terminal**, check which marketplace you have.
 codex plugin marketplace list
 ```
 
-- No `ewen-skills` row? Use the [two Codex install lines](#1-get-the-plugin).
+- No `ewen-skills` row? Use the [two Codex install lines](#manual-installation).
 - If you use a fork or a custom checkout, keep it and follow its maintainer’s instructions.
 - For the standard GitHub install, check the branch in **Terminal**. If your row shows a different folder, use that folder after `-C`.
 
@@ -172,7 +166,7 @@ git -C "${CODEX_HOME:-$HOME/.codex}/.tmp/marketplaces/ewen-skills" branch --show
 
 **On `main`** — Go to [Update](#update). If you only registered the marketplace, also run `codex plugin add ewen-skills@ewen-skills` after the update.
 
-**On `feat/project-1-marketplace`** — A regular upgrade stays on that old branch. For this repository only, run the block below in **Terminal** to replace the marketplace registration with the default branch. Installed plugins stay in place. If the download fails after removal, retry the two install lines in step 1. For any other branch or an empty result, confirm the source before changing it.
+**On `feat/project-1-marketplace`** — A regular upgrade stays on that old branch. For this repository only, run the block below in **Terminal** to replace the marketplace registration with the default branch. Installed plugins stay in place. If the download fails after removal, retry the two manual Codex install lines. For any other branch or an empty result, confirm the source before changing it.
 
 ```bash
 codex plugin marketplace remove ewen-skills &&
@@ -181,6 +175,40 @@ codex plugin add ewen-skills@ewen-skills
 ```
 
 Run the branch check again. Expect `main`. Continue to [step 2](#2-check-your-setup). Review removal of `working-with-agent`, the standalone `check-full-setup` and `superpowers-picks` if listed. Old hooks can keep loading until you remove their plugins and restart. Keep any personal skills.
+
+### Manual installation
+
+<details open>
+<summary><strong>Claude Code</strong>: one line</summary>
+
+```bash
+claude plugin install ewen-skills --marketplace EwenCheung/skills
+```
+
+</details>
+
+<details>
+<summary><strong>Codex</strong>: two lines (the doctor installs the rest)</summary>
+
+```bash
+codex plugin marketplace add EwenCheung/skills
+codex plugin add ewen-skills@ewen-skills
+```
+
+</details>
+
+<details>
+<summary><strong>Any other agent</strong>: our skills only</summary>
+
+```bash
+npx skills add EwenCheung/skills -g
+```
+
+Copies our own skills without working rules, the MCP server or third-party plugins. The three guided modes require Claude Code or Codex.
+
+</details>
+
+After installing, [open your agent and choose your setup mode](#2-check-your-setup).
 
 ## Update
 
@@ -201,7 +229,7 @@ Repeat the second command with each companion name the check lists in place of t
 codex plugin marketplace upgrade ewen-skills
 ```
 
-Restart and [repeat the setup check](#2-check-your-setup). In Codex, approve the hook again. Codex asks after every update. A plugin we dropped stays installed until you remove it; the doctor lists it and gives the command.
+Restart and [repeat the setup check](#2-check-your-setup). In Codex, approve the hook again. Codex asks after every update. A retired plugin stays installed until you remove it. Choose Clean Setup to review it.
 
 ## Troubleshooting
 
@@ -233,7 +261,7 @@ What the install line and `/check-full-setup` do, as commands. The doctor runs t
    for p in ewen-skills mattpocock-skills herdr ponytail frontend-design playwright-cli socratic-tutor pstack-verify; do codex plugin add "$p@ewen-skills"; done
    ```
    Set `hooks = true` under `[features]` in `~/.codex/config.toml`, start `codex`, choose **Review hooks** and approve the `ewen-skills` hook.
-4. **Context7:** Claude: `/mcp` → `plugin:ewen-skills:context7` → Authenticate. Codex: `codex mcp login context7`. Your own Context7 server instead? Claude: add `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` to `deniedMcpServers` in `~/.claude/settings.json`. Codex: a server of yours named `context7` already replaces ours.
+4. **Context7:** Claude: `/mcp` → `plugin:ewen-skills:context7` → Authenticate. Codex: `codex mcp login context7`. Your own Context7 server instead? If it uses the same OAuth URL, keep both and skip the URL deny rule. For a different URL in Claude, add `{"serverUrl": "https://mcp.context7.com/mcp/oauth"}` to `deniedMcpServers` in `~/.claude/settings.json`. Codex: a server of yours named `context7` already replaces ours.
 5. **Herdr App** (optional): install it from [herdr.dev](https://herdr.dev), then `herdr integration install claude` and `herdr integration install codex`.
 6. **Mark it done:** `mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok`. Until this file exists, the agent reminds you to run `/check-full-setup`.
 
