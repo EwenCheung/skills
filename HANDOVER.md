@@ -2,19 +2,19 @@
 
 ## Goal now
 
-Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. PR #7 shipped the three setup modes in 0.7.0.
+Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. Version 0.7.1 adds Reset alongside Fresh, Keep and Clean.
 
 ## In progress
 
-Review `codex/marketplace-first`. [ADR 0017](docs/adr/0017-marketplace-first.md) changes the recommended entry point. The optional launcher, plugin version and installed hooks stay the same.
+Review [Reset](docs/adr/0021-reset-setup.md). The native marketplace remains the default entry point.
 
-- [Setup help](docs/setup.md) covers Keep, Clean, updates and migration from the old Codex branch.
+- [Setup help](docs/setup.md) covers Keep, Clean, Reset, updates and migration from the old Codex branch.
 - [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.
 - [Contributor notes](CONTRIBUTING.md) cover repository maintenance.
 
 ## Verification
 
-Run the policy, hook, doctor, launcher and cleanup tests. Run `bash tests/e2e/run.sh claude codex migrate` for disposable installs and migration. CLI prompt checks stop before generation. A person still needs to review hooks, complete browser sign-in and try the first project in a live chat.
+Run the policy, hook, doctor, launcher and cleanup tests. Run `bash tests/e2e/run.sh claude codex migrate reset` for disposable installs and migration. CLI prompt checks stop before generation. A person still needs to review hooks, complete browser sign-in and try the first project in a live chat.
 
 ## Next
 

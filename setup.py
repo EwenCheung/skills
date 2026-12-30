@@ -115,9 +115,10 @@ def main():
         'Fresh Setup          First time here. Add missing essentials.',
         'Keep Existing Setup  Keep my tools and preferences. Fill gaps only.',
         'Clean Setup          Preview old or duplicate plugins. I choose what goes.',
+        'Reset Setup          Preview a bundle reinstall. Choose other plugins to remove.',
     ])
-    mode = ('fresh', 'keep', 'clean')[index]
-    title = ('Fresh Setup', 'Keep Existing Setup', 'Clean Setup')[index]
+    mode = ('fresh', 'keep', 'clean', 'reset')[index]
+    title = ('Fresh Setup', 'Keep Existing Setup', 'Clean Setup', 'Reset Setup')[index]
     print('\n' + heading(f'3 of 3   {label}  ·  {title}'))
     if commands:
         if not confirm('Apply the installation plan above?'):
@@ -133,7 +134,7 @@ def main():
             sys.exit('The expected plugin version is not active. Restart the CLI and rerun the guide before continuing.')
     prompt = ('/check-full-setup' if tool == 'claude' else '$ewen-skills:check-full-setup') + ' ' + mode
     print(heading(f'\n✓  {label} connected  ·  ewen-skills {VERSION}'))
-    if mode == 'clean':
+    if mode in ('clean', 'reset'):
         print('  Next, preview what to keep or remove. You decide before anything goes.')
     else:
         print('  Next, check for missing tools in chat. Your existing setup stays in place.')
