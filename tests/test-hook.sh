@@ -29,21 +29,26 @@ in_project() { (cd "$tmp/project" && ${sandboxed[@]+"${sandboxed[@]}"} "$@"); }
 check_output() { # $1 case name, $2 text that must be present ("" for none), $3 text that must be absent
   python3 -I -c '
 import json, sys
-case, want, absent, core = sys.argv[1:5]
+case, want, absent, core, routing = sys.argv[1:6]
 d = json.loads(sys.stdin.read())
 o = d["hookSpecificOutput"]
 assert o["hookEventName"] == "SessionStart", "wrong hookEventName"
 ctx = o["additionalContext"]
 assert core.strip() in ctx, "core.md is not in the output"
+assert routing.strip() in ctx, "routing.md is missing or stale"
+assert "coding-style" in ctx and "coding-style" not in core, "keep coding guidance in the local hook"
+assert "## Local tools" in ctx and "check-full-setup" in ctx
+assert "even a one-line fix" not in ctx
+assert "## Setup not finished" not in ctx and "/grill-with-docs" not in ctx
 assert not want or want in ctx, "missing: " + want
 assert not absent or absent not in ctx, "unexpected: " + absent
-print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/ewen-skills/core.md")"
+print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/ewen-skills/core.md")" "$(cat "$root/plugins/ewen-skills/routing.md")"
 }
 in_project env -u HC_TERMINAL_ID -u HERDR_ENV "$shell" "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
 in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 "$shell" "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
 in_project env -u HC_TERMINAL_ID HERDR_ENV=1 "$shell" "$hook" | check_output "terminal Herdr" "## Terminal Herdr" "## Herdr App" || fail "output in terminal Herdr"
 mkdir -p "$tmp/home-new" "$tmp/home-done/.config/ewen-skills"; : > "$tmp/home-done/.config/ewen-skills/setup-ok"
-in_project env -u HC_TERMINAL_ID -u HERDR_ENV HOME="$tmp/home-new" "$shell" "$hook" | check_output "setup not finished" "## Setup not finished" "" || fail "no reminder before check-full-setup has run"
+in_project env -u HC_TERMINAL_ID -u HERDR_ENV HOME="$tmp/home-new" "$shell" "$hook" | check_output "fresh setup" "" "## Setup not finished" || fail "unsolicited setup reminder"
 in_project env -u HC_TERMINAL_ID -u HERDR_ENV HOME="$tmp/home-done" "$shell" "$hook" | check_output "setup finished" "" "## Setup not finished" || fail "reminder shown after the setup finished"
 
 # ---------- 2. no code from the project folder ----------

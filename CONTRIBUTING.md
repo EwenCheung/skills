@@ -4,13 +4,15 @@ Start with the [maintainer guide](.agents/skills/ewen-skills-maintainer/SKILL.md
 
 ```
 .claude-plugin/marketplace.json   # the catalog, read by Claude Code and Codex
-plugins/ewen-skills/              # our one plugin: core.md (the working rules), hooks/, .mcp.json, skills/, evals/
+plugins/ewen-skills/              # native plugin with core.md, routing.md, hooks/, .mcp.json, skills/, evals/
+flow/                             # optional text-only account packages and their builder
 tests/                            # policy.py, test-hook.sh, test-check.sh, e2e/ (Docker)
 docs/adr/                         # decisions;  docs/security/: third-party reviews
 HANDOVER.md                       # where the work stands now
 .agents/skills/ewen-skills-maintainer   # how to change this repo (for agents)
 ```
 
+- **Distribution.** Keep Marketplace setup first. After changing the version, shared instructions or packaging, regenerate both optional downloads with `python3 -I flow/build.py`. Update the release identifier in docs/flow.md and run `python3 -I tests/test-flow.py`. Commit both files in flow/packages/ with their source. See [ADR 0020](docs/adr/0020-optional-chat-sync.md).
 - **Two kinds of skills.** Workflow skills (core.md, Matt Pocock's chain, `setup-a-project`, `orchestration`, `check-full-setup`) change only when Ewen specifies how. Add-on skills (design, browser, teaching…) keep growing.
 - **Change a skill** with Anthropic's `skill-creator` (`claude plugin install skill-creator@claude-plugins-official`), test cases in its `evals/`, and raise `version` in `plugins/ewen-skills/.claude-plugin/plugin.json`: Claude ignores a change without a new version.
 - **Both tools:** everything ships to Claude and Codex; `codex` is the one approved exception.

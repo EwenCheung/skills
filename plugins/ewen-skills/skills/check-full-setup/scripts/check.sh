@@ -216,8 +216,8 @@ print("ok\talways-on\tcodex-hook-trust\tewen-skills hook approved once (Codex as
       else "fix\talways-on\tcodex-hook-trust\tewen-skills hook not approved in Codex yet")
 ' "$CODEX_TOML"
 fi
-if [[ -f $MARKER ]]; then out ok always-on setup-marker "setup finished once (the opening setup stops reminding)"
-else out warn always-on setup-marker "setup not finished yet: the opening setup reminds the agent to suggest /check-full-setup"; fi
+if [[ -f $MARKER ]]; then out ok always-on setup-marker "a previous setup completed"
+else out warn always-on setup-marker "no completed setup recorded, check the current inventory"; fi
 
 # ---------- duplicate skills (same skill as a personal skill and inside a plugin) ----------
 claude_paths=$(has claude && claude plugin list --json 2>/dev/null | python3 -I -c '

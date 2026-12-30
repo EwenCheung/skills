@@ -5,6 +5,8 @@ description: Front door for UI and visual design work. Routes each step to the r
 
 # UI design
 
+For feedback, a lesson or an explanation alone, use the supplied context, give specific advice and stop. Only prototype, implement or drive a browser when that action is in scope.
+
 Design goes wrong in two ways: building the first idea without seeing alternatives, or polishing a mockup that never becomes the product. This router sends each step to the skill that does it best, and every step ends with something the user can see.
 
 ## Route

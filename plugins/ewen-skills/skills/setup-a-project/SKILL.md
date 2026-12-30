@@ -1,11 +1,11 @@
 ---
 name: setup-a-project
-description: Sets up a project folder for working with the user. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if the user hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), starts HANDOVER.md, and sets up the lead (a pinned tab when the Herdr App is there). Ends with a short guide to the next step, the skills for this project, and how we'll work together. Use it whenever the user runs /setup-a-project or says "set up this project", "new project", "start a project here", "get this repo ready" or "make this a lead project", or opens a fresh folder to begin, even without naming this skill.
+description: Sets up a project folder for working with the user. Checks git and the GitHub link and asks, as yes/no choices, whether to make it a git repo and connect it to GitHub; asks for a short overview only if the user hasn't described the project; writes the project into AGENTS.md (CLAUDE.md points to it), starts HANDOVER.md, and sets up the lead (a pinned tab when the Herdr App is there). Ends with a short guide to the next step, the skills for this project, and how we'll work together. Use only for /setup-a-project or an explicit request to initialize a project folder. An empty folder, an idea, planning or a request to build a feature alone does not authorize setup.
 ---
 
 # Set up a project
 
-Makes a folder ready for how the user works: the code in git (and on GitHub if wanted), the project written where every agent reads it, and a **lead** (in its own tab when the Herdr App is there). Matt Pocock's own setup skill configures his skills (issue tracker, labels, domain docs); this one doesn't copy it. The workflow itself (the lead coordinates, workers build, evidence before "done") comes from the opening setup every session gets; this skill adds only what is special about *this* project.
+Makes a folder ready for how the user works: the code in git (and on GitHub if wanted), the project written where every agent reads it, and a **lead** (in its own tab when the Herdr App is there). Matt Pocock's own setup skill configures his skills (issue tracker, labels, domain docs); this one doesn't copy it. Keep delivery rules in orchestration and only project-specific information here.
 
 A new repo, a GitHub repo and files in the project are the user's to approve. Skip decisions the user already made. “Private” alone does not authorize creating a GitHub repo.
 
@@ -22,7 +22,6 @@ Show the result as one ✔/✘ table:
 | State | branch, and uncommitted changes (`git status --short`) |
 | Project notes | `AGENTS.md`, `CLAUDE.md`, `HANDOVER.md`, `docs/agents/` (Matt's setup done?): read what exists |
 | Herdr | `HC_TERMINAL_ID` set: the Herdr App. Else `herdr-app` installed? `HERDR_ENV=1`: terminal Herdr |
-| Whole setup | `~/.config/ewen-skills/setup-ok` missing: suggest the setup check from the opening table in one line |
 
 **In Codex:** check the active permissions. If a needed command is blocked, explain why and request only the access required where supported.
 
@@ -60,7 +59,7 @@ A setup, not an interview: offer `/grill-with-docs` later for a deeper pass.
 
 Confirm permission for project files before writing. Preserve existing instructions and pending work. If setup would mix with staged work or overwrite edits, pause to agree how to separate them. For an existing project going to GitHub, confirm destination, visibility and actual base branch, then create the setup branch from that base before committing. Stop on divergent or unrelated history. Never assume main or force-push.
 
-**`AGENTS.md`**, the project only (the workflow is in every session already, and a copy would drift):
+**`AGENTS.md`**, the project only (delivery rules live in orchestration):
 
 ```markdown
 # <Project name>
@@ -90,7 +89,7 @@ Matt Pocock's `/setup-matt-pocock-skills` later adds its `## Agent skills` block
 
 Without Git, finish with files alone. With Git, commit only reviewed setup paths as `chore: project setup`. Local Git stops there.
 
-**GitHub only.** Before the first push review staged paths and all outgoing history including deleted files (`git log --name-only --format= <outgoing-ref>` for an empty remote). Check for credentials, private keys, real environment files and personal data. Use a redacted history scan when available. If anything is suspect or review is incomplete, pause before publishing, report paths only and ask how to proceed. Never rewrite history or remove tracked files automatically.
+**GitHub only.** Connecting a remote alone does not authorize pushing or opening a PR. Stop at the local commit unless publication is authorized. Before the first push review staged paths and all outgoing history including deleted files (`git log --name-only --format= <outgoing-ref>` for an empty remote). Check for credentials, private keys, real environment files and personal data. Use a redacted history scan when available. If anything is suspect or review is incomplete, pause before publishing, report paths only and ask how to proceed. Never rewrite history or remove tracked files automatically.
 
 - New project with an empty remote. Push its initial commit to the agreed branch.
 - Existing history. If the remote is empty, push the reviewed original base first. Push the setup branch and open a PR. Until it merges start work from the setup branch.
@@ -106,7 +105,7 @@ Without Git, finish with files alone. With Git, commit only reviewed setup paths
 
 ## 6. A task that came with the setup
 
-Record the first task in HANDOVER.md before a handoff. Continue it after setup, in the new lead session if one was opened. Without Git, work in place. In Codex without Herdr, build on a local branch. Otherwise use orchestration for an isolated worker. Only report a lead tab as ready after confirming it.
+Record the first task in HANDOVER.md before a handoff. Continue it after setup, in the new lead session if one was opened. Without Git, work in place. In Codex without Herdr, build on a local branch. Otherwise follow orchestration and use isolated workers when helpful. Only report a lead tab as ready after confirming it.
 
 ## 7. Finish with a short guide
 
@@ -116,7 +115,7 @@ Tailor the guide to the chosen route.
 
 **Next step.** Continue an approved task immediately. Reuse agreed tracking and skip setup if already configured. Only when a spec or tickets need tracking configured, suggest `/setup-matt-pocock-skills` (Codex `$mattpocock-skills:setup-matt-pocock-skills`). This picks where tickets live and the triage labels; each question has a recommended answer, so a word is enough. Give your pick for the tracker: **GitHub Issues** when others work on the project too and it's on GitHub (a page per ticket, comments, PRs that close tickets), **local files** in `.scratch/` otherwise. `/to-spec`, `/to-tickets` and `/triage` need it.
 
-**Skills for this project:** at most 8 rows, picked for this project (a UI project gets ui-design; an API project doesn't). Use full plugin prefixes in Codex, as in the opening table. Examples below use Claude syntax. For tutoring in Codex use `$socratic-tutor:socratic-tutor`.
+**Skills for this project:** at most 8 rows, picked for this project (a UI project gets ui-design; an API project doesn't). Use full plugin prefixes in Codex, as in the [delivery reference](../orchestration/references/delivery.md). Examples below use Claude syntax. For tutoring in Codex use `$socratic-tutor:socratic-tutor`.
 
 | You want to | Use |
 |---|---|
@@ -131,5 +130,5 @@ Tailor the guide to the chosen route.
 **How we'll work together**, four or five lines for this project:
 - You talk only to the lead; it restates your goal before work starts.
 - New ideas go under `## Ideas` in HANDOVER.md; the lead raises them at the next break.
-- With Git, workers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`) and prove their work with evidence; in the Herdr App you watch them in the `workers` tab, and in Codex without it the lead builds on a branch itself. Briefs, screenshots and notes go in `.work/`.
-- Show the result, evidence and one next action. Local projects get a local handover. For GitHub include the PR and change table, and the user merges, even in deadline mode.
+- When work is delegated, writers build in their own worktrees inside the project (`.claude/worktrees/`, `.codex/worktrees/`) and prove their work with evidence; in the Herdr App you watch them in the `workers` tab, and in Codex without it the lead builds on a branch itself. Briefs, screenshots and notes go in `.work/`.
+- Show the result, evidence and one next action. Local projects get a local handover. For an authorized PR include the link and change table. The user merges unless they explicitly delegate that PR.

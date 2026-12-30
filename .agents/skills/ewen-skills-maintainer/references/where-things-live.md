@@ -8,7 +8,7 @@ Paths are as of this writing. If one has moved, `git log --follow` or a search f
 |---|---|---|
 | `.claude-plugin/marketplace.json` | The catalog: every plugin, its source, and for third-party plugins the pinned `sha`. `metadata.version` is the catalog version | Adding or removing a plugin, moving a pin, changing which third-party skills ship (`strict: false` + `skills`). Raise `metadata.version` |
 | `plugins/ewen-skills/.claude-plugin/plugin.json` | Our one plugin: name, `version`, description, and `dependencies` (every third-party plugin, so `claude plugin install ewen-skills` installs all; Codex ignores the list) | **Every** change inside the plugin: raise `version`. A plugin added or removed: the dependencies (policy checks they match the catalog) |
-| `plugins/ewen-skills/core.md` | The opening setup injected at each session start: the principles and the skills only a person can start | Only on Ewen's spec (a workflow file). A user-only skill added, renamed or removed. Its test cases are in `plugins/ewen-skills/evals/` |
+| `plugins/ewen-skills/core.md`, `routing.md` | Shared guidance for the startup hook and optional Ewen Flow packages | Change on Ewen’s spec. Update evals, rebuild with `python3 -I flow/build.py` and run `python3 -I tests/test-flow.py` |
 | `plugins/ewen-skills/hooks/` | `hooks.json` (with `statusMessage` + `timeout`) and `session-start.sh` | Changing what the start-up hook does. Also update SECURITY.md and the hook test |
 | `plugins/ewen-skills/skills/<name>/` | Our skills: `SKILL.md`, `evals/` (test cases), optional `scripts/`, `references/`. A router (`ui-design`) keeps its depth in `references/`. Ewen's own coding rules go in `coding-style`, nowhere else | Always through skill-creator. Policy fails on a skill that core.md (or a router core.md names) doesn't reach |
 | `plugins/ewen-skills/.mcp.json` | The MCP server we ship: Context7 (hosted, OAuth login, no key) | Adding a server (exact versions only: policy). Also update `check.sh`, `fixes.md` (the `deniedMcpServers` entry) and SECURITY.md |
@@ -25,7 +25,7 @@ Paths below are under `plugins/ewen-skills/`.
 | `skills/check-full-setup/SKILL.md` | The flow: run → one table (the user's own setup wins on a clash) → fix one at a time after yes → setup marker | The flow changes (through skill-creator) |
 | `tests/test-check.sh`, `tests/fixtures/` | The doctor run against a fake home with fake tokens; fake `claude`/`codex` commands that print plugin and MCP lists | Expected output changes, e.g. a new check ID |
 
-The opening setup (`plugins/ewen-skills/hooks/session-start.sh`) reminds the agent to suggest `/check-full-setup` until the doctor writes `~/.config/ewen-skills/setup-ok`.
+The doctor records a completed setup in `~/.config/ewen-skills/setup-ok`. The startup hook ignores that marker.
 
 ## Trust and checks
 

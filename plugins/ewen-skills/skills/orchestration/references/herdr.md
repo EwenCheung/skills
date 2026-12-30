@@ -24,13 +24,13 @@ hc run --bg --name billing-ui --cwd "$PWD/.claude/worktrees/billing-ui" --label 
   <Claude worker command, from the model table> --effort medium "Read $B and do what it says."
 hc run --bg --name export-api --cwd "$PWD/.codex/worktrees/export-api" --label herdr.tab=<workers tab> -- \
   <Codex worker command, from the model table> -c model_reasoning_effort=medium \
-    -s workspace-write -c sandbox_workspace_write.network_access=true \
+    -s workspace-write \
     -c "sandbox_workspace_write.writable_roots=[\"$PWD/.work\"]" "Read $B and do what it says."
 ```
 
 `hc run` has no `--env` flag: use `-- env VAR=value <command>`.
 
-**Codex workers** are sandboxed too, and nobody watches their approval prompts. Start them with `-s workspace-write -c sandbox_workspace_write.network_access=true` and the project's `.work/` as an extra writable folder (`-c 'sandbox_workspace_write.writable_roots=["<project>/.work"]'`): without network they can't install packages or reach the app on localhost, and without the extra folder they can't save evidence (both tested). `.git` stays read-only, so their brief says: leave the work uncommitted, save a new verify skill as `verify-<app>/` at the worktree root, and end with the report as the last message instead of `hc send`. When `hc wait` returns, read it with `hc read <t>`, check it, then commit on the worker's branch yourself (and move a verify skill into `.agents/skills/`).
+**Codex workers** are sandboxed too, and nobody watches their approval prompts. Start them with `-s workspace-write` and the project's `.work/` as an extra writable folder (`-c 'sandbox_workspace_write.writable_roots=["<project>/.work"]'`): enable network access only for a check that needs it and when the host and user allow it. Otherwise keep the sandbox defaults and report any blocked check. `.git` stays read-only, so their brief says: leave the work uncommitted, save a new verify skill as `verify-<app>/` at the worktree root, and end with the report as the last message instead of `hc send`. When `hc wait` returns, read it with `hc read <t>`, check it, then commit on the worker's branch yourself (and move a verify skill into `.agents/skills/`).
 
 ## Watch
 

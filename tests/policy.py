@@ -90,10 +90,23 @@ for n in claude_only - APPROVED_CLAUDE_ONLY:
 
 # 8. Check the native installs, documented totals and bundle dependencies.
 setup = json.loads((root / "plugins/ewen-skills/.claude-plugin/plugin.json").read_text())
+if catalog["metadata"]["version"] != setup["version"]:
+    errors.append("Marketplace and ewen-skills plugin versions must match")
 # Keep the first-run success criteria in sync with the bundle users actually install.
 user_docs = [root / "README.md", root / "docs/setup.md", root / "docs/guide.md"]
 readme = user_docs[0].read_text()
 quick_start = readme.split("## Check your setup")[0]
+if "## Install" not in quick_start or "<details" in quick_start:
+    errors.append("README.md: keep Marketplace installation visible before setup")
+for path in user_docs:
+    content = readme.rpartition("<details>")[0] if path == user_docs[0] and "<details>" in readme else path.read_text()
+    if re.search(r"\.zip\b|upload (?:a )?plugin|flow/packages|Use Ewen Flow", content, re.I):
+        errors.append(f"{path.name}: keep account uploads separate from Marketplace setup")
+for mode in ("fresh", "keep", "clean", "reset"):
+    row = f"| {mode.title()} | `/check-full-setup {mode}` | `$ewen-skills:check-full-setup {mode}` |"
+    for document in user_docs[:2]:
+        if row not in document.read_text():
+            errors.append(f"{document.name}: missing setup command pair for {mode}")
 for commands in (
     "claude plugin install ewen-skills --marketplace EwenCheung/skills",
     "codex plugin marketplace add EwenCheung/skills &&\ncodex plugin add ewen-skills@ewen-skills",
@@ -117,7 +130,8 @@ if ours != ["ewen-skills"]:
     errors.append(f"our plugins are {ours}: everything of ours lives in the one plugin ewen-skills (ADR 0008)")
 
 # 11. No orphan skills: the agent sees each one by its description; a user-only skill must be named somewhere reachable.
-core = (root / "plugins/ewen-skills/core.md").read_text()
+entry_points = [root / "plugins/ewen-skills" / name for name in ("core.md", "routing.md", "hooks/session-start.sh")]
+core = "\n".join(p.read_text() for p in entry_points)
 skills = {s.parent.name: s.read_text() for s in sorted(root.glob("plugins/*/skills/*/SKILL.md"))}
 named = lambda name, text: re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)
 user_only = lambda body: re.search(r"^disable-model-invocation:\s*true", body.split("\n---", 1)[0], re.M)
@@ -162,8 +176,12 @@ if base:
         old = git("show", f"{base}:{pj.relative_to(root).as_posix()}")
         if old.returncode != 0:
             continue  # a new plugin
-        if json.loads(old.stdout).get("version") == json.loads(pj.read_text()).get("version"):
-            errors.append(f"{folder}: changed since origin/main but its version is still {json.loads(pj.read_text()).get('version')}")
+        previous = json.loads(old.stdout)["version"]
+        current = json.loads(pj.read_text())["version"]
+        if not re.fullmatch(r"(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}", current):
+            errors.append(f"{folder}: expected a numeric major.minor.patch version")
+        elif tuple(map(int, current.split("."))) <= tuple(map(int, previous.split("."))):
+            errors.append(f"{folder}: changed since origin/main, increase {previous} instead of shipping {current}")
 else:
     print("skip version rule: origin/main not available (CI checks out with fetch-depth: 0)")
 
@@ -226,7 +244,7 @@ for p in catalog["plugins"]:
 if offline:
     print("skip rule 14 (skill commands exist): a pinned plugin could not be fetched (offline?)")
 else:
-    texts = [root / "plugins/ewen-skills/core.md", *user_docs,
+    texts = [*entry_points, *user_docs,
              *root.glob("plugins/*/skills/*/SKILL.md"), *root.glob("plugins/*/skills/*/references/*.md")]
     for f in sorted(texts):
         for n, line in enumerate(f.read_text().splitlines(), 1):
@@ -239,4 +257,5 @@ if errors:
     sys.exit(1)
 print(f"ok   policy: {sum(not isinstance(p['source'], str) for p in catalog['plugins'])} third-party plugins pinned "
       "and reviewed; every hook named, time-limited and described in SECURITY.md; Python always isolated; no here-documents; "
-      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills; valid skill frontmatter; model names in one place; every skill command we name exists")
+      "both tools get every plugin; ewen-skills pulls in all; exact versions; changed plugins have a new version; no orphan skills; valid skill frontmatter; model names in one place"
+      + ("; command check skipped" if offline else "; every skill command we name exists"))

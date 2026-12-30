@@ -1,6 +1,6 @@
 ---
 name: ewen-skills-maintainer
-description: How to change the ewen-skills marketplace in this repo (EwenCheung/skills). Covers adding, creating, editing, renaming or removing a skill; bringing in someone else's skill; moving a third-party pin; adding a domain router (ui-design, later backend-design); and changing the opening setup (core.md), the check-full-setup doctor or the README. It explains the one-plugin design and its layers, how to tell our skills from other people's, which files must change together (plugin version, catalog, pins and review record, SECURITY.md, the core.md table, the doctor's lists, README, tests, ADRs, HANDOVER.md), the rule that everything ships in both Claude Code and Codex, and how to prove it. Use it for every skill or plugin change in this repo, even a one-line SKILL.md edit, and whenever someone asks how this marketplace is put together or where to add something.
+description: How to change the ewen-skills marketplace in this repo (EwenCheung/skills). Covers adding, creating, editing, renaming or removing a skill; bringing in someone else's skill; moving a third-party pin; adding a domain router (ui-design, later backend-design); and changing the opening setup (core.md), the check-full-setup doctor or the README. It explains the one-plugin design and its layers, how to tell our skills from other people's, which files must change together (plugin version, catalog, pins and review record, SECURITY.md, the delivery command table, the doctor's lists, README, tests, ADRs, HANDOVER.md), the rule that everything ships in both Claude Code and Codex, and how to prove it. Use it for every skill or plugin change in this repo, even a one-line SKILL.md edit, and whenever someone asks how this marketplace is put together or where to add something.
 metadata:
   internal: true
 ---
@@ -12,8 +12,8 @@ This repo is a plugin marketplace that gives Claude Code and Codex the same setu
 ## How the project is designed
 
 - **One catalog for both tools:** `.claude-plugin/marketplace.json` (marketplace `ewen-skills`).
-- **One plugin of ours, `ewen-skills`** (`plugins/ewen-skills/`), the only thing users install (ADR 0008):
-  - `core.md`, injected at every session start by `hooks/session-start.sh`: the principles and the table of skills only a person can start (about 1.4k tokens: every line costs every session);
+- **One plugin of ours, `ewen-skills`** (`plugins/ewen-skills/`), the only native bundle to install (ADR 0008):
+  - `core.md` and `routing.md` are shared by the startup hook and the optional Ewen Flow packages. The manual command table lives in `skills/orchestration/references/delivery.md`.
   - our skills in `skills/`; `.mcp.json` (Context7);
   - `dependencies` on every third-party plugin, so one Claude line installs all. Codex ignores `dependencies`; there the doctor (`check-full-setup`) installs the rest.
 - **Third-party plugins** are catalog entries whose `source` is an object (`url` or `git-subdir`) pinned to a full `sha`. We never copy or edit their files. `strict: false` plus a `skills` list picks which of their skills ship.
@@ -21,7 +21,7 @@ This repo is a plugin marketplace that gives Claude Code and Codex the same setu
   - **Workflow** skills lead the project: core.md, Matt Pocock's chain, `setup-a-project`, `orchestration`, `check-full-setup`. They are **fixed**: change them only when Ewen specifies how. A grader or a reviewer finding a gap is a proposal for Ewen, not a licence to edit.
   - **Add-on** skills add a capability: design, browser, knowledge, animation, coding practice, teaching. They **keep growing**. A new request defaults to an add-on.
 - **Layers, so it grows without sprawl:**
-  1. `core.md`: principles, plus the skills only a person can start (the agent finds the rest by their descriptions). No how-to.
+  1. `core.md` holds principles. `routing.md` chooses standalone help or project work by intent, visible context and available tools.
   2. Entry skills: Matt Pocock's main chain (grill → to-spec → to-tickets → implement → pr), ours, and pinned third-party ones. A skill's description is how the agent finds it: make it say when to use it.
   3. Domain routers (`ui-design` and `coding-style` now; `backend-design` next): one front door per domain that routes each step to the right skill and sets the order.
   4. Depth: a skill's `references/`, one file per topic, listed in the skill with when to read it. The lead's how-to lives in `orchestration`, not in core.md.
@@ -48,7 +48,7 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 |---|---|
 | An outside skill (listed or not) already covers it | **Tell Ewen first** and let Ewen compare; don't build ours on top |
 | Ours, close to the need | Edit it (2A). Two of ours overlapping: propose merging them |
-| In a listed third-party plugin, shipped | Nothing to add when its description covers the moment; a router line, or a core.md row if only a person can start it. Never edit their copy |
+| In a listed third-party plugin, shipped | Nothing to add when its description covers the moment; a router line, or a delivery reference row if only a person can start it. Never edit their copy |
 | In a listed plugin, filtered out by our `skills` list | Add it to the list, review it (2B) |
 | A third-party skill that needs changing | Don't fork or copy. Options for Ewen: ask upstream, or write ours and drop theirs |
 | In someone else's repo, not listed | A pinned catalog entry (2B) |
@@ -66,7 +66,8 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 2. Raise `version` in `plugins/ewen-skills/.claude-plugin/plugin.json`: Claude ignores a changed plugin with the same version. CI checks it.
 3. Purpose or trigger changed: its description, the router's line, and the examples in docs/guide.md.
 4. What runs changed (a script, a command, a file it writes): its SECURITY.md row.
-5. core.md or a hook changed: tell Ewen Codex asks to approve the hook again after the update.
+5. Keep code setup on the Marketplace. Run `python3 -I flow/build.py`, update the release identifier in docs/flow.md and run `python3 -I tests/test-flow.py`. Commit the two files in flow/packages/. Link them only in the optional Chat + Code section at the end of the README.
+6. core.md or a hook changed: tell Ewen Codex asks to approve the hook again after the update.
 
 **B. Add or widen a third-party plugin**
 1. Licence allows reuse (note it); take the latest commit.
@@ -74,12 +75,12 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 3. Review at that commit (method in `docs/security/third-party-review.md`): read every hook, script and command line by line; skim each SKILL.md for network calls, writes outside the project, or requests for secrets.
 4. Record: a pins row and a section in the review record; a row in SECURITY.md's third-party table. CI fails without both.
 5. Bundle and doctor: add it to `ewen-skills`' `dependencies`, and to `ALL` in `check.sh` (`CLAUDE_ONLY` only for an approved exception). Policy fails if they disagree with the catalog.
-6. The plugin table in docs/guide.md and totals in README.md and docs/setup.md. A core.md row only if a person must start it.
+6. The plugin table in docs/guide.md and totals in README.md and docs/setup.md. A delivery reference row only if a person must start it.
 7. Prove it in both tools through the catalog (Step 3). Running the skill directly proves nothing about installing it.
 
 **C. Create a skill or a router of ours**
 1. skill-creator, in `plugins/ewen-skills/skills/<name>/`, with `evals/`.
-2. Make it reachable: a description that says when to use it (a user-only skill: a core.md row too).
+2. Make it reachable: a description that says when to use it (a user-only skill: a delivery reference row too).
 3. A SECURITY.md row (every skill of ours has one), the examples in docs/guide.md, the plugin version.
 4. A router: a route table (the ask → the steps, naming existing skills), a few cross-cutting rules, and a `## Deeper guidance` list of `references/` files. It routes; it doesn't repeat what the routed skills say.
 

@@ -57,7 +57,8 @@ s_claude() {
   no_line "doctor: no Python error" "$HOME/check.out" "Traceback"
   local hook; hook=$(find_in claude /hooks/session-start.sh ewen-skills)
   bash "$hook" > "$HOME/hook.out" 2>&1
-  has_line "opening setup: reminds the agent to suggest /check-full-setup" "$HOME/hook.out" "Setup not finished"
+  has_line "opening setup: routes by intent" "$HOME/hook.out" "Route each request"
+  no_line "opening setup: no unsolicited reminder" "$HOME/hook.out" "Setup not finished"
   mkdir -p "$HOME/.config/ewen-skills"; touch "$HOME/.config/ewen-skills/setup-ok"
   bash "$hook" > "$HOME/hook.out" 2>&1
   no_line "opening setup: no reminder once the doctor marked it done" "$HOME/hook.out" "Setup not finished"

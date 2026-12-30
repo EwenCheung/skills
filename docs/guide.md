@@ -24,7 +24,7 @@ Configure tracking once per project. Choose local Markdown for solo work or GitH
 | Clarify the idea | `/grill-with-docs` | `$mattpocock-skills:grill-with-docs` | Decisions and open questions |
 | Agree on scope | `/to-spec` | `$mattpocock-skills:to-spec` | A written spec |
 | Plan delivery | `/to-tickets` | `$mattpocock-skills:to-tickets` | Small testable tasks and dependencies |
-| Build | Say “Build the approved tickets” | Same request | Tested changes and either a local handover or a PR |
+| Build | Say “Build the approved tickets” | Same request | Tested changes and a local handover, or a PR if authorized |
 
 ## Explore capabilities
 
@@ -44,19 +44,27 @@ For a reusable project check, run `/create-verification-skill` or `$pstack-verif
 
 ## How it works
 
-**Working rules, every session.** A start-up hook gives the agent the same rules in both tools. You don't type anything for this:
-- you are the product owner; the agent leads the technical side;
-- it restates your goal before real work, and proves every "works" or "fixed" with evidence: a command and its output, a test that went red then green, a screenshot;
-- it fixes the root cause, not a patch the next agent would copy;
-- when you give a deadline, the agent runs a main-path smoke test in place of full test-first development and routine review. Risky changes still need independent verification. You decide when to merge the PR, even under a deadline.
-- it reports summary first, keeps `HANDOVER.md` current, and cleans up before it says done.
+**Each request stands on its own.** A lesson or a critique stays focused, even inside a project. Planning a first version gives you an outcome, a test and what can wait. Ask to resume and the agent uses the latest visible checkpoint. Ask it to build and it checks the requested change. Only ask for project setup if you want project files initialized.
 
-**You talk to one agent, the lead.** For code in a git repo, it plans and checks the work. When workers can use separate copies of the repo (Git worktrees), each builds in its own copy. Risky work (auth, payments, data, migrations) is checked by the other model family, Claude ↔ Codex, by driving the real app. If the second tool is unavailable, a fresh session checks the work and reports the fallback.
+The marketplace plugin loads these rules at startup. In Codex, review the hook when prompted. If your plan is in a separate chat, [bring a short handoff](flow.md).
+
+You can set the stopping point in plain language.
+
+| Ask for | What happens |
+|---|---|
+| “Plan only” | Get the first useful outcome and a test. No file changes. |
+| “Build and test locally” | The agent chooses technical details, checks the result and keeps work local. |
+| “Open a draft PR” | The agent shares the reviewed change and stops before merge. |
+| “Pause” or “Change the goal” | The lead stops or redirects affected work, including workers. |
+
+The user decides scope, cost, sensitive data sharing and release. A deadline changes priorities. It grants no extra permissions. Delegate a merge by naming the PRs you want merged.
+
+**You talk to one agent, the lead.** For code in a git repo, it plans and checks the work. The lead can handle small tasks directly. Independent tasks can run in separate copies of the repo (Git worktrees). Risky work (auth, payments, data, migrations) gets an independent check against the real app when possible. The agent needs permission before sharing project data with another provider and reports any gaps in verification.
 
 | Where you work | Workers |
 |---|---|
 | Claude Code | Background subagents. Nothing to install |
-| Codex | No workers: Codex builds on a branch itself, and uses subagents for research and reviews |
+| Codex | Codex can build directly on a branch and use read-only agents for research or reviews |
 | The [Herdr App](https://herdr.dev) (optional) | You watch every worker, Claude or Codex, in its own tab. Install it if you like to see the work happen |
 
 **Project files** live in your project folder.

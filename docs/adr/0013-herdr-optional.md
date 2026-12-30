@@ -1,5 +1,7 @@
 # 0013. Herdr is optional; README.md teaches everything
 
+Partly superseded by [0019](0019-user-directed-workflow.md) for mandatory worker delegation.
+
 Date: 2026-12-22 · Status: worker review and launch instructions superseded by [0015](0015-lead-review.md)
 
 ## Context

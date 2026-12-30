@@ -90,7 +90,7 @@ Give them the exact line to run in their own terminal and wait. Never ask for a 
 ## 6. Finish
 
 - Summarize what changed, what was kept, any backup path and any unresolved blockers. Report the verified main plugin version and enabled count out of 9 for Claude Code or 8 for Codex. Give one next action. If a restart is needed, prioritize that over a first task.
-- After an approved setup, when the inventory is complete and no ✘ is left in the plugin, MCP and always-on areas, mark the setup as done, so the opening setup stops reminding: `mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok`.
+- After an approved setup, when the inventory is complete and no ✘ is left in the plugin, MCP and always-on areas, record the completed setup for future diagnostics: `mkdir -p ~/.config/ewen-skills && touch ~/.config/ewen-skills/setup-ok`.
 - If plugins, hooks or MCP servers changed: tell the user to restart the affected tool, then run `/check-full-setup` (Codex `$ewen-skills:check-full-setup`) again to confirm required checks pass.
 
 Only after a successful recheck with the opening rules loaded, offer one first task. For a new project suggest `/setup-a-project` (Codex `$ewen-skills:setup-a-project`). For a single capability, ask for the task directly.
