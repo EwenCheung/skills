@@ -15,8 +15,11 @@ In a new chat, send `/check-full-setup` in Claude Code or `$ewen-skills:check-fu
 | Fresh | `/check-full-setup fresh` | `$ewen-skills:check-full-setup fresh` |
 | Keep | `/check-full-setup keep` | `$ewen-skills:check-full-setup keep` |
 | Clean | `/check-full-setup clean` | `$ewen-skills:check-full-setup clean` |
+| Reset | `/check-full-setup reset` | `$ewen-skills:check-full-setup reset` |
 
-Choose **Fresh** for a first install, **Keep** to preserve your preferences, or **Clean** to [review duplicates](#what-clean-setup-keeps). You approve changes before the agent applies them.
+Choose **Fresh** for a first install, **Keep** to preserve preferences or **Clean** to review duplicates.
+
+**Starting over?** [Reset](#reset-your-plugins) previews a full bundle reinstall. You choose which other plugins to remove. Nothing changes until you approve.
 
 Claude Code installs the bundle together. On a new Codex installation the agent asks to add seven companion plugins. Review new hooks after restarting. For Context7 library docs, sign in through the browser. Never paste a key.
 
@@ -25,6 +28,18 @@ Claude Code installs the bundle together. On a new Codex installation the agent 
 **Ready to build** — Look for `ewen-skills` version `0.8.0`, the enabled total for your tool, **Claude Code (9)** or **Codex (8)**, and active working rules. The agent explains anything still blocking you.
 
 In a fresh session ask *“Summarize the working rules that loaded and suggest a first task for this folder. Don’t change files yet.”* Expect the **Working with the user** rules and a next step. If the rules are missing, see [Troubleshooting](#troubleshooting). To prove the setup can deliver something, try the [shopping list project](guide.md#build-a-project).
+
+## Reset your plugins
+
+Already installed an older version? [Update](#update) and restart first. Run Reset in the tool you want to change. Run it separately in the other tool if needed.
+
+1. **Preview** what will be reinstalled and what will stay. Choose the bundle alone or select other user plugins to remove. Cancel here to leave everything untouched.
+2. **Approve the exact list.** Reset backs up those plugins, removes the installed bundle and reinstalls it from the registered marketplace. It verifies the bundle before removing selected extras. Removing an empty marketplace requires separate approval.
+3. **Restart** and run `/check-full-setup` or `$ewen-skills:check-full-setup` without `reset`. Review the Codex hook if prompted. [Verify your setup](#verify-your-setup).
+
+Personal skills, project plugins, synced and built-in tools, independent MCP servers, logins and chats stay in place. Native tools may retain inactive caches and plugin data. Claude can still list a cached marketplace after you remove its user registration.
+
+**Interrupted?** Keep the private backup under `~/.config/ewen-skills/backups/`. If the setup command disappeared, [install the main plugin](../README.md#install) again using the registered marketplace (`codex plugin add ewen-skills@ewen-skills` in Codex). Restart and ask “Restore the missing plugins from this backup” with the folder path. Review the proposed restore before approving it.
 
 ## What Clean Setup keeps
 

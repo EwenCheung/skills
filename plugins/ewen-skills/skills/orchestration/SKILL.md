@@ -45,7 +45,7 @@ Report: work alone, starting no other agents. When done, at most 10 lines: what 
 
 **Building code (a ticket or small feature)**
 
-- The lead records the base commit, acceptance checks and agreed test boundaries in the brief. Workers work alone. Ask them to build test-first with the tdd skill, run the checks and return evidence. Claude workers commit on their isolated branch. Codex workers leave changes for the lead to inspect and commit. Launch with the brief alone. The upstream implement skill includes review and commit steps that conflict with this split.
+- The lead records the base commit, acceptance checks and agreed test boundaries in the brief. Workers work alone. Name the coding-style skill in every code or review brief. Ask them to build test-first with the tdd skill, run the checks and return evidence. Claude workers commit on their isolated branch. Codex workers leave changes for the lead to inspect and commit. Launch with the brief alone. The upstream implement skill includes review and commit steps that conflict with this split.
 - The lead owns review before integration. In the worker’s checkout compare the changes (including untracked files) against the base and the approved request. Use the code-review skill when the tracker, spec and read-only reviewers are available. Otherwise check project standards and acceptance criteria directly and report the fallback. Send confirmed findings to the worker and repeat the checks after fixes.
 - In deadline mode replace routine test-first work and review with the main-path smoke test. Keep risk checks and the user’s merge decision.
 

@@ -32,10 +32,13 @@ Open a **new chat** and send one command. In Codex, review the startup hook when
 | Fresh | `/check-full-setup fresh` | `$ewen-skills:check-full-setup fresh` |
 | Keep | `/check-full-setup keep` | `$ewen-skills:check-full-setup keep` |
 | Clean | `/check-full-setup clean` | `$ewen-skills:check-full-setup clean` |
+| Reset | `/check-full-setup reset` | `$ewen-skills:check-full-setup reset` |
 
-Choose **Fresh** for a first install, **Keep** to preserve your preferences, or **Clean** to [review duplicates before removal](docs/setup.md#what-clean-setup-keeps).
+Choose **Fresh** for a first install, **Keep** to preserve preferences or **Clean** to review duplicates.
 
-Restart and repeat the check if prompted. Look for **9/9** in Claude Code or **8/8** in Codex and active working rules.
+**Starting over?** [Reset](docs/setup.md#reset-your-plugins) previews a full bundle reinstall. You choose which other plugins to remove. Nothing changes until you approve.
+
+After a restart, run the check without a mode. Look for **9/9** in Claude Code or **8/8** in Codex and active working rules.
 
 ## Try it
 

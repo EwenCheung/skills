@@ -263,6 +263,15 @@ s_guide() {
   kill "$srv"
 }
 
+s_reset() {
+  local tool
+  for tool in claude codex; do
+    fresh "Reset an existing $tool installation, then recover a selected plugin"
+    if python3 -I /e2e/reset.py "$tool"; then ok "$tool reset and recovery"
+    else bad "$tool reset and recovery"; fi
+  done
+}
+
 s_browser() {
   fresh "Playwright CLI: the doctor's fix installs the matching version and a browser"
   git clone -q -b "$BR" "$URL" "$HOME/repo"
@@ -272,7 +281,7 @@ s_browser() {
   has_line "doctor: a browser for it is installed" "$HOME/check.out" "^ok${T}tools${T}playwright-browser"
 }
 
-for s in "${@:-claude codex skills keep update migrate guide browser}"; do
+for s in "${@:-claude codex skills keep update migrate guide reset browser}"; do
   for one in $s; do "s_$one"; done
 done
 echo; echo "$pass passed, $failed failed"

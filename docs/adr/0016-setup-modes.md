@@ -1,6 +1,6 @@
 # 0016. Guide setup by intent
 
-2026-12-29 · Default entry point superseded by [0017](0017-marketplace-first.md). The three modes remain accepted. · Partly supersedes [0006](0006-one-line-install.md) and [0008](0008-one-plugin.md).
+2026-12-29 · Default entry point superseded by [0017](0017-marketplace-first.md). The three-mode limit is superseded by [0021](0021-reset-setup.md). · Partly supersedes [0006](0006-one-line-install.md) and [0008](0008-one-plugin.md).
 
 ## Context
 
