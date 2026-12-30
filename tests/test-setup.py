@@ -53,6 +53,13 @@ esac
         self.assertIn('plugin add ewen-skills@ewen-skills', calls)
         self.assertIn('$ewen-skills:check-full-setup fresh', run.stdout)
 
+    def test_reset_only_opens_preview(self):
+        run, calls = self.launch('2\n4\ny\ny\n')
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertEqual(calls.splitlines()[-1], '$ewen-skills:check-full-setup reset')
+        self.assertNotIn('remove', calls)
+        self.assertNotIn('--apply', calls)
+
     def test_keep(self):
         self.env.update(MARKETS='[]', PLUGINS='[]')
         run, calls = self.launch('1\n2\ny\nn\n')

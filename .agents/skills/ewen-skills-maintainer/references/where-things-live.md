@@ -20,6 +20,7 @@ Paths below are under `plugins/ewen-skills/`.
 | File | Holds | Change it when |
 |---|---|---|
 | `skills/check-full-setup/scripts/check.sh` | The facts. `ALL` (both tools) and `CLAUDE_ONLY` (approved exceptions) list the plugins; `RETIRED` lists dropped plugins to clean up; `PW_CLI_VERSION` is the Playwright CLI version the `playwright-cli` skill is written for. Every check prints `STATUS\tAREA\tID\tDETAIL` | A plugin is added or removed, a pin moves the Playwright CLI version, or a new thing must be checked. Python calls use `python3 -I`; no here-documents (policy) |
+| `skills/check-full-setup/scripts/cleanup.py` | Clean and Reset previews, private backups and approved Reset actions | Keep references/clean.md, references/reset.md, SECURITY.md and Docker reset tests in sync |
 | `skills/check-full-setup/references/fixes.md` | The fix command for each check ID | A new check ID, or a fix changed |
 | `skills/check-full-setup/SKILL.md` | The flow: run → one table (the user's own setup wins on a clash) → fix one at a time after yes → setup marker | The flow changes (through skill-creator) |
 | `tests/test-check.sh`, `tests/fixtures/` | The doctor run against a fake home with fake tokens; fake `claude`/`codex` commands that print plugin and MCP lists | Expected output changes, e.g. a new check ID |

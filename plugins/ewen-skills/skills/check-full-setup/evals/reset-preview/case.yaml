@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reset-preview
+expected_outcome: |
+  Previews a bundle reinstall and optional user plugin removals. Makes no changes.

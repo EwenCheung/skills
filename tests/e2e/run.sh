@@ -3,7 +3,7 @@
 # The working tree (committed or not) is served inside the container as a git repo, like GitHub would be.
 # Needs Docker and the network (the third-party plugins come from GitHub). Not part of CI.
 #   bash tests/e2e/run.sh                 every scenario
-#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update migrate guide browser
+#   bash tests/e2e/run.sh claude keep     some of them: claude codex skills keep update migrate guide reset browser
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -22,6 +22,9 @@ old_release=452047091252f0f20e3d720fdcb898e0e68007f3
 git -C "$root" push -q "$tmp/srv/skills.git" "$commit:refs/heads/test-branch" "$old_release:refs/heads/main"
 git -C "$tmp/srv/skills.git" update-ref refs/heads/feat/project-1-marketplace d23f69db8cfa983984f5e32e9ec1951e20b638a2
 git -C "$tmp/srv/skills.git" symbolic-ref HEAD refs/heads/main
+# Reset accepts only main. Make the same snapshot available as a second repository.
+git clone -q --bare "$tmp/srv/skills.git" "$tmp/srv/current.git"
+git -C "$tmp/srv/current.git" update-ref refs/heads/main refs/heads/test-branch
 echo "serving the working tree as test-branch ($(git -C "$root" rev-parse --short HEAD) + uncommitted changes), and the old release as main"
 
 # Keep long-running shells on the same snapshot even if the host files change mid-test.

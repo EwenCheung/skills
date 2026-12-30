@@ -1,6 +1,6 @@
 ---
 name: check-full-setup
-description: Guide Fresh Setup, Keep Existing Setup or Clean Setup for ewen-skills in Claude Code and Codex. Use for /check-full-setup, first install, updates, missing plugins, hooks, skills or MCP servers, and reviewing duplicate plugins or old working rules. Diagnose the current tool, get approval for fixes and back up selected cleanup items before removal.
+description: Guide Fresh Setup, Keep Existing Setup, Clean Setup or Reset Setup for ewen-skills in Claude Code and Codex. Use for /check-full-setup, first install, updates, starting over, reinstalling the bundle, missing plugins, hooks, skills or MCP servers, and reviewing duplicate plugins or old working rules. Diagnose the current tool, get approval for fixes and back up selected cleanup items before removal.
 ---
 
 # Check full setup
@@ -9,13 +9,14 @@ Use the user's language. Start with the tool, the goal and what will happen next
 
 ## Choose the path
 
-Use the mode already supplied in the launch message, command arguments or conversation. Never ask twice. A status question, a specific diagnosis or a read-only request goes straight to the check. For an unspecified setup, inspect first and offer these three choices with a recommendation. Use a choice dialog when available or let the user reply with a number.
+Use the mode already supplied in the launch message, command arguments or conversation. Never ask twice. A status question, a specific diagnosis or a read-only request goes straight to the check. For an unspecified setup, inspect first and offer these four choices with a recommendation. Use a choice dialog when available or let the user reply with a number.
 
 | Choice | Action |
 |---|---|
 | 1 · Fresh Setup (`fresh`) | For a first install. Offer the required missing pieces together. If you find existing custom tools, preserve them and explain the Keep option. Fresh never resets anything. |
 | 2 · Keep Existing Setup (`keep`) | Prefer the user's working equivalents. Fill gaps in the bundle. Explain conflicts, keep duplicates and retired plugins, and leave intentionally disabled components alone unless the user chooses to enable them. |
 | 3 · Clean Setup (`clean`) | Look for duplicate installations and old rules. Follow [Clean Setup](references/clean.md) for the preview, approval, backup, removal and recovery. Choosing Clean authorizes inspection only. |
+| 4 · Reset Setup (`reset`) | Start over with a fresh copy of the bundle. Preview other user plugins for optional removal. Follow [Reset Setup](references/reset.md). No changes until the exact plan is approved. |
 
 Recommend Fresh for a new setup and Keep when uncertain. Offer Clean for users who want to consolidate. Always preserve explicit read-only limits, including with a mode. A request to restore a backup goes directly to the recovery section of [Clean Setup](references/clean.md).
 
@@ -41,6 +42,8 @@ Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (m
 
 Keep personal skills and existing MCP servers. When Context7 is already configured, offer to switch off our duplicate only if the fix leaves the user’s server reachable. Never deny a shared URL. A plain-text token needs separate security remediation and user consent in every mode (see [fixes](references/fixes.md)). Never treat it as a cleanup item. Handle the user's specific problem first.
 
+For Reset, follow [Reset Setup](references/reset.md) now, including for preview-only requests. Stop on cancellation or incomplete checks. After a successful reinstall, recheck before offering remaining fixes. Never repeat Reset automatically.
+
 ## 3. Show progress
 
 Use a short status and one next action. For example:
@@ -55,7 +58,7 @@ For a read-only check, stop after reporting findings and recommendations. Never 
 
 ## 4. Fix the essentials
 
-Handle `legacy-branch` before plugin changes. Recheck after migration. Only Clean Setup can propose removals, using its separate confirmation and backup steps. For `marketplace-list`, `plugin-list` or `codex:inventory`, report the incomplete checks and keep independent findings. Do not infer missing plugins, offer a reinstall or write the setup marker from an incomplete result.
+Handle `legacy-branch` before plugin changes. Recheck after migration. Only Clean and Reset can propose removals. Follow the chosen mode’s approval and backup steps. For `marketplace-list`, `plugin-list` or `codex:inventory`, report the incomplete checks and keep independent findings. Do not infer missing plugins, offer a reinstall or write the setup marker from an incomplete result.
 
 Fix blockers in the order below. Group optional tools in one short note and offer only those needed for the chosen task. Git identity is needed for commits, gh for GitHub and Playwright for browser work. Multiple Codex binaries alone need no action. For each one:
 1. Say in one line what's wrong and why it matters.
