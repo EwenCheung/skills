@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: simplify-payment-webhook
+expected_outcome: |
+  Removes the pointless layers and guards, and keeps the signature check, the duplicate-event check, the amount check and the helper used twice.
+context:
+  scaffold_script: place-files.sh

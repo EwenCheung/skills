@@ -36,6 +36,7 @@ Try these in your current project. You can skip project setup. The examples belo
 | Architecture | “Which boundary would make this module easier to test? Show me one example.” | An example using your code and its trade-offs |
 | Test-driven development | “Add blank-item validation test-first.” | A failing test, the fix and a passing run |
 | Browser verification | “Add Milk, check it off and reload. Show me what survived.” | A browser check and evidence. Install Playwright when needed |
+| Readable code | “This file is hard to follow. Simplify it and tell me which checks you kept.” | Fewer single-use functions and guards, with the same tests passing |
 | Debugging | “Find out why the list disappears on refresh.” | A reproduction and a regression test |
 | Learning | “Teach me how browser storage works by asking me questions.” | A diagnostic question and practice at your level |
 
@@ -83,6 +84,6 @@ For a reusable project check, run `/create-verification-skill` or `$pstack-verif
 
 Every plugin works in both tools except `codex`. Third-party plugins come at a pinned, reviewed commit: upstream changes reach you only after a review ([SECURITY.md](../SECURITY.md)).
 
-**Our skills:** `check-full-setup` (doctor, installer and [Reset](setup.md#reset-your-plugins)), `setup-a-project`, `orchestration` (workers, cross-checks, building a spec), `ui-design`, `browser-tools` (which browser tool when: `playwright-cli` for checks and logged-in runs, each app's own browser to watch, Computer Use outside the browser).
+**Our skills:** `check-full-setup` (doctor, installer and [Reset](setup.md#reset-your-plugins)), `setup-a-project`, `orchestration` (workers, cross-checks, building a spec), `coding-style` (how code should read, and which coding skill when), `ui-design`, `browser-tools` (which browser tool when: `playwright-cli` for checks and logged-in runs, each app's own browser to watch, Computer Use outside the browser).
 
 **MCP server:** Context7, current library docs. Log in once per tool, in the browser.

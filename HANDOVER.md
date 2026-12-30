@@ -2,11 +2,11 @@
 
 ## Goal now
 
-Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. Version 0.7.1 adds Reset alongside Fresh, Keep and Clean.
+Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. Version 0.8.0 combines [coding style](docs/adr/0018-coding-style.md) and [Reset](docs/adr/0021-reset-setup.md).
 
 ## In progress
 
-Review [Reset](docs/adr/0021-reset-setup.md). The native marketplace remains the default entry point.
+Check the two user paths after installation. A user can start a project or ask for one capability. Keep the native marketplace as the default entry point.
 
 - [Setup help](docs/setup.md) covers Keep, Clean, Reset, updates and migration from the old Codex branch.
 - [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.
