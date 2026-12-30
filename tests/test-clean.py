@@ -80,6 +80,41 @@ echo '{"marketplaces":[{"name":"ewen-skills","marketplaceSource":{"source":"plan
         self.assertEqual((self.home/'calls').read_text().strip(),'plugin marketplace list --json')
         self.assertFalse((self.home/'.config').exists())
 
+    def test_reset_checks_active_version_and_managed_extras_before_backup(self):
+        main = 'ewen-skills@ewen-skills'
+        version = json.loads((SCRIPT.parents[3]/'.claude-plugin/plugin.json').read_text())['version']
+        (self.home/'.codex/plugins/cache/ewen-skills/ewen-skills/1.0').mkdir(parents=True)
+        with (self.home/'.codex/config.toml').open('a') as config:
+            config.write(f'[plugins."{main}"]\nenabled = true\n')
+        git = self.home/'git'
+        git.write_text('#!/bin/sh\necho main\n')
+        git.chmod(0o700)
+        cli = self.home/'codex'
+        for active, policy, error in [('99.0.0','AVAILABLE','version'), (version,'INSTALLED_BY_DEFAULT','policy'),
+                                      (version,None,'policy')]:
+            with self.subTest(active=active, policy=policy):
+                markets = {'marketplaces':[{'name':'ewen-skills', 'root':str(SCRIPT.parents[5]),
+                                            'marketplaceSource':{'source':'EwenCheung/skills'}}]}
+                own = {'installed':[dict(pluginId=pid, version=active, installPolicy='AVAILABLE')
+                                    for pid in [main,BUNDLE]]}
+                extra = {'installed':[dict(pluginId=COPY,installPolicy=policy)]}
+                cli.write_text(f"""#!/bin/sh
+case "$*" in
+  'plugin marketplace list --json') echo '{json.dumps(markets)}';;
+  'plugin list --marketplace ewen-skills --json') echo '{json.dumps(own)}';;
+  'plugin list --marketplace original --json') echo '{json.dumps(extra)}';;
+  *) touch "$HOME/mutated"; exit 1;;
+esac
+""")
+                cli.chmod(0o700)
+                args = ['codex','--reset','--remove',COPY]
+                token = self.call(*args).stdout.split('plan\t')[1].strip()
+                p = self.call(*args,'--apply',token)
+                self.assertNotEqual(p.returncode,0)
+                self.assertIn(error,p.stderr)
+                self.assertFalse((self.home/'mutated').exists())
+                self.assertFalse((self.home/'.config').exists())
+
     def test_failed_reinstall_keeps_extras_and_backup(self):
         cli = self.home/'claude'
         cli.write_text(f"""#!/bin/sh

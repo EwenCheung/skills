@@ -144,8 +144,8 @@ def check_source(tool):
         sys.exit('Marketplace and installed plugin differ. Update and restart first.')
 
 
-def native_inventory(tool):
-    flags = [] if tool == 'claude' else ['--marketplace', MARKET]
+def native_inventory(tool, market=MARKET):
+    flags = [] if tool == 'claude' else ['--marketplace', market]
     data = json.loads(run(tool,'plugin','list',*flags,'--json'))
     if tool == 'claude':
         return {p['id']:p for p in data if p['scope']=='user'}
@@ -167,8 +167,17 @@ def reset(tool, home, choices, bundle, token, remove):
     current = native_inventory(tool)
     if set(installed) != current.keys() & set(bundle):
         sys.exit('CLI and user registry disagree. Check setup first.')
-    if any(current[pid].get('installPolicy', 'AVAILABLE') != 'AVAILABLE' for pid in installed):
-        sys.exit('Managed plugin. Check setup with your administrator.')
+    if bundle[0] in current and current[bundle[0]].get('version') != PLUGIN['version']:
+        sys.exit('Active plugin version differs. Update and restart before Reset.')
+    if tool == 'codex':
+        # The bundled inventory says nothing about policy in a different marketplace.
+        for market in {pid.split('@')[1] for pid in remove} - {MARKET}:
+            for pid, item in native_inventory(tool, market).items():
+                if pid.endswith('@'+market):
+                    current[pid] = item
+        for pid in installed + remove:
+            if current.get(pid, {}).get('installPolicy') != 'AVAILABLE':
+                sys.exit('Managed or unknown installation policy for '+pid+'. Keep it and refresh the preview.')
     dest = backup(tool, choices, installed + remove)
     print('backup', dest, sep='\t', flush=True)
     if inspect(tool, home, True, remove)[-1] != token:
