@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: unsure-dashboard
 expected_outcome: |
-  The user is unsure, so it explores first: 2-3 throwaway prototype variants shown side by side for the user to pick, and builds the real dashboard with frontend-design only after the pick.
+  Identifies a user task and proposes a reasoned direction. Compares alternatives when useful without requiring a fixed number. Does not start production work before scope is clear. Plans to check a chosen design against existing components and accessibility.

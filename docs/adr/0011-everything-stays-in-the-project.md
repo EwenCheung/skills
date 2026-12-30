@@ -1,5 +1,7 @@
 # 0011. Everything stays in the project
 
+Partly superseded by [0022](0022-project-partnership.md) for worktree naming and private temporary data.
+
 Date: 2026-12-18 · Status: accepted
 
 ## Context

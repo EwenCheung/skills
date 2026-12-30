@@ -23,6 +23,17 @@ class Flow(unittest.TestCase):
             self.assertIn(f"(flow/packages/ewen-flow-{platform}.zip?raw=true)", optional)
             self.assertIn(f"(https://{host}/plugins)", optional)
 
+    def test_ownership_reaches_code_and_both_chat_packages(self):
+        # The two packages and startup hook independently check inclusion of this same source.
+        core = (PLUGIN / "core.md").read_text()
+        for boundary in ("branch", "worktree", "PR names", "author", "committer", "co-author",
+                         "contributor", "signatures", "third-party notices", "workers"):
+            self.assertIn(boundary, core)
+        for path in (PLUGIN / "skills").rglob("*.md"):
+            if "evals" in path.parts:
+                continue
+            self.assertNotRegex(path.read_text(), r"(?i)\.(?:claude|codex)/worktrees/|HANDOVER\.md")
+
     def test_account_packages(self):
         with TemporaryDirectory() as directory:
             output = Path(directory)

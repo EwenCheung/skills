@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vp
+expected_outcome: |
+  At most three concise sentences. Gives the useful outcome and scope of evidence. No invented metric, pilot, sign-off, outbound message or save.

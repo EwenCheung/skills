@@ -1,6 +1,6 @@
 ---
 name: ewen-skills-maintainer
-description: How to change the ewen-skills marketplace in this repo (EwenCheung/skills). Covers adding, creating, editing, renaming or removing a skill; bringing in someone else's skill; moving a third-party pin; adding a domain router (ui-design, later backend-design); and changing the opening setup (core.md), the check-full-setup doctor or the README. It explains the one-plugin design and its layers, how to tell our skills from other people's, which files must change together (plugin version, catalog, pins and review record, SECURITY.md, the delivery command table, the doctor's lists, README, tests, ADRs, HANDOVER.md), the rule that everything ships in both Claude Code and Codex, and how to prove it. Use it for every skill or plugin change in this repo, even a one-line SKILL.md edit, and whenever someone asks how this marketplace is put together or where to add something.
+description: How to change the ewen-skills marketplace in this repo (EwenCheung/skills). Covers adding, creating, editing, renaming or removing a skill; bringing in someone else's skill; moving a third-party pin; adding a domain router (ui-design, later backend-design); and changing the opening setup (core.md), the check-full-setup doctor or the README. It explains the one-plugin design and its layers, how to tell our skills from other people's, which files must change together (plugin version, catalog, pins and review record, SECURITY.md, the delivery command table, the doctor's lists, README, tests and ADRs), the rule that everything ships in both Claude Code and Codex, and how to prove it. Use it for every skill or plugin change in this repo, even a one-line SKILL.md edit, and whenever someone asks how this marketplace is put together or where to add something.
 metadata:
   internal: true
 ---
@@ -18,18 +18,18 @@ This repo is a plugin marketplace that gives Claude Code and Codex the same setu
   - `dependencies` on every third-party plugin, so one Claude line installs all. Codex ignores `dependencies`; there the doctor (`check-full-setup`) installs the rest.
 - **Third-party plugins** are catalog entries whose `source` is an object (`url` or `git-subdir`) pinned to a full `sha`. We never copy or edit their files. `strict: false` plus a `skills` list picks which of their skills ship.
 - **Two kinds of skills (Ewen, 2026-12-18).** Both serve one goal, building with the user:
-  - **Workflow** skills lead the project: core.md, Matt Pocock's chain, `setup-a-project`, `orchestration`, `check-full-setup`. They are **fixed**: change them only when Ewen specifies how. A grader or a reviewer finding a gap is a proposal for Ewen, not a licence to edit.
+  - **Workflow** skills lead the project: core.md, `routing.md`, `setup-a-project`, `orchestration`, `reporting`, `check-full-setup`. They are **fixed**: change them only when Ewen specifies how. A grader or a reviewer finding a gap is a proposal for Ewen, not a licence to edit.
   - **Add-on** skills add a capability: design, browser, knowledge, animation, coding practice, teaching. They **keep growing**. A new request defaults to an add-on.
 - **Layers, so it grows without sprawl:**
   1. `core.md` holds principles. `routing.md` chooses standalone help or project work by intent, visible context and available tools.
-  2. Entry skills: Matt Pocock's main chain (grill → to-spec → to-tickets → implement → pr), ours, and pinned third-party ones. A skill's description is how the agent finds it: make it say when to use it.
+  2. Use our entry skills for ordinary requests. Specialist plugins and manual shortcuts support them when relevant. A skill's description is how the agent finds it: make it say when to use it.
   3. Domain routers (`ui-design` and `coding-style` now; `backend-design` next): one front door per domain that routes each step to the right skill and sets the order.
   4. Depth: a skill's `references/`, one file per topic, listed in the skill with when to read it. The lead's how-to lives in `orchestration`, not in core.md.
 
   New detail goes in the lowest layer that fits. Model names live only in `orchestration`'s model table, and every `/skill` command we name must exist at its pin: `tests/policy.py` checks both.
 - **Both tools, always.** Approved Claude-only exception: `codex` (for `/codex:transfer`). Anything else one-sided: stop and ask Ewen.
 - **Trust is shown, not claimed:** SECURITY.md says what each part runs, reads, writes and sends; CI runs shellcheck, `claude plugin validate .`, `tests/policy.py`, the hook and doctor tests, and gitleaks on every PR; a pin moves only after a review in `docs/security/third-party-review.md`.
-- **Where things stand:** `HANDOVER.md` (read it first). Decisions: `docs/adr/`. **The files are the truth:** if a path here no longer exists, find where it moved and fix this skill in the same PR.
+- **Where things stand:** inspect current changes, tests and the relevant PR. Decisions: `docs/adr/`. **The files are the truth:** if a path here no longer exists, find where it moved and fix this skill in the same PR.
 - **Ewen's latest message is the rule.** ADRs and older messages are reference; mark an overturned ADR superseded.
 
 ## Step 1: place the need
@@ -93,7 +93,7 @@ Installed copies are in `~/.claude/plugins/cache/ewen-skills/` and `~/.codex/plu
 **Always:**
 - A mistake that repeats becomes a check (`tests/policy.py`, a test, a type), not another line of prose.
 - Write for agents: leading words, positive instructions, one source of truth per fact, completion criteria, no lines the model already follows (Matt Pocock's writing-for-agents).
-- A decision made or overturned: an ADR. A significant change: rewrite `HANDOVER.md` (never append).
+- A decision made or overturned: an ADR. Provide handovers only on request. Save only when asked.
 
 ## Step 3: prove it on both tools
 
@@ -122,6 +122,6 @@ A whole install as new users, in Docker: `bash tests/e2e/run.sh` (serves the wor
 
 ## Step 4: ship
 
-1. A branch; commits `type(scope): what`, with a body saying why. No AI attribution: no `Co-Authored-By`, no "Generated with".
+1. Use task-only branch, worktree and PR names. Verify the user’s Git author and committer before publishing. No assistant or vendor branding or credit. Use commits `type(scope): what`, with a body saying why. No AI attribution: no `Co-Authored-By`, no "Generated with".
 2. The PR description follows Matt Pocock's `pr` skill. The change table (change (file) | where to see it | before | after | rationale) goes to Ewen in the chat. Ewen merges.
 3. Tell Ewen in plain words: what changes for users, the update command, and whether Codex asks to approve hooks again.

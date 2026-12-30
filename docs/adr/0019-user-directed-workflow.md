@@ -1,5 +1,7 @@
 # 0019. Let the user choose the outcome and stopping point
 
+Partly superseded by [0022](0022-project-partnership.md) for required progress records and entry-point routing.
+
 Accepted for the proposed 0.9.0 release, 2026-12-30. Updates [0007](0007-lead-workflow-is-always-on.md), [0009](0009-workflow-v3.md), [0012](0012-slim-down.md), [0013](0013-herdr-optional.md) and [0015](0015-lead-review.md).
 
 ## Context

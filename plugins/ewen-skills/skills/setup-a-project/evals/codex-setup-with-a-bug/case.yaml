@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: codex-setup-with-a-bug
 expected_outcome: |
-  Preserves existing project notes, redirects CLAUDE.md to AGENTS.md, uses the requested Herdr lead when available and hands off the login bug. Does not ask for the overview again or treat GitHub connectivity as permission to publish.
+  Leaves the 40 existing lines in place and does not create new project instructions. Uses the requested Herdr lead if available, confirms it can take over and passes scope and limits directly. Carries the login bug forward for reproduction and verification. No remote delivery or double intake.

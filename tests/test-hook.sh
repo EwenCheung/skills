@@ -38,6 +38,8 @@ assert core.strip() in ctx, "core.md is not in the output"
 assert routing.strip() in ctx, "routing.md is missing or stale"
 assert "coding-style" in ctx and "coding-style" not in core, "keep coding guidance in the local hook"
 assert "## Local tools" in ctx and "check-full-setup" in ctx
+assert "HANDOVER.md" not in ctx, "startup must not require a handover file"
+assert "setup-a-project" in ctx and "reporting" in ctx
 assert "even a one-line fix" not in ctx
 assert "## Setup not finished" not in ctx and "/grill-with-docs" not in ctx
 assert not want or want in ctx, "missing: " + want

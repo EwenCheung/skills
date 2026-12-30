@@ -1,6 +1,6 @@
 # ewen-skills
 
-Build a project or use one skill in **Claude Code** or **Codex**. You set the goal and limits. The agent does the work and shows how it checked the result.
+Build a project or use one skill in **Claude Code** or **Codex**. You decide the product direction. The agent recommends a path, handles technical choices and shows what it verified.
 
 ## Install
 
@@ -42,9 +42,13 @@ After a restart, run the check without a mode. Look for **9/9** in Claude Code o
 
 ## Try it
 
-**One task** · “Review this form. Give me two improvements. Leave the files alone.”
+No skill names to remember. Ask in your own words.
 
-**A project** · “Build a shopping list locally. Check that Milk stays checked after refresh. Show me the result.”
+**Existing project** · “Get familiar with this project. Keep my setup and recommend the next step.”
+
+**New project** · “Build a shopping list locally. Check that Milk stays checked after refresh. Show me the result.”
+
+**A report** · “Give my VP a three-sentence update on what changed and what is still unverified.”
 
 [Start a project](docs/guide.md#build-a-project) · [Explore skills](docs/guide.md#explore-capabilities) · [Control the workflow](docs/guide.md#how-it-works) · [Setup help](docs/setup.md) · [All plugins](docs/guide.md#whats-inside) · [Contributing](CONTRIBUTING.md)
 

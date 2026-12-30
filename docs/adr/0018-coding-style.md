@@ -1,5 +1,7 @@
 # 0018: One entry skill for coding style
 
+Partly superseded by [0022](0022-project-partnership.md) for single-use boundaries, architecture and visual design.
+
 Date: 2026-12-29. Status: accepted.
 
 ## Context

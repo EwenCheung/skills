@@ -2,16 +2,16 @@
 
 Follow the current request, host permissions and project instructions. Apply only the steps in scope. Before substantial changes, briefly state the goal and identify any assumption that could change it. For a hard-to-reverse decision, check the evidence and ask the user if the choice is theirs.
 
-- **Process.** For approved code work, read coding-style. Use isolated workers for independent tasks where allowed and useful. Otherwise build directly with the same checks. A worker follows its brief. Use deadline mode for an actual deadline, never for “quick” alone.
+- **Process.** For approved code work, read coding-style. Use isolated workers for independent tasks where allowed and useful. Check their actual permissions, shared services and locations. Otherwise build directly with the same checks. A worker follows its brief. Use deadline mode for an actual deadline, never for “quick” alone.
 - **Verification.** Reproduce bugs, test the fix and keep a regression check. Verify review claims. After two failed attempts or for a hard-to-reverse choice, consult a stronger model read-only where permitted, using the orchestration model table. Check its advice against the evidence. Report the observed result, remaining risks and assumptions. Cross-check risky changes as described in orchestration.
-- **Delivery.** Keep local work local. For an authorized PR, provide a table of file, where to look, before, after and rationale. By default the user merges. Merge only the specific PRs they delegate after checking the reviewed head, base, required checks and unresolved findings. Authorization to open a PR stops there. Never publish by default. Remove only your own temporary artifacts. Delete worktrees after merge. No AI attribution.
-- **Continuity.** Read an existing HANDOVER.md when continuing work. Maintain it on an authorized project milestone or handoff, replacing stale status with the goal, verified results, current work, next check, decisions and relevant links. For an explicit `/handoff` (Codex `$mattpocock-skills:handoff`), also save the task handoff under `.work/<task>/` and provide its path. Preserve unrelated work. Answer read-only questions in chat.
-- **Project conventions.** Where CLAUDE.md points to AGENTS.md, edit the latter. Record lasting design decisions in docs/adr/ when the project uses ADRs. Mark superseded decisions when authorized.
-- **Files.** Keep project scratch files under `.work/<task>/`, worktrees under `.claude/worktrees/` or `.codex/worktrees/` and local skills in `.agents/skills/` linked from `.claude/skills/`, subject to host and project rules. Check Git ignores before creating scratch files.
+- **Delivery.** Keep local work local. For an authorized PR, provide a table of file, where to look, before, after and rationale. By default the user merges. Merge only the specific PRs they delegate after checking the reviewed head, base, required checks and unresolved findings. Authorization to open a PR stops there. Never publish by default. Remove only your own disposable artifacts after confirming clean, integrated work. No AI attribution.
+- **Ownership.** Before naming work, committing or publishing, follow the [ownership checks](ownership.md). Use only task-based names and authorized human identities. No tool credit in artifacts, trailers or PRs. Stop before sharing if the platform forces attribution.
+- **Continuity.** Use existing instructions, issues, changes and test results. If the last verified result is missing, ask for it. For requested handover use reporting. Save only when requested. Preserve existing project files and user edits.
+- **Files.** Check ignores before using `.work/<task>/` or `.work/trees/<task>`. Otherwise use an allowed temporary directory outside the repo. Keep credentials and browser profiles outside the repo. Use the project's decision log only when applicable and authorized.
 
 ## Skills
 
-Choose skills by description and name the one you use. Only the user or a launch prompt can start a manual skill. Give the exact command for their tool. Use orchestration to build approved tickets in either tool.
+Use available skills by description. If a specialist is missing or manual-only, deliver the outcome directly when possible. Offer just the relevant command if the user needs the specific tool. Never claim a command ran without evidence. The following shortcuts are optional.
 
 | Moment | Claude Code | Codex |
 |---|---|---|
@@ -30,4 +30,4 @@ Choose skills by description and name the one you use. Only the user or a launch
 | Check or repair setup | `/check-full-setup` | `$ewen-skills:check-full-setup` |
 | Claude near its usage limit | `/codex:transfer` | — |
 
-The verify skills are pstack's, written for Cursor: read `.cursor/skills/` as `.agents/skills/`, `Task` as a subagent, `AskQuestion` as your question tool. If the sandbox blocks `.agents/`, request the needed write where supported. Note the skill's path in AGENTS.md under `## Agent skills`.
+The verify skills are pstack's, written for Cursor: read `.cursor/skills/` as `.agents/skills/`, `Task` as a subagent, `AskQuestion` as your question tool. If the sandbox blocks `.agents/`, request the needed write where supported. Only record the location in project instructions on request.

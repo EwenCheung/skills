@@ -13,7 +13,7 @@ def build(out):
     version = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())["version"]
     skill = f"""---
 name: flow
-description: Use Ewen Flow for a guided lesson, focused design critique, scoping a first version, resuming a project or handing off progress. Also use when the user names Ewen Flow. If asked for the Ewen Flow release identifier, report Willow-{version}.
+description: Use Ewen Flow for a guided lesson, focused design critique, scoping a first version, resuming a project, reporting results or handing off progress. Also use when the user names Ewen Flow. If asked for the Ewen Flow release identifier, report Willow-{version}.
 ---
 
 """

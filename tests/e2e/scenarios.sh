@@ -56,8 +56,16 @@ s_claude() {
   has_line "doctor: setup not finished yet" "$HOME/check.out" "^warn${T}always-on${T}setup-marker"
   no_line "doctor: no Python error" "$HOME/check.out" "Traceback"
   local hook; hook=$(find_in claude /hooks/session-start.sh ewen-skills)
+  local skill
+  for skill in setup-a-project orchestration reporting check-full-setup browser-tools coding-style ui-design; do
+    if [[ -f ${hook%/hooks/session-start.sh}/skills/$skill/SKILL.md ]]; then ok "installed Claude skill: $skill"
+    else bad "missing Claude skill: $skill"; fi
+  done
   bash "$hook" > "$HOME/hook.out" 2>&1
-  has_line "opening setup: routes by intent" "$HOME/hook.out" "Route each request"
+  has_line "opening setup: routes by intent" "$HOME/hook.out" "Choose the response"
+  has_line "opening setup: ownership" "$HOME/hook.out" "Project ownership"
+  has_line "opening setup: reporting" "$HOME/hook.out" "Use reporting"
+  no_line "opening setup: no mandatory handover" "$HOME/hook.out" "HANDOVER.md"
   no_line "opening setup: no unsolicited reminder" "$HOME/hook.out" "Setup not finished"
   mkdir -p "$HOME/.config/ewen-skills"; touch "$HOME/.config/ewen-skills/setup-ok"
   bash "$hook" > "$HOME/hook.out" 2>&1
@@ -82,7 +90,7 @@ s_codex() {
   # Skills the model can pick by itself. User-only skills (disable-model-invocation, e.g. grill-me) are left out of
   # this list by design; test their actual prompt expansion below.
   local s seen=0 miss=""
-  for s in setup-a-project coding-style ui-design browser-tools orchestration check-full-setup grilling tdd playwright-cli socratic-tutor frontend-design; do
+  for s in setup-a-project coding-style ui-design browser-tools orchestration reporting check-full-setup grilling tdd playwright-cli socratic-tutor frontend-design; do
     if grep -q -- "$s" "$HOME/prompt.out"; then seen=$((seen+1)); else miss+=" $s"; fi
   done
   if [[ -z $miss ]]; then ok "the Codex model sees all $seen sample skills (ours and third-party)"; else bad "the Codex model is missing skills:$miss"; fi

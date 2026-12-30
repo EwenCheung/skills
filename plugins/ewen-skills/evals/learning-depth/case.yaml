@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: learning-depth
+expected_outcome: |
+  First reply asks one short question about depth and waits. No course or diagnostic yet. Next reply explains key using an example without quizzing or changing files.
