@@ -23,11 +23,23 @@ fresh() {
   export NPM_CONFIG_PREFIX="$HOME/.npm-global" PATH="$HOME/.npm-global/bin:$BASE_PATH"
   git config --global user.name "New User"; git config --global user.email new.user@example.com
   echo; echo "== $1"; }
-find_in() { find "$HOME/.$1/plugins" -path "*$2" 2>/dev/null | grep -m1 "$3"; }
+installed_root() {
+  # A marketplace clone and retired versions may also contain check.sh.
+  "$1" plugin list --json 2>/dev/null | python3 -I -c '
+import json, os, sys
+plugins = json.load(sys.stdin)
+key = "ewen-skills@ewen-skills"
+if sys.argv[1] == "claude":
+    print(next(p["installPath"] for p in plugins if p["id"] == key and p["scope"] == "user"))
+else:
+    version = next(p["version"] for p in plugins["installed"] if p["pluginId"] == key)
+    print(os.path.expanduser("~/.codex/plugins/cache/ewen-skills/ewen-skills/" + version))
+' "$1"
+}
 doctor() { # run the doctor from the copy that tool $1 installed; the rest go to check.sh
   local tool=$1 s; shift
-  s=$(find_in "$tool" /check-full-setup/scripts/check.sh ewen-skills)
-  if [[ -z $s ]]; then bad "no doctor installed in $tool"; : > "$HOME/check.out"; return; fi
+  s="$(installed_root "$tool")/skills/check-full-setup/scripts/check.sh"
+  if [[ ! -f $s ]]; then bad "no doctor installed in $tool"; : > "$HOME/check.out"; return; fi
   bash "$s" "$@" > "$HOME/check.out" 2>&1 || true; }
 claude_plugins() { # one line per plugin we expect in Claude: name ok|missing|off|errors: ...
   claude plugin list --json 2>/dev/null | python3 -I -c '
@@ -55,7 +67,7 @@ s_claude() {
   has_line "doctor: offers the Playwright CLI" "$HOME/check.out" "^warn${T}tools${T}playwright-cli"
   has_line "doctor: setup not finished yet" "$HOME/check.out" "^warn${T}always-on${T}setup-marker"
   no_line "doctor: no Python error" "$HOME/check.out" "Traceback"
-  local hook; hook=$(find_in claude /hooks/session-start.sh ewen-skills)
+  local hook; hook="$(installed_root claude)/hooks/session-start.sh"
   local skill
   for skill in setup-a-project orchestration reporting check-full-setup browser-tools coding-style ui-design; do
     if [[ -f ${hook%/hooks/session-start.sh}/skills/$skill/SKILL.md ]]; then ok "installed Claude skill: $skill"
@@ -149,8 +161,18 @@ s_update() {
   python3 -I /e2e/git-http.py "$HOME/srv" 8766 & local srv=$!
   for _ in $(seq 20); do git ls-remote http://127.0.0.1:8766/skills.git >/dev/null 2>&1 && break; sleep 0.5; done
   local U=http://127.0.0.1:8766/skills.git missing p
-  { claude plugin install ewen-skills --marketplace "$U"
-    mkdir -p "$HOME/.codex"; codex plugin marketplace add "$U"; codex plugin add ewen-skills@ewen-skills; } > "$HOME/old.out" 2>&1
+  # A failed old install would silently turn this into a fresh install.
+  if ! { claude plugin install ewen-skills --marketplace "$U" &&
+    claude plugin list --json | python3 -I -c '
+import json, sys
+installed = {p["id"] for p in json.load(sys.stdin) if p["scope"] == "user"}
+missing = {"superpowers-picks@ewen-skills", "skill-creator@ewen-skills"} - installed
+if missing: sys.exit("Missing upgrade fixtures: " + ", ".join(sorted(missing)))' &&
+    mkdir -p "$HOME/.codex" && codex plugin marketplace add "$U" &&
+    codex plugin add ewen-skills@ewen-skills; } > "$HOME/old.out" 2>&1; then
+    bad "old release failed to install before upgrade"; show "$HOME/old.out"; kill "$srv"; return
+  fi
+  ok "old release installed with both retired Claude plugins"
   doctor codex --quick   # the last version's doctor installs its companions in Codex, superpowers-picks among them
   missing=$(awk -F'\t' '$1=="fix" && $2=="codex" && $3=="plugins-missing" {print $4}' "$HOME/check.out")
   for p in $missing; do codex plugin add "$p@ewen-skills" >> "$HOME/old.out" 2>&1; done

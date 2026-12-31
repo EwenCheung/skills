@@ -57,6 +57,7 @@ for shell in SHELLS:
         "integration branch exists": lambda r: r.git("branch", "feature/cart-selection"),
         "last slice's branch exists": lambda r: r.git("branch", "feature/cart-selection-item-view"),
         "a branch called feature exists": lambda r: r.git("branch", "feature"),
+        ".work is a file": lambda r: (r.path / ".work").write_text("existing notes"),
         "run folder exists": lambda r: (r.path / ".work/cart-selection").mkdir(parents=True),
         "run folder is a broken link": lambda r: ((r.path / ".work").mkdir(), (r.path / ".work/cart-selection").symlink_to("gone")),
         ".work is a link": lambda r: ((r.path.parent / "elsewhere").mkdir(), (r.path / ".work").symlink_to(r.path.parent / "elsewhere")),
@@ -133,3 +134,34 @@ esac; done
         (repo.path / "docs").rmdir()
         assert repo.state() == before, f"{shell}: the user's checkout changed"
     print(f"OK ({shell}): taken names create nothing; two isolated writers and a verifier; one combined branch; user's work unchanged")
+
+    # A branch arriving while the isolated clone is being tested must never be advanced.
+    lead = (skill / "SKILL.md").read_text()
+    clone, collect = re.findall(r"```sh\n(.*?)```", lead, re.S)
+    for collision in (False, True):
+        with TemporaryDirectory() as tmp:
+            repo = Repo(tmp)
+            repo.commit()
+            base = repo.git("rev-parse", "HEAD")
+            before = repo.state()
+            setup = f"run=cart-selection\nbase={base}\n"
+            branch = "feature/cart-selection"
+            repo.run(shell, "-c", setup + clone)
+            tree = repo.path / ".work/cart-selection/integration"
+            assert repo.git("branch", "--show-current", cwd=tree) == branch
+            assert repo.git("rev-parse", "HEAD", cwd=tree) == base
+            assert repo.git("status", "--porcelain", cwd=tree) == ""
+            assert repo.run(shell, "-c", setup + clone, check=False).returncode != 0
+            repo.git("-c", "user.name=Example Owner", "-c", "user.email=owner@example.invalid",
+                     "commit", "-qm", "test collection", "--allow-empty", cwd=tree)
+            tip = repo.git("rev-parse", "HEAD", cwd=tree)
+            if collision:
+                repo.git("branch", branch, base)
+            mismatch = repo.run(shell, "-c", collect.replace("FULL_TESTED_COMMIT_ID", base), check=False)
+            assert mismatch.returncode != 0
+            assert repo.git("rev-parse", "FETCH_HEAD") == tip
+            result = repo.run(shell, "-c", collect.replace("FULL_TESTED_COMMIT_ID", tip), check=False)
+            assert (result.returncode != 0) == collision
+            assert repo.git("rev-parse", branch) == (base if collision else tip)
+            assert repo.state() == before
+    print(f"OK ({shell}): isolated clone collects the verified tip and preserves a late competing branch")

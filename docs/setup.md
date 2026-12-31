@@ -25,7 +25,7 @@ Claude Code installs the bundle together. On a new Codex installation the agent 
 
 ## Verify your setup
 
-**Ready to build** — Look for `ewen-skills` version `0.10.2`, the enabled total for your tool, **Claude Code (9)** or **Codex (8)**, and active working rules. The agent explains anything still blocking you.
+**Ready to build** — Look for `ewen-skills` version `0.10.3`, the enabled total for your tool, **Claude Code (9)** or **Codex (8)**, and active working rules. The agent explains anything still blocking you.
 
 In a fresh session ask *“Summarize the working rules that loaded and suggest a first task for this folder. Don’t change files yet.”* Look for the **Working with people** principles in the answer, such as choosing technical details, keeping your approval boundaries and verifying results. The answer may summarize them without the heading. If the rules are missing, see [Troubleshooting](#troubleshooting). To prove the setup can deliver something, try the [shopping list project](guide.md#build-a-project).
 

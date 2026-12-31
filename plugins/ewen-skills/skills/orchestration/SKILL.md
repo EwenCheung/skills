@@ -18,18 +18,22 @@ Apply corrections to affected workers and briefs immediately. Pause or stop them
 
 This section is complete on its own. References add detail and may need permission to open. If one is refused, carry on from here.
 
-**Prepare.** The user's checkout is never a target, not even for a commit or a branch switch. Give every writer its own checkout, plus one for integration, all named after the task. Set your own names in both `for` lists:
+**Prepare.** The user's checkout is never a target, not even for a commit or a branch switch. Give every writer its own checkout, plus one for integration, all named after the task. Record the starting status and commit. If slices need uncommitted changes, resolve that dependency first. Use fresh task slugs in both lists. In a shell at the project root:
 
 ```bash
 set -eu
 run=cart-selection
-cd "$(git rev-parse --show-toplevel)"
+root=$(git rev-parse --show-toplevel)
+cd "$root"
 base=$(git rev-parse --verify HEAD)
 if test -L .work || test -e ".work/$run" || test -L ".work/$run"; then exit 1; fi
+if test -e .work; then test -d .work && test -w .work || exit 1; fi
+test -w . || exit 1
 for name in "$run" "$run-item-storage" "$run-item-view"; do
   echo "create refs/heads/feature/$name $base"
 done | git update-ref --stdin
-mkdir -p ".work/$run"
+mkdir -p .work
+mkdir ".work/$run"
 echo '*' > ".work/$run/.gitignore"
 git worktree add -q ".work/$run/integration" "feature/$run"
 for task in item-storage item-view; do
@@ -37,13 +41,39 @@ for task in item-storage item-view; do
 done
 ```
 
-Git creates all the branches or none, so a taken name stops here with nothing left behind. Choose another run name then. If your host refuses the block as one command, run the steps one at a time, starting with `git branch --list 'feature/<run>*'` and `ls .work/<run>`, which must both find nothing. If a later step fails, remove what this run just created before trying again. The folder ignores itself, so project files and Git settings stay as they are. Slices that need the user's uncommitted edits cannot start from here: ask first.
+Keep the branch reservation in one Git transaction. If the host cannot run the block, use the same checks in separate commands and keep `git update-ref --stdin` atomic. A taken name means choose a fresh run, never reuse or delete an existing branch or directory. If the transaction is unavailable, use the isolated clone below within host permissions. Never bypass a denial. If setup fails after reservation, stop before launching writers. Keep uncertain work. Remove only this run's clean, unchanged checkouts and unused branches after verifying ownership and tips. Never recursively delete a run folder.
 
 **Start.** Start one agent per slice at the same time. In Claude Code use the Agent tool without its `isolation` option, which would create assistant-named branches. An agent starts in the user's checkout, so give it the absolute path of its own, and have it use that path for every file and begin every command with `cd <its checkout> &&`. Each brief states the goal, the files, the project's test command, and to return the test failing before the change and passing after it. The agent commits nothing, publishes nothing, starts no other agents and follows the Project ownership rule. In Herdr use [terminals](references/herdr.md).
 
 **Integrate.** You own this part. For each slice read the whole diff, including new files, and rerun its tests in its checkout. Commit only the reviewed files there under the user's identity, then merge that branch in the integration checkout. Run the full suite there and try the combined behaviour. Finish on one tested branch, `feature/<run>`, and confirm that `git status` in the user's checkout reads as it did at the start.
 
-**When something is refused.** A blocked step changes the route, never the result. If agents cannot start or cannot run the tests, do the slices yourself, one after another, in the integration checkout. In Codex without Herdr start that way. If Git metadata is read-only, ask for access. Without it, create the ignored folder, `git clone` the project into `.work/<run>/integration`, set the user's own `user.name` and `user.email` in that clone, work there on `feature/<run>`, and give the user `git fetch .work/<run>/integration feature/<run>:feature/<run>` to collect it. Never fall back to editing the user's checkout, wider permissions or reporting untested work as done.
+**When something is refused.** If workers cannot start or run checks, complete the slices sequentially in the integration checkout. In Codex without Herdr start sequentially. Never fall back to editing the user's checkout, wider permissions or reporting untested work as done.
+
+**Read-only Git metadata.** If permitted, use a fresh ignored folder after the same path checks. Check the user's Git identity and choose a branch absent in the source. From the project root, with `run` and `base` set as above, use an independent clone:
+
+```sh
+set -eu
+test ! -L .work && test ! -L ".work/$run" || exit 1
+test -z "$(git branch --list "feature/$run")" || exit 1
+mkdir -p .work
+mkdir ".work/$run"
+echo '*' > ".work/$run/.gitignore"
+tree=".work/$run/integration"
+git clone -q --no-local --no-checkout . "$tree"
+git -C "$tree" switch -c "feature/$run" "$base"
+```
+
+Use the verified human identity in the clone. Commit only approved files and test there. Retain the clone until collection is verified.
+
+**Finish a clone delivery.** A tested branch inside the clone is still missing from the original repository. If collection is authorized and writable, run this from the original root. Otherwise end your reply with this copyable command block, substituting the actual run name and full tested commit ID. Report that collection is pending. A new branch must never advance someone else's branch.
+
+```sh
+run=cart-selection
+tip='FULL_TESTED_COMMIT_ID'
+git fetch --no-tags ".work/$run/integration" "refs/heads/feature/$run" &&
+  test "$(git rev-parse FETCH_HEAD)" = "$tip" &&
+  git branch "feature/$run" "$tip"
+```
 
 **Clean up.** Once merged and clean, remove your slices from the integration checkout with `git worktree remove ../<task>` and `git branch -d feature/<run>-<task>`. Never force either. If Git refuses, keep the work and say where it is. Keep the integration checkout until the user has the branch.
 

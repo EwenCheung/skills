@@ -68,6 +68,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Live test verdicts and fresh-clone sandbox (offline)
+        run: python3 -I tests/test-live-bench.py
       - name: Hook works in a no-write, no-network sandbox with /bin/bash 3.2 (as in Codex)
         run: bash tests/test-hook.sh
       - name: Doctor works in a no-write, no-network sandbox with /bin/bash 3.2 (as in Codex)

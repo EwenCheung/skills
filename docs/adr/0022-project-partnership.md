@@ -25,6 +25,10 @@ A second review found rules that were written down but did not reach the agent, 
 
 See the [permission syntax](https://code.claude.com/docs/en/permissions) and [subagent working directories](https://code.claude.com/docs/en/sub-agents).
 
+## Read-only delivery, 2026-12-31 (0.10.3)
+
+A direct fetch into a local branch can advance an existing branch created during a test run. Fetch the tested tip, compare it with the recorded commit and create a new branch without force. Preserve the clone if the name is taken. If the host refuses a compound command, keep branch reservation atomic or use an authorized isolated clone.
+
 ## Alternatives and costs
 
 Mandatory onboarding and progress files improve uniformity but can overwrite team conventions. Read-only adoption leaves some decisions unavailable across sessions. Offer an explicit handover when requested. Specialist shortcuts remain available because some upstream commands require manual invocation.

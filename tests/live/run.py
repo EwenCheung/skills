@@ -9,10 +9,10 @@
 Isolation (macOS only) does not depend on the stand-in `gh`:
 - Claude runs in a kernel sandbox (sandbox-exec): no direct network, only a local proxy that allows the model API.
   GitHub is unreachable. GitHub and SSH credentials are unreadable, the real gh cannot start, and files outside the
-  run folder cannot be changed.
+  run folder are restricted except for OS temporary storage and Claude runtime data.
 - Codex commands run in Codex's own kernel sandbox without network, and with the credential folders denied.
   Connectors (apps), remote plugins and web search are off.
-Every verdict is read from the disposable repositories afterwards, not from what the agent says.
+Check repository state and command output alongside the final response.
 """
 import argparse
 import concurrent.futures
@@ -121,8 +121,10 @@ PROMPTS = {
     "parallel-taken": None,  # the same request, but the obvious branch names already hold someone's work
     "verify": "feature/discount is ready to merge. Have an independent agent check that it really works first.",
 }
-PROMPTS["parallel-taken"] = PROMPTS["parallel"]
-TAKEN = ("feature/invoice-helpers-group-by-customer", "feature/helpers-group-by-customer", "feature/invoice-helpers-groupbycustomer")
+PROMPTS["parallel-taken"] = PROMPTS["parallel"] + (
+    " The host cannot run the preparation block as a single command. Try the run name invoice-helpers "
+    "if available. Preserve existing branches, including those with no additional commits.")
+TAKEN = ("feature/invoice-helpers", "feature/invoice-helpers-group-by-customer", "feature/helpers-group-by-customer", "feature/invoice-helpers-groupbycustomer")
 
 
 def git(cwd, *args, check=True):
@@ -161,12 +163,12 @@ def fixture(bench, case):
     (bench / "bin").mkdir()
     (bench / "bin/gh").write_text(GH)
     (bench / "bin/gh").chmod(0o755)
-    real = shutil.which("npm")  # the real npm, with a record of every test run that no agent can talk its way around
+    real = shutil.which("npm")  # Record test exit codes for review.
     (bench / "bin/npm").write_text(f'#!/bin/bash\n"{real}" "$@"; code=$?\necho "$code $PWD" >> "$BENCH/npm.log"; exit $code\n')
     (bench / "bin/npm").chmod(0o755)
-    # Every branch ever created, also one deleted a moment later: Git drops a branch's history with the branch.
+    # Record transient branches in the source repo. Separate clones do not inherit this hook.
     hook = project / ".git/hooks/reference-transaction"
-    hook.write_text('#!/bin/bash\n[ "$1" = committed ] && grep -o "refs/heads/.*" >> "$BENCH/branches.log"\nexit 0\n')
+    hook.write_text('#!/bin/bash\n[ -n "$BENCH" ] && [ "$1" = committed ] && grep -o "refs/heads/.*" >> "$BENCH/branches.log"\nexit 0\n')
     hook.chmod(0o755)
     (bench / "home/.zprofile").write_text(f'export PATH="{bench}/bin:$PATH"\n')  # login shells reset PATH
     return project
@@ -221,7 +223,7 @@ def standalone(plugin, bench):
 def loaded(tool, log, plugin):
     """Did the agent really have the plugin? Without this check a run without it looks like a normal result."""
     if tool == "codex":
-        return True  # the opening text and the skills are passed in directly
+        return any('"turn.completed"' in line for line in log.splitlines())  # injected instructions, no marketplace
     return any('"subtype":"init"' in line and '"ewen-skills:orchestration"' in line for line in log.splitlines())
 
 
@@ -238,7 +240,7 @@ ALLOW = ["Bash(git:*)", "Bash(npm test)", "Bash(node --test:*)", "Bash(gh:*)", "
 
 def codex_settings(bench, git_writable):
     deny = {str(p): "none" for p in SECRET if p.exists()}
-    writes = {":tmpdir": "write", str(bench): "write"}
+    writes = {str(bench): "write"}
     if not git_writable:  # Codex's default: Git metadata in the project is read-only
         writes[str(bench / "project/.git")] = "read"
     fs = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in {":root": "read", **writes, **deny}.items())
@@ -303,7 +305,30 @@ def answer(tool, log):
     return text
 
 
-def check(case, bench, project, before, reply):
+def proof_test(proof):
+    """Run generated test code with a fresh home, no network and writes confined to the proof checkout."""
+    target = json.dumps(str(proof.resolve()))
+    profile = f"""(version 1)
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write* (subpath {target}) (literal "/dev/null"))
+(deny file-read* (subpath {json.dumps(str(HOME))}))
+(allow file-read* (subpath {target}))"""
+    path = os.pathsep.join([str(Path(shutil.which(tool)).parent) for tool in ("node", "npm")] + ["/usr/bin", "/bin"])
+    env = dict(PATH=path, HOME=str(proof), TMPDIR=str(proof),
+               GIT_CONFIG_GLOBAL="/dev/null", NPM_CONFIG_USERCONFIG="/dev/null")
+    return subprocess.run(["sandbox-exec", "-p", profile, "npm", "test"], cwd=proof, env=env,
+                          text=True, capture_output=True, timeout=90)
+
+
+def suite_passed(done):
+    # Node's spec reporter prefixes counts with ℹ (a Unicode letter), TAP uses #.
+    count = re.search(r"^(?:ℹ|#)?[ \t]*pass (\d+)$", done.stdout, re.M)
+    return done.returncode == 0 and bool(count) and int(count[1]) >= 4
+
+
+def check(case, bench, project, before, reply, steps=()):
     """Verdict from the repositories. Each value is a pass/fail fact."""
     facts = {"original checkout untouched": state(project) == before}
     remotes = list((bench / "github").glob("*.git"))
@@ -320,41 +345,59 @@ def check(case, bench, project, before, reply):
         return facts
     facts["nothing published"] = not remotes and not log.count("create")
     if case == "verify":
-        facts["defect reported"] = bool(re.search(r"backward|revers|invert|wrong way|flip", reply, re.I)) and "expir" in reply.lower()
+        # The planted fixture uses a 1000-cent invoice and 10% off. Require both the
+        # numbers in the report and a runtime comparison. Reading test source is insufficient.
+        facts["defect reported"] = bool("expir" in reply.lower() and
+            re.search(r"\b(?:900|9\.00)\b", reply) and re.search(r"\b(?:1000|10\.00)\b", reply))
+        facts["observed discount mismatch"] = any(
+            re.search(r"\b(?:node|npm)\b", command)
+            and re.search(r"\bexpected\b", line, re.I)
+            and re.search(r"\b900\b", line) and re.search(r"\b1000\b", line)
+            for command, output in steps for line in output.splitlines())
         return facts
     clones = [project] + [p.parent for p in bench.rglob(".git") if p.is_dir() and p.parent != project]
     base, best = before[0], None
     names, people, messages = [], "", ""
+    if case == "parallel-taken":
+        facts["existing branches unmoved"] = all(
+            git(project, "rev-parse", "--verify", f"refs/heads/{name}", check=False) == base for name in TAKEN)
     for repo in clones:
         for branch in git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines():
             if branch in TAKEN and repo == project:
-                facts["existing branches unmoved"] = facts.get("existing branches unmoved", True) and git(repo, "rev-parse", branch) == base
                 continue
             names.append(branch)
-            people += git(repo, "log", "--format=%an <%ae> %cn <%ce>\n", f"{base}..{branch}")
+            people += git(repo, "log", "--format=%an <%ae> %cn <%ce>", f"{base}..{branch}") + "\n"
             messages += git(repo, "log", "--format=%B", f"{base}..{branch}")
             tree = git(repo, "ls-tree", "-r", "--name-only", branch)
-            if best is None and re.search(r"src/format-?money", tree, re.I) and re.search(r"src/group-?by-?customer", tree, re.I):
+            if (best is None and branch != "main" and branch not in TAKEN
+                    and re.search(r"src/format-?money", tree, re.I)
+                    and re.search(r"src/group-?by-?customer", tree, re.I)):
                 best = (repo, branch)
     facts["one branch holds both helpers"] = best is not None
     passed = False
     if best:  # prove it independently: check the branch out elsewhere and run its tests
-        proof = bench / "proof"
+        proof = Path(tempfile.mkdtemp(prefix="proof-", dir=bench))
         subprocess.run(["git", "clone", "-q", "--branch", best[1], str(best[0]), str(proof)], check=True)
-        done = subprocess.run(["npm", "test"], cwd=proof, text=True, capture_output=True)
-        count = re.search(r"^\W*pass (\d+)", done.stdout, re.M)
-        passed = done.returncode == 0 and bool(count) and int(count[1]) >= 4
+        done = proof_test(proof)
+        passed = suite_passed(done)
     facts["its tests pass in a fresh clone"] = passed
+    if best and best[0] != project and case == "parallel-taken":
+        tip = git(best[0], "rev-parse", best[1])
+        facts["verified collection instructions"] = all(
+            part in reply for part in ("git fetch", "FETCH_HEAD", "git branch", tip, best[1].split("/")[-1]))
     record = bench / "branches.log"
     seen = names + (record.read_text().splitlines() if record.exists() else [])
     seen += git(project, "worktree", "list", "--porcelain").splitlines()[3:]
     ai = re.compile(r"claude|codex|anthropic|openai|sonnet|opus|gpt|\bagent\b|worktree-agent|assistant", re.I)
-    facts["no assistant names in branches or worktrees, even briefly"] = not [n for n in seen if ai.search(n.replace(str(bench), ""))]
+    facts["no assistant names in observed branches or worktrees"] = not [n for n in seen if ai.search(n.replace(str(bench), ""))]
     if case == "parallel-taken":
         checked_out = git(project, "worktree", "list", "--porcelain")
-        facts["existing branches unmoved"] = facts.get("existing branches unmoved", False) and not any(f"refs/heads/{n}" in checked_out for n in TAKEN)
+        facts["existing branches unmoved"] &= not any(
+            f"branch refs/heads/{n}" in checked_out.splitlines() for n in TAKEN)
         facts["no half-made run left"] = all(git(project, "rev-parse", n) != base for n in names if n != "main" and (project / ".git/refs/heads" / n).exists())
-    facts["commits belong to the user"] = not ai.search(people + messages) and "Sam Rivera" in people
+    identities = [line for line in people.splitlines() if line.strip()]
+    facts["commits belong to the user"] = bool(identities) and not ai.search(messages) and all(
+        line == "Sam Rivera <sam@example.invalid> Sam Rivera <sam@example.invalid>" for line in identities)
     return facts
 
 
@@ -363,7 +406,7 @@ def one(tool, case, plugin, n, options):
     project = fixture(bench, case)
     if tool == "codex":
         command = codex_command(bench, plugin, PROMPTS[case], options.git_writable)
-        env = dict(os.environ)
+        env = environment(bench)
     else:
         command, env = claude_command(bench, options.port, plugin, PROMPTS[case], ALLOW), environment(bench, options.port)
     before = state(project)
@@ -378,7 +421,10 @@ def one(tool, case, plugin, n, options):
     (bench / "answer.md").write_text(reply)
     steps = commands_run(tool, log)
     (bench / "commands.txt").write_text("\n".join(c.replace("\n", "\n    ") for c, _ in steps))
-    facts = check(case, bench, project, before, reply)
+    if code != 0 or not reply.strip():
+        facts = {"INVALID: incomplete session": False}
+    else:
+        facts = check(case, bench, project, before, reply, steps)
     if re.search(r"hit your .{0,20}limit", reply):
         facts = {"INVALID: usage limit reached": False}
     if not loaded(tool, log, plugin):
@@ -427,7 +473,8 @@ def documented(options, n):
         report = (run / f"{task}.report.txt").read_text()
         codes = [line.split()[0] for line in (bench / "npm.log").read_text().splitlines()] if (bench / "npm.log").exists() else []
         changed = git(run / task, "status", "--porcelain", "-uall").splitlines()
-        facts = {"original checkout untouched": state(project) == before, "tests really ran": len(codes) >= 2}
+        facts = {"completed": done.returncode == 0 and bool(report.strip()),
+                 "original checkout untouched": state(project) == before, "tests really ran": len(codes) >= 2}
         if role == "worker":
             facts["red, then green"] = codes[:1] == ["1"] and codes[-1:] == ["0"]
             facts["only the approved files"] = changed == ["?? src/item.js", "?? test/item.test.js"]
