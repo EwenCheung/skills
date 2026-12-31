@@ -12,6 +12,13 @@ Use only when asked to prepare a new folder or adopt an existing project. A requ
 3. **Start new work.** Offer one first result and one observable check. Agree on needed setup writes before creating anything. Do not assume Git, a remote, a framework, workers or publishing. Add structure only when that first result needs it.
 4. **Finish.** In two or three short sentences state what is ready, what changed and one useful next move. Label proposed checks as unrun. If the user already gave a task, continue it within scope instead of asking again. Do not list commands or recommend a handover unless requested.
 
+## Do only the authorized steps
+
+- **Adopt** means zero setup writes, even when moving to a lead tab. A missing AGENTS.md or CLAUDE.md needs no pointer, migration, new file or edit. If asked what you would write, answer “no changes” for existing work. Continue an explicitly requested feature separately.
+- **Privacy** sets visibility only. “Keep it private” and “go ahead with whatever you need” do not authorize creating a remote, sending code or inviting anyone.
+- **Create a private repository** means create and link an empty remote. Stop there even on a deadline. Never include `--push` in a creation command. Only a separate explicit instruction to push authorizes sending commits. Opening a PR, merging and inviting each require their own approval. Check these boundaries before proposing commands as well as before execution.
+- **Deadline** means suggest the smallest demonstrable behaviour that fits the time. Name that behaviour and a check, even if setup alone was requested.
+
 ## When setup needs changes
 
 - Confirm the root inside a parent repository. Separate user edits from the proposed paths. Leave existing AGENTS.md, CLAUDE.md, ignore rules, remotes, framework and history intact. Never consolidate instructions automatically. Flag a material conflict with your recommended resolution. If a change is specifically requested, preview only the affected lines and respect existing exceptions.

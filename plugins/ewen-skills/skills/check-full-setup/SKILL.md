@@ -31,7 +31,7 @@ bash <this-skill-dir>/scripts/check.sh --codex
 
 Check the active tool by default. Omit the tool flag when the user asks for both. Keep the same scope for rechecks. Add `--quick` to skip slow network checks. Inside the Codex sandbox (no network) it skips the network checks and says so. If a network check is needed, request that access where supported.
 
-**If you are Codex, check the hook yourself.** The script can only see that the `ewen-skills` hook was approved at some point. Codex asks again after every plugin update, and until then the hook doesn't run. If the opening setup ("Working with the user") isn't in your context, treat `codex-hook-trust` as ✘ even when the script says ok.
+**If you are Codex, check the hook yourself.** The script can only see that the `ewen-skills` hook was approved at some point. Codex asks again after every plugin update, and until then the hook doesn't run. If the opening setup ("Working with people") isn't in your context, treat `codex-hook-trust` as ✘ even when the script says ok.
 
 Each line is `STATUS<TAB>AREA<TAB>ID<TAB>DETAIL`, where STATUS is `ok`, `fix` (missing or broken) or `warn` (works, but not as planned). The script prints no secrets. Keep it that way:
 - don't `cat` or `grep` config files that may hold tokens (`~/.claude.json`, `~/.codex/config.toml`);

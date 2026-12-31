@@ -78,7 +78,7 @@ In every project, branch, worktree and PR names describe the task. The agent che
 | Folder | What's in it |
 |---|---|
 | `.work/` | Temporary files, one folder per task: briefs, screenshots, logs, raw research |
-| `.work/trees/<task>` | The workers' copies of the repo, each on its own branch |
+| `.work/<run>/trees/<task>` | The workers' copies of the repo, each on its own branch |
 | `.agents/skills/` | Skills for this project only, such as its verify skill |
 | `AGENTS.md`, `CLAUDE.md` | Existing rules. A handover file is optional and created only on request |
 

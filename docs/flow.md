@@ -6,7 +6,7 @@ If you only use Claude Code or Codex, the [Marketplace setup](../README.md#insta
 
 1. Select **Ewen Flow** in a new chat. In a ChatGPT Project, use **+** and search for **Ewen**.
 2. Ask *“Use Ewen Flow. What is its installed release identifier?”*
-3. Open a new session in Claude Code or Codex with the same provider account. Ask the same question. Both answers should match the release in the package, currently `Willow-0.10.0`.
+3. Open a new session in Claude Code or Codex with the same provider account. Ask the same question. Both answers should match the release in the package, currently `Willow-0.10.1`.
 
 If Claude Code misses the first sync, reopen it. In ChatGPT, confirm the plugin is connected. If upload or sync is unavailable for your account or workspace, you can still use the Marketplace in your coding tool. An account upload is a snapshot. Updating the coding bundle does not update that snapshot.
 

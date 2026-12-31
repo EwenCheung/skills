@@ -14,6 +14,12 @@ An existing project could trigger file migration, GitHub questions and recurring
 - One reporting skill serves owners, executives and new teammates. Handovers require a request. Saving and sending are separate actions. Preserve existing notes. Use visible evidence to resume.
 - Local hooks and optional account packages share the ownership and decision rules. Host permissions, attribution defaults and skill discovery still depend on the host. Instructions alone cannot override them.
 
+## Review clarification, 2026-12-31
+
+Existing-project setup stays read-only. During authorized implementation, a fresh task directory can use a private Git exclude when permitted. Check the location first and never change tracked ignore rules to start workers. Independent writers start from separate, explicit working directories. The lead reviews, commits and tests the combined feature away from the original checkout.
+
+The verifier can pre-approve a single report path. A live permission probe rejected a sibling path and a checkout file. Blanket edit approval would also cover product edits. See the [permission syntax](https://code.claude.com/docs/en/permissions) and [subagent working directories](https://code.claude.com/docs/en/sub-agents).
+
 ## Alternatives and costs
 
 Mandatory onboarding and progress files improve uniformity but can overwrite team conventions. Read-only adoption leaves some decisions unavailable across sessions. Offer an explicit handover when requested. Specialist shortcuts remain available because some upstream commands require manual invocation.

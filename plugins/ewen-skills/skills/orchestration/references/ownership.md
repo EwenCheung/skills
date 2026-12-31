@@ -1,6 +1,6 @@
 # Check project ownership before delivery
 
-Apply this to every project, including one-off edits, delegated work and generated assets. Keep ownership and credit with the user and genuine contributors. Preserve required licenses, notices, human signatures and provenance. Product references to tools are fine. Never present a tool as a creator.
+Apply the Project ownership rule from the shared core. Product references to tools are fine. These are the checks that make the rule observable.
 
 1. **Name the change.** Use the feature or fix, for example branch `fix/item-selection`, worktree `item-selection`, PR “Keep duplicate items independent”. Inspect the target branch and checkout before creating them. If a default adds assistant branding, choose an explicit name. If that is impossible, work directly where permitted. Never rename a user's existing remote or replace a PR without approval.
 2. **Check identity.** Run `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` privately. Check both against the user's configured identity. Stop before committing if missing or unexpected. Do not invent identities or change global settings. Preserve other people's existing commits.

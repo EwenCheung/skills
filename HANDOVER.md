@@ -6,7 +6,7 @@ Keep the [native install](README.md#install) short. Give users direct access to 
 
 ## In progress
 
-Version 0.8.0 on main combines [coding style](docs/adr/0018-coding-style.md) and [Reset](docs/adr/0021-reset-setup.md). The 0.9.0 proposal adds [intent routing](docs/adr/0019-user-directed-workflow.md) and optional [Chat + Code guidance](docs/flow.md). Test the latest package before changing any existing account installation.
+Version 0.8.0 on main combines [coding style](docs/adr/0018-coding-style.md) and [Reset](docs/adr/0021-reset-setup.md). The [open workflow proposal](https://github.com/EwenCheung/skills/pull/11) covers [technical partnership and ownership](docs/adr/0022-project-partnership.md) and optional [Chat + Code guidance](docs/flow.md). This file is a historical snapshot. Check the PR and plugin manifest for current status. Test the latest package before changing any existing account installation.
 
 - [Setup help](docs/setup.md) covers Keep, Clean, Reset, updates and migration from the old Codex branch.
 - [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.

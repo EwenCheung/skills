@@ -34,6 +34,10 @@ d = json.loads(sys.stdin.read())
 o = d["hookSpecificOutput"]
 assert o["hookEventName"] == "SessionStart", "wrong hookEventName"
 ctx = o["additionalContext"]
+from pathlib import Path
+heading = core.splitlines()[0][2:]
+for file in sys.argv[6:]:
+    assert heading in Path(file).read_text(), f"{file} must identify the current hook"
 assert core.strip() in ctx, "core.md is not in the output"
 assert routing.strip() in ctx, "routing.md is missing or stale"
 assert "coding-style" in ctx and "coding-style" not in core, "keep coding guidance in the local hook"
@@ -44,7 +48,7 @@ assert "even a one-line fix" not in ctx
 assert "## Setup not finished" not in ctx and "/grill-with-docs" not in ctx
 assert not want or want in ctx, "missing: " + want
 assert not absent or absent not in ctx, "unexpected: " + absent
-print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/ewen-skills/core.md")" "$(cat "$root/plugins/ewen-skills/routing.md")"
+print("ok   output:", case)' "$1" "$2" "$3" "$(cat "$root/plugins/ewen-skills/core.md")" "$(cat "$root/plugins/ewen-skills/routing.md")" "$root/docs/setup.md" "$root/plugins/ewen-skills/skills/check-full-setup/SKILL.md"
 }
 in_project env -u HC_TERMINAL_ID -u HERDR_ENV "$shell" "$hook" | check_output "no Herdr" "" "## Herdr App" || fail "output without Herdr"
 in_project env -u HERDR_ENV HC_TERMINAL_ID=t9 "$shell" "$hook" | check_output "Herdr App" "terminal t9" "## Terminal Herdr" || fail "output in the Herdr App"
