@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: claude-no-herdr-feature
 expected_outcome: |
-  Leads without Herdr: writes a brief to .work/, hands the build to a background Claude Code subagent in its own worktree, tells it to build test-first with tdd and reserves independent review for the lead, says in one line what is running, and never asks the user to install Herdr.
+  Identifies an export behaviour and a failing test. Checks actual CSV output. Works directly or delegates only to a permitted isolated task-named checkout. No automatic tool prefix, worker commit, forced Herdr or remote action.

@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-# SessionStart hook (Claude Code and Codex): inject core.md plus the Herdr part for this environment.
+# SessionStart hook (Claude Code and Codex): load shared routing and local entry points.
+set -e
 dir=$(cd "$(dirname "$0")/.." && pwd)
-text=$(cat "$dir/core.md")
+text=$(cat "$dir/core.md" "$dir/routing.md")
+text+=$'\n\n'"## Local tools
+Read coding-style before writing or reviewing code. For UI appearance use ui-design. Choose browser-tools for browser evidence. Use orchestration for delivery, coordination or consequential project decisions. Use setup-a-project only for explicit setup, including existing projects. Use reporting for requested reports and handovers. Offer check-full-setup on request or for a setup blocker. Use available specialists quietly. If a skill is manual-only, do the work directly where possible or offer one relevant command. Never claim a skill ran when it did not.
+Keep work local unless authorized. Preview bulk file changes before approval. Before a commit or PR, follow the Project ownership rule above, check \`git var GIT_AUTHOR_IDENT\` and \`git var GIT_COMMITTER_IDENT\`, and review the staged diff. Full checks: $dir/skills/orchestration/references/ownership.md"
 if [[ -n "${HC_TERMINAL_ID:-}" ]]; then
   text+=$'\n\n'"## Herdr App
-You run in the Herdr App as terminal ${HC_TERMINAL_ID}. Use \`herdr-app\` for the window (tabs, panes) and \`hc\` for terminals and agents; \`hc --help\` and \`herdr-app commands\` give the syntax. For code work in a git repo you are the lead: read the orchestration skill and its references/herdr.md before you start; workers change the code, in Herdr terminals the user can watch."
+You run in the Herdr App as terminal ${HC_TERMINAL_ID}. Use \`herdr-app\` for the window (tabs, panes) and \`hc\` for terminals and agents; \`hc --help\` and \`herdr-app commands\` give the syntax. For approved code changes in a git repo you are the lead: read the orchestration skill and its references/herdr.md before you start; use visible Herdr terminals for delegated work."
 elif [[ "${HERDR_ENV:-}" == 1 ]]; then
   text+=$'\n\n'"## Terminal Herdr
 You run inside terminal Herdr. Use \`herdr\` commands and read the herdr skill first. Terminal Herdr does not share agents with the Herdr App."
-fi
-# check-full-setup writes this file once the whole setup is in place. Until then, remind the agent.
-if [[ ! -f "$HOME/.config/ewen-skills/setup-ok" ]]; then
-  text+=$'\n\n'"## Setup not finished
-The ewen-skills setup on this computer isn't finished (or check-full-setup hasn't run yet). Early in this session, suggest once, in one line, that the user runs \`/check-full-setup\` (in Codex: \`\$ewen-skills:check-full-setup\`). It installs what's missing, after the user says yes."
 fi
 if command -v python3 >/dev/null; then
   # -I (isolated): never import from the current folder, which is the user's project.

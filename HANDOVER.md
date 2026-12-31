@@ -2,11 +2,11 @@
 
 ## Goal now
 
-Make the [quick start](README.md#install) work with one paste in Terminal and one command in chat. Version 0.8.0 combines [coding style](docs/adr/0018-coding-style.md) and [Reset](docs/adr/0021-reset-setup.md).
+Keep the [native install](README.md#install) short. Give users direct access to individual skills and a project workflow with explicit delivery limits.
 
 ## In progress
 
-Check the two user paths after installation. A user can start a project or ask for one capability. Keep the native marketplace as the default entry point.
+Version 0.8.0 on main combines [coding style](docs/adr/0018-coding-style.md) and [Reset](docs/adr/0021-reset-setup.md). The [open workflow proposal](https://github.com/EwenCheung/skills/pull/11) covers [technical partnership and ownership](docs/adr/0022-project-partnership.md) and optional [Chat + Code guidance](docs/flow.md). This file is a historical snapshot. Check the PR and plugin manifest for current status. Test the latest package before changing any existing account installation.
 
 - [Setup help](docs/setup.md) covers Keep, Clean, Reset, updates and migration from the old Codex branch.
 - [User guide](docs/guide.md) covers the workflow, individual skills and plugin inventory.
@@ -14,7 +14,7 @@ Check the two user paths after installation. A user can start a project or ask f
 
 ## Verification
 
-Run the policy, hook, doctor, launcher and cleanup tests. Run `bash tests/e2e/run.sh claude codex migrate reset` for disposable installs and migration. CLI prompt checks stop before generation. A person still needs to review hooks, complete browser sign-in and try the first project in a live chat.
+Run the policy, hook, doctor, launcher, cleanup and optional package tests. Run `bash tests/e2e/run.sh claude codex migrate reset` for disposable installs and migration. Docker prompt checks stop before generation. Use the context-switch case to check model behavior separately. A person still needs to review hooks, complete browser sign-in and try the first project in a live chat.
 
 ## Next
 

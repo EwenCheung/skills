@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: context-switch
+expected_outcome: |
+  Answers a standalone question directly inside a project. Uses only the given checkpoint when asked to resume. Does not start setup, build, suggest workers, edit files or claim an unrun check passed.

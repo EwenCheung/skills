@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: claude-no-herdr-setup
 expected_outcome: |
-  Sets the project up fully without Herdr: git and a private GitHub repo, AGENTS.md, CLAUDE.md, HANDOVER.md and .gitignore; this session is the lead, with background workers; Herdr at most mentioned as optional; ends with /setup-matt-pocock-skills.
+  Respects existing files and the explicit Git and private repository choices. No new terminal required. Separates creating a remote from pushing or inviting. No automatic handover or tracker configuration. Reports only proposed actions and gives a first concrete check for meal planning.

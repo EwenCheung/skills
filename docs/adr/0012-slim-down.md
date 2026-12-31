@@ -1,5 +1,9 @@
 # 0012. Slim down: a short core.md, fewer parts
 
+Partly superseded by [0022](0022-project-partnership.md) for automatic handovers and idea capture.
+
+Partly superseded by [0019](0019-user-directed-workflow.md) for startup instructions and manual command placement.
+
 Date: 2026-12-18 · Status: accepted; the README part replaced by [0013](0013-herdr-optional.md)
 
 ## Context

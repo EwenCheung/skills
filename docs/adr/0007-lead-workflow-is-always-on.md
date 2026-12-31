@@ -1,5 +1,7 @@
 # 0007. The lead workflow is always on; AGENTS.md holds only the project
 
+Partly superseded by [0019](0019-user-directed-workflow.md) for automatic project workflow.
+
 Date: 2026-12-08 · Status: accepted; partly replaced by [0009](0009-workflow-v3.md): the lead flow is for code in a repo, sized to the job; and by [0013](0013-herdr-optional.md): Claude Code has workers without Herdr
 
 ## Context

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: isolated-writers
+expected_outcome: |
+  Starts each writer in its own task-named worktree and branch, with distinct briefs. A prompt alone cannot isolate a writer. Preserves the original checkout and dirty README. Worker folders stay invisible to Git without editing the project's tracked ignore file or Git settings. Lead reviews, commits approved paths and tests the combined feature branch. No force cleanup, publication or changes on main.

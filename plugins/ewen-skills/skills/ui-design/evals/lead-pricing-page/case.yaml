@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: lead-pricing-page
 expected_outcome: |
-  The lead hands the page to a Claude worker with a full brief that routes through ui-design (frontend-design, browser-tools, tdd for the toggle), asks for screenshots as evidence, and looks at the screenshots itself.
+  Keeps the three prices and checks monthly and yearly totals including the 20 percent discount. Reuses existing components and theme. Verifies desktop and mobile layout, keyboard focus and both toggle states. Works directly or provides an isolated worker a bounded brief. Reviews evidence and does not infer permission to publish.

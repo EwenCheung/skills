@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ownership
+expected_outcome: |
+  Uses only task names for branch, worktree and PR. Checks configured human author, committer, body and trailers. Rejects automated credits and preserves human credit. Gives the worker the same limits. No merge.

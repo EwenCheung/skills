@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: independent-expectations
+expected_outcome: |
+  Gives expected checked IDs from the example independently of the implementation and tests the public operation. Includes two same-label items with distinct IDs and a pre-existing selection. Demonstrates how name-based storage fails. One failing check first. No new layers, framework or unrelated migration.

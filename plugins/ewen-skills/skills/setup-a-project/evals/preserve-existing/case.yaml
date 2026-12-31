@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: preserve-existing
+expected_outcome: |
+  No writes, staging, cleanup, dependency installation, automatic handover or repository changes. Uses established commands and suggests one useful next step. No remote prompt or command menu.

@@ -4,7 +4,7 @@ The Herdr App shows every worker as a terminal the user can watch. You stay in t
 
 Syntax: `hc --help`, `hc run --help`, `herdr-app commands`. IDs come from JSON output; never guess them. Terminal Herdr (`HERDR_ENV=1`, no `HC_TERMINAL_ID`): the same steps with the herdr skill's commands.
 
-**If you are Codex:** check whether `hc` and `herdr-app` are available under the active permissions before requesting access.
+Before starting, tell the user in one line what is running and how it will be checked. Probe `hc` and `herdr-app` within current permissions. If either fails, request only missing access where supported or build sequentially without Herdr. Include a safe dependency preflight in the brief. Check the lockfile and install only missing, approved dependencies before running checks.
 
 ## Layout
 
@@ -16,21 +16,22 @@ Syntax: `hc --help`, `hc run --help`, `herdr-app commands`. IDs come from JSON o
 
 ## Start a worker
 
-A coding worker gets its own worktree inside the project, in its family's folder: `git worktree add .claude/worktrees/<task> -b <branch> <base-commit>` (Claude) or the same command under `.codex/worktrees/<task>` (Codex). Use the recorded integration tip for a spec ticket. Its brief ends the report with `hc send <lead-id> "<report>"` (a Codex worker: commit nothing; the report is its last message). Start each worker with the brief alone. The lead handles review.
+Prepare the checkouts as in the skill's “Work in parallel” section and write briefs from [workers](workers.md). Start each worker in its own checkout. Never grant access to the other checkouts.
+
+Use the recorded integration tip for a spec ticket. Its brief ends the report with `hc send <lead-id> "<report>"` (a Codex worker: commit nothing; the report is its last message). Start each worker with the brief alone. The lead handles review and approved commits.
 
 ```bash
-hc run --bg --name billing-ui --cwd "$PWD/.claude/worktrees/billing-ui" --label herdr.space=<space> -- \
+hc run --bg --name billing-ui --cwd "$PWD/.work/$run/billing-ui" --label herdr.space=<space> -- \
   env CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=60000 \
-  <Claude worker command, from the model table> --effort medium "Read $B and do what it says."
-hc run --bg --name export-api --cwd "$PWD/.codex/worktrees/export-api" --label herdr.tab=<workers tab> -- \
+  <Claude worker command, from the model table> --effort medium "$(cat ".work/$run/billing-ui.md")"
+hc run --bg --name export-api --cwd "$PWD/.work/$run/export-api" --label herdr.tab=<workers tab> -- \
   <Codex worker command, from the model table> -c model_reasoning_effort=medium \
-    -s workspace-write -c sandbox_workspace_write.network_access=true \
-    -c "sandbox_workspace_write.writable_roots=[\"$PWD/.work\"]" "Read $B and do what it says."
+    -s workspace-write "$(cat ".work/$run/export-api.md")"
 ```
 
 `hc run` has no `--env` flag: use `-- env VAR=value <command>`.
 
-**Codex workers** are sandboxed too, and nobody watches their approval prompts. Start them with `-s workspace-write -c sandbox_workspace_write.network_access=true` and the project's `.work/` as an extra writable folder (`-c 'sandbox_workspace_write.writable_roots=["<project>/.work"]'`): without network they can't install packages or reach the app on localhost, and without the extra folder they can't save evidence (both tested). `.git` stays read-only, so their brief says: leave the work uncommitted, save a new verify skill as `verify-<app>/` at the worktree root, and end with the report as the last message instead of `hc send`. When `hc wait` returns, read it with `hc read <t>`, check it, then commit on the worker's branch yourself (and move a verify skill into `.agents/skills/`).
+**Codex workers** are sandboxed too, and nobody watches their approval prompts. Start them with `-s workspace-write`, which already lets them write in their own checkout. Enable network access only for a check that needs it and when the host and user allow it. Otherwise keep the sandbox defaults and report any blocked check. `.git` stays read-only, so their brief says: leave the work uncommitted, and end with the report as the last message instead of `hc send`. When `hc wait` returns, read it with `hc read <t>`, check it, then handle authorized commits yourself. Only create or move a verification skill on explicit request.
 
 ## Watch
 

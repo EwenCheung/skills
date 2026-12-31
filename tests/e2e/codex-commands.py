@@ -29,7 +29,7 @@ with http.server.HTTPServer(("127.0.0.1", 0), Capture) as server:
         assert "ewen-skills:check-full-setup " + mode in commands
     commands.update({"mattpocock-skills:" + name for name in
                      ("grill-me", "implement", "implement-spec", "handoff")})
-    commands.add("ewen-skills:coding-style")
+    commands.update({"ewen-skills:coding-style", "ewen-skills:reporting", "ewen-skills:setup-a-project"})
     commands.add("pstack-verify:maintain-verification-skill")
     for name in sorted(commands):
         server.messages = []

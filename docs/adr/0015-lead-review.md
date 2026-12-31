@@ -1,5 +1,9 @@
 # 0015. The lead reviews worker changes and the user merges PRs
 
+Partly superseded by [0022](0022-project-partnership.md) for worker commits and deadline shortcuts.
+
+Partly superseded by [0019](0019-user-directed-workflow.md) for merge authority when explicitly delegated.
+
 2026-12-26 · Accepted · Partly supersedes [0009](0009-workflow-v3.md) and [0013](0013-herdr-optional.md).
 
 ## Context

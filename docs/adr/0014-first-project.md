@@ -1,5 +1,7 @@
 # 0014. A first project can stay local
 
+Partly superseded by [0022](0022-project-partnership.md) for automatic setup files and mandatory setup questions.
+
 2026-12-26 · Accepted · Partly supersedes [0009](0009-workflow-v3.md) on tracker setup and delivery. Keeps [0013](0013-herdr-optional.md) for worker isolation.
 
 ## Context

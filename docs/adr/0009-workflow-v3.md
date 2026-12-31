@@ -1,5 +1,9 @@
 # 0009. Workflow v3: Matt Pocock's chain, sized process, empirical verification
 
+Partly superseded by [0022](0022-project-partnership.md) for project setup, delegation and progress files.
+
+Partly superseded by [0019](0019-user-directed-workflow.md) for startup routing, delegation and worker permissions.
+
 Date: 2026-12-08 · Status: deadline merge authority superseded by [0015](0015-lead-review.md) · partially superseded by [0014](0014-first-project.md) for project tracking and local delivery · Partly supersedes [0007](0007-lead-workflow-is-always-on.md) (the lead for every task in every folder) and [0002](0002-claude-vs-codex-routing.md) (cross-check by review)
 
 ## Context

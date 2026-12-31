@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: newcomer
+expected_outcome: |
+  Explains the purpose, the legacy constraint and why two items with the same label stay distinct. Separates verified refresh from the untested first load and proposes a safe check. Chat only.
