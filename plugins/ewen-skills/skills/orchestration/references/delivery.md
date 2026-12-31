@@ -7,7 +7,7 @@ Follow the current request, host permissions and project instructions. Apply onl
 - **Delivery.** Keep local work local. For an authorized PR, provide a table of file, where to look, before, after and rationale. By default the user merges. Merge only the specific PRs they delegate after checking the reviewed head, base, required checks and unresolved findings. Authorization to open a PR stops there. Never publish by default. Remove only your own disposable artifacts after confirming clean, integrated work.
 - **Ownership.** Before naming work, committing or publishing, follow the [ownership checks](ownership.md). Apply the shared Project ownership rule to every delivery.
 - **Continuity.** Use existing instructions, issues, changes and test results. If the last verified result is missing, ask for it. For requested handover use reporting. Save only when requested. Preserve existing project files and user edits.
-- **Files.** Check ignores before using `.work/<task>/` or `.work/<run>/trees/<task>`. For authorized isolated implementation follow the [worktree recipe](workers.md). For other scratch data use an allowed temporary directory if needed. Keep credentials and browser profiles outside the repo. Use the project's decision log only when applicable and authorized.
+- **Files.** Put scratch files in a `.work/<task>/` folder that ignores itself (a `.gitignore` inside it containing `*`), or an allowed temporary directory. For isolated checkouts follow “Work in parallel” in the skill. Keep credentials and browser profiles outside the repo. Use the project's decision log only when applicable and authorized.
 
 ## Skills
 

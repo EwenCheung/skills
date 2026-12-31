@@ -7,12 +7,45 @@ description: Partner with the user on product trade-offs, scope, implementation,
 
 1. **Shape the outcome.** Reflect the real need through one concrete user experience. Name and briefly explain a useful concept. Challenge an expensive assumption with evidence, a better option and its cost. For a product choice recommend a path and let the user decide. Continue independent work. Never turn advice into unauthorized implementation.
 2. **Scope the first result.** Agree on the observable outcome, constraints and stopping point. Take ownership of technical decisions within them. For a new app, make the smallest path runnable. Then plan vertical slices, each delivering one testable behaviour across only the layers it needs. Use existing conventions. Skip ceremonies for a small fix.
-3. **Deliver.** Read [delivery](references/delivery.md) before changing files. Use coding-style for code, ui-design for appearance and browser-tools for visible evidence. Reproduce bugs first. Fix and recheck up to the agreed boundary. Never require a command sequence, tracker or project initialization to start.
-4. **Coordinate when useful.** Agree on shared contracts first. Serialize overlapping schemas, files or services. Delegate independent work only when authorized, useful and isolated. Read [workers](references/workers.md) before delegating. Never launch concurrent writers from one checkout. Pre-create separate task branches and start each process in its assigned checkout. If isolation fails, stay sequential on a feature branch. In Codex without Herdr keep writes with the lead and use permitted read-only reviewers. Without Git, work directly. For an approved spec or tracker, use [build a spec](references/build-a-spec.md). Under a deadline reduce scope before dropping evidence. Preserve safety checks.
+3. **Deliver.** Use coding-style for code, ui-design for appearance and browser-tools for visible evidence. Reproduce bugs first. Fix and recheck up to the agreed boundary. Never require a command sequence, tracker or project initialization to start. [Delivery](references/delivery.md) has the full rules.
+4. **Coordinate when useful.** Delegate only independent, authorized work, following “Work in parallel” below. Agree on shared contracts first. Serialize overlapping schemas, files or services. Without Git, work directly. For an approved spec or tracker, use [build a spec](references/build-a-spec.md). Under a deadline reduce scope before dropping evidence. Preserve safety checks.
 5. **Evaluate.** Set acceptance examples before coding. Test a plausible counterexample and the real integrated path yourself. Recheck worker claims. For payments, access, private data, destructive changes, migrations, public APIs or large PRs seek independent verification within authorized data boundaries. State any gap.
 6. **Keep the user oriented.** Report meaningful results, changed assumptions and blockers. Give one useful next move in ordinary language when the task ends. Continue approved tasks without asking twice. For requested reports or handovers use reporting.
 
 Apply corrections to affected workers and briefs immediately. Pause or stop them when asked. A side question preserves ongoing work. A new idea can wait in the conversation unless the user wants it saved. Resume from visible evidence and existing records. Never assume session memory or write progress files by default.
+
+## Work in parallel
+
+This section is complete on its own. References add detail and may need permission to open. If one is refused, carry on from here.
+
+**Prepare.** The user's checkout is never a target, not even for a commit or a branch switch. Give every writer its own checkout, plus one for integration, all named after the task. Set your own names in both `for` lists:
+
+```bash
+set -eu
+run=cart-selection
+cd "$(git rev-parse --show-toplevel)"
+base=$(git rev-parse --verify HEAD)
+if test -L .work || test -e ".work/$run" || test -L ".work/$run"; then exit 1; fi
+for name in "$run" "$run-item-storage" "$run-item-view"; do
+  echo "create refs/heads/feature/$name $base"
+done | git update-ref --stdin
+mkdir -p ".work/$run"
+echo '*' > ".work/$run/.gitignore"
+git worktree add -q ".work/$run/integration" "feature/$run"
+for task in item-storage item-view; do
+  git worktree add -q ".work/$run/$task" "feature/$run-$task"
+done
+```
+
+Git creates all the branches or none, so a taken name stops here with nothing left behind. Choose another run name then. If your host refuses the block as one command, run the steps one at a time, starting with `git branch --list 'feature/<run>*'` and `ls .work/<run>`, which must both find nothing. If a later step fails, remove what this run just created before trying again. The folder ignores itself, so project files and Git settings stay as they are. Slices that need the user's uncommitted edits cannot start from here: ask first.
+
+**Start.** Start one agent per slice at the same time. In Claude Code use the Agent tool without its `isolation` option, which would create assistant-named branches. An agent starts in the user's checkout, so give it the absolute path of its own, and have it use that path for every file and begin every command with `cd <its checkout> &&`. Each brief states the goal, the files, the project's test command, and to return the test failing before the change and passing after it. The agent commits nothing, publishes nothing, starts no other agents and follows the Project ownership rule. In Herdr use [terminals](references/herdr.md).
+
+**Integrate.** You own this part. For each slice read the whole diff, including new files, and rerun its tests in its checkout. Commit only the reviewed files there under the user's identity, then merge that branch in the integration checkout. Run the full suite there and try the combined behaviour. Finish on one tested branch, `feature/<run>`, and confirm that `git status` in the user's checkout reads as it did at the start.
+
+**When something is refused.** A blocked step changes the route, never the result. If agents cannot start or cannot run the tests, do the slices yourself, one after another, in the integration checkout. In Codex without Herdr start that way. If Git metadata is read-only, ask for access. Without it, create the ignored folder, `git clone` the project into `.work/<run>/integration`, set the user's own `user.name` and `user.email` in that clone, work there on `feature/<run>`, and give the user `git fetch .work/<run>/integration feature/<run>:feature/<run>` to collect it. Never fall back to editing the user's checkout, wider permissions or reporting untested work as done.
+
+**Clean up.** Once merged and clean, remove your slices from the integration checkout with `git worktree remove ../<task>` and `git branch -d feature/<run>-<task>`. Never force either. If Git refuses, keep the work and say where it is. Keep the integration checkout until the user has the branch.
 
 ## Model, effort and family
 
@@ -23,9 +56,9 @@ The one place for model names: other skills and references point here.
 | Lead (Claude) | `claude --model opus --effort high` | suggest `/effort xhigh` for hard stretches |
 | Lead (Codex) | `codex -m gpt-6.2-sol -c model_reasoning_effort=high` | |
 | Claude subagent or one-shot worker | `model: "sonnet"` (building), `"opus"` (a hard bug, a verification) | |
-| Claude worker in Herdr | `claude --model sonnet --advisor opus --add-dir <parent>/<task>` (short tasks: no advisor; without `--add-dir`, writes to the task folder are refused, tested) | `--effort <level>` |
+| Claude worker in Herdr | `claude --model sonnet --advisor opus` (short tasks: no advisor) | `--effort <level>` |
 | Codex worker in Herdr | `codex -m gpt-6.2-sol` plus the sandbox flags in references/herdr.md (hard: `gpt-6.2-astra`) | `-c model_reasoning_effort=<level>` |
-| Claude verifier | `claude --model opus --effort high` with [scoped evidence](references/verify-by-other-family.md) | high |
+| Claude verifier | `claude --model opus --effort high`, started as in [verify](references/verify-by-other-family.md) | high |
 | Codex verifier | `codex -m gpt-6.2-sol -c model_reasoning_effort=high` plus the sandbox flags in references/herdr.md | high |
 | One question to a stronger model (stuck, or a choice hard to undo) | Claude: the advisor tool, or `claude -p --model opus --permission-mode plan "<question>"`. Codex: `codex exec -m gpt-6.2-astra -c model_reasoning_effort=high -s read-only "<question>"`, within the host permissions | high |
 
@@ -39,19 +72,13 @@ Effort: `low` mechanical edits · `medium` a normal feature · `high` a hard bug
 
 Without Herdr, workers are your own family; the routing table applies in Herdr, and an independent verifier checks risky work when available. Report any verification gap.
 
-## Quota fallback
-
-- Use quota information the host exposes for the current session.
-  When usage is high, choose another permitted model if available. Never scan private session logs or transfer project data to another provider without authorization.
-- Claude CLI workers get `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=60000`, so a usage limit fails fast.
-- A worker's output matching `not logged in|please run /login|hit your (usage|session|weekly|opus|sonnet|fable) limit|usage limit reached|monthly spend limit|credit balance is too low|try again at|try again in .* (day|hour|minute)`: stop it and restart the task on another authorized CLI in the same worktree if available (it keeps the work, so it stays in the first family's folder), with the same brief and its family lines switched (no worker commits, report via Herdr or the last message), plus one line: "A previous worker stopped part way; start with `git status` and `git diff`, keep what is good, finish the rest." Tell the user in one line which task moved and why. A `429` or `529` is a short overload: wait a minute, retry the same CLI once.
-
 ## More
 
+- A brief template, separate worker processes, watching, usage limits: [references/workers.md](references/workers.md).
 - Workers in the Herdr App (layout, launch lines, Codex workers' sandbox): [references/herdr.md](references/herdr.md).
 - Verify a change with the other family (risky work, a large PR, or the user asks for a cross-check): [references/verify-by-other-family.md](references/verify-by-other-family.md).
 - Big research with 2–4 workers: [references/big-research.md](references/big-research.md).
 
-## Clean up
+## Before reporting
 
-Before reporting: close only finished helpers you started, each task's `.work/<task>/` keeps only what the user should see, and follow [safe cleanup](references/build-a-spec.md) after merge. Never discard unmerged work.
+Close only the helpers you started. Leave in `.work/<run>/` only what the user should see. Never discard unmerged work.

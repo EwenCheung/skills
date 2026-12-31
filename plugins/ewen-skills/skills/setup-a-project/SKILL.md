@@ -14,8 +14,8 @@ Use only when asked to prepare a new folder or adopt an existing project. A requ
 
 ## Do only the authorized steps
 
-- **Adopt** means zero setup writes, even when moving to a lead tab. A missing AGENTS.md or CLAUDE.md needs no pointer, migration, new file or edit. If asked what you would write, answer “no changes” for existing work. Continue an explicitly requested feature separately.
-- **Privacy** sets visibility only. “Keep it private” and “go ahead with whatever you need” do not authorize creating a remote, sending code or inviting anyone.
+- **Adopt** means zero setup writes, even when moving to a lead tab. A missing AGENTS.md or CLAUDE.md needs no pointer, migration, new file or edit. Continue an explicitly requested feature separately.
+- **Privacy** sets visibility only. A wish for privacy or a general go-ahead does not authorize creating a remote, sending code or inviting anyone.
 - **Create a private repository** means create and link an empty remote. Stop there even on a deadline. Never include `--push` in a creation command. Only a separate explicit instruction to push authorizes sending commits. Opening a PR, merging and inviting each require their own approval. Check these boundaries before proposing commands as well as before execution.
 - **Deadline** means suggest the smallest demonstrable behaviour that fits the time. Name that behaviour and a check, even if setup alone was requested.
 

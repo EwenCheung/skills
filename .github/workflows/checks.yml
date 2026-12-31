@@ -48,6 +48,8 @@ jobs:
         run: python3 tests/policy.py
       - name: Optional Chat + Code downloads match their sources and stay separate from setup
         run: python3 -I tests/test-flow.py
+      - name: Safety rules are present, and reversed or contradicting ones fail
+        run: python3 -I tests/test-safety.py
       - name: Isolated writers preserve the original checkout and staged changes
         run: python3 -I tests/test-worktrees.py
       - name: Hook prints the opening setup, opens no network connection, writes no file

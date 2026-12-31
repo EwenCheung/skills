@@ -23,6 +23,8 @@ Paths below are under `plugins/ewen-skills/`.
 | `skills/check-full-setup/scripts/cleanup.py` | Clean and Reset previews, private backups and approved Reset actions | Keep references/clean.md, references/reset.md, SECURITY.md and Docker reset tests in sync |
 | `skills/check-full-setup/references/fixes.md` | The fix command for each check ID | A new check ID, or a fix changed |
 | `skills/check-full-setup/SKILL.md` | The flow: run → one table (the user's own setup wins on a clash) → fix one at a time after yes → setup marker | The flow changes (through skill-creator) |
+| `tests/test-safety.py`, `tests/safety.json` | Safety rules that must stay word for word, and a fingerprint per safety file | Any edit to core.md, routing.md, the hook, setup-a-project or orchestration. Reread the diff for its meaning, then `python3 -I tests/test-safety.py --accept` |
+| `tests/live/` | Real Claude Code and Codex runs in an isolated bench, with sanitized results | After a behaviour change: run the affected cases and save the results |
 | `tests/test-check.sh`, `tests/fixtures/` | The doctor run against a fake home with fake tokens; fake `claude`/`codex` commands that print plugin and MCP lists | Expected output changes, e.g. a new check ID |
 
 The doctor records a completed setup in `~/.config/ewen-skills/setup-ok`. The startup hook ignores that marker.

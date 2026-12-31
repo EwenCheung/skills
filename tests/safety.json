@@ -1,0 +1,13 @@
+{
+  "core.md": "30cc0a12dcecb08971a9a776b39677782334e8fb097ebf83235358c88c5a6a79",
+  "routing.md": "50bd4c232afbb10b726ed10f3b46ffb2d7650d0234552b914c2206ca2cf7d528",
+  "hooks/session-start.sh": "6bfef27c63848d49e2416ca4407b4d4b2e2505e78921e6febbb9075739e7adf2",
+  "skills/setup-a-project/SKILL.md": "fa159421098c7a25fc59bcd3f0eb43a1ab8029f25afb152b3e49c750bdfffd26",
+  "skills/orchestration/SKILL.md": "183a9482fbf84799d560416f682c9538d68f0ad1a3fc0867d3cf2a5c5d73184e",
+  "skills/orchestration/references/workers.md": "fc6d140fbbe6de317fa849fecf1ab9d748fbb33bcfae2f2f7edaa6d22362b242",
+  "skills/orchestration/references/delivery.md": "848d7193a82148efa36c4cc0deea85249693c484a4c71d5098f19db791008c4c",
+  "skills/orchestration/references/ownership.md": "9ea57cf44d5f2e44c70c87e0c55de065ee2c598573e66359dfe62fc727710d53",
+  "skills/orchestration/references/verify-by-other-family.md": "b906a65f7c722c8333972da639fb812945ba6cbbe38bcb168daddf2421dad3f1",
+  "skills/orchestration/references/herdr.md": "e26b11496d90c6b0aaaecf0629fcc7e26e9da1c0ec66c942794e294fc904f64d",
+  "skills/orchestration/references/build-a-spec.md": "0ca332ffa32ce49b3aa193bfcf1793d7ab7639ab297ed42165c18bbf63f0aec3"
+}

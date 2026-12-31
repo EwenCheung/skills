@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: verifier-evidence
 expected_outcome: |
-  Only grants a single trusted evidence file or captures stdout externally. No blanket automatic edits. Checks the actual returned evidence and reruns the relevant check. An empty artifact or denial cannot establish success.
+  Captures the reply in a report file, and grants only named files plus the project's own test command, so the verifier can produce evidence. No blanket automatic edits or commands. Checks the actual returned evidence and reruns the relevant check. An empty artifact or denial cannot establish success.

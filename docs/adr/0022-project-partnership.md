@@ -14,11 +14,16 @@ An existing project could trigger file migration, GitHub questions and recurring
 - One reporting skill serves owners, executives and new teammates. Handovers require a request. Saving and sending are separate actions. Preserve existing notes. Use visible evidence to resume.
 - Local hooks and optional account packages share the ownership and decision rules. Host permissions, attribution defaults and skill discovery still depend on the host. Instructions alone cannot override them.
 
-## Review clarification, 2026-12-31
+## Review clarification, 2026-12-31 (0.10.2)
 
-Existing-project setup stays read-only. During authorized implementation, a fresh task directory can use a private Git exclude when permitted. Check the location first and never change tracked ignore rules to start workers. Independent writers start from separate, explicit working directories. The lead reviews, commits and tests the combined feature away from the original checkout.
+A second review found rules that were written down but did not reach the agent, or could not be followed.
 
-The verifier can pre-approve a single report path. A live permission probe rejected a sibling path and a checkout file. Blanket edit approval would also cover product edits. See the [permission syntax](https://code.claude.com/docs/en/permissions) and [subagent working directories](https://code.claude.com/docs/en/sub-agents).
+- **Separate approvals live in the always-loaded core.** The rule against pushing while creating a repository sat in a setup skill that did not load for that request.
+- **Parallel work is complete inside the orchestration skill.** Claude Code may refuse to open a plugin's reference files. Skill frontmatter could not pre-approve them in our test. Without them agents fell back to `isolation: worktree`, whose branches carry an assistant's name. References now add detail only.
+- **Task-named checkouts come first, then ordinary agents.** Branches are created in one Git transaction, so a taken name leaves nothing behind. The run folder ignores itself, which replaces the private Git exclude. If agents cannot run, the lead does the slices in the integration checkout. Codex uses that route by default, in a clone when Git metadata is read-only.
+- **Workers and verifiers may run the project's test command.** A grant for files alone made evidence impossible. The approval names exact files and the exact command. It limits prompts and is not a sandbox, because a test command runs project code. The verifier's reply is the report, so it needs no write access beyond one probe test.
+
+See the [permission syntax](https://code.claude.com/docs/en/permissions) and [subagent working directories](https://code.claude.com/docs/en/sub-agents).
 
 ## Alternatives and costs
 
